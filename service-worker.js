@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jhp-v10';
+const CACHE_NAME = 'jhp-v11';
 const CORE_FILES = [
   './',
   'index.html',
@@ -12,7 +12,7 @@ const CORE_FILES = [
   'firebase-init.js',
   'app.js',
   'onboarding.js',
-  'home.js',
+  'home.js','diet.js',
   'routine.js',
   'analysis.js',
   'settings.js',

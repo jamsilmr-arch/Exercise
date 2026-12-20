@@ -1299,3 +1299,20 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .bottom-sheet, .full-bottom-sheet { z-index: 10100; }
 .modal-overlay { z-index: 10050; }
 .sheet-panel { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+.diet-card{margin:16px 0;padding:18px;border:1px solid var(--border-color);border-radius:16px;background:var(--card-bg)}
+.diet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.diet-head .secondary-btn{padding:8px 14px}
+.diet-cal{font-size:1.35rem;font-weight:900}
+.diet-bar{height:10px;margin:8px 0;border-radius:999px;background:#2a2a2a;overflow:hidden}
+.diet-bar span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#f6121d,#ff6b35);transition:width .25s}
+.diet-bar.protein span{background:linear-gradient(90deg,#8ee6a8,#2ecc71)}
+.diet-sub{color:var(--text-sub);font-size:.88rem;margin-top:6px}
+.diet-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.diet-chip{border:1px solid #444;border-radius:999px;background:#222;color:#fff;padding:8px 12px;cursor:pointer}
+.diet-check{display:flex;gap:8px;align-items:center;margin:4px 0 12px;color:var(--text-sub)}
+.diet-list-title{margin:22px 0 10px;font-size:1rem}
+.diet-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2a2a2a}
+.diet-row small{display:block;color:var(--text-sub);margin-top:3px}
+.diet-row button{border:0;background:transparent;color:#ff8b93;font-size:1rem;cursor:pointer}
+.diet-empty{color:var(--text-sub)}
