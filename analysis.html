@@ -9,7 +9,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
-<body>
+<body data-nav="analysis">
 
     <!-- [1] 분석 메인 대시보드 -->
     <div class="view-container active" id="view-analysis-dash" style="display: block;">
@@ -17,11 +17,13 @@
             <div class="logo font-pinyon">JHP</div>
         </header>
         <main class="content-area" style="padding:20px; padding-bottom:100px;">
+            <section id="analysis-calendar"></section>
+            <section id="analysis-block"></section>
             <div style="font-size:0.9rem; color:#888; margin-bottom:5px;">블록 진행 상황</div>
             <h2 style="color:#fff; font-size:1.4rem; margin-bottom:5px; font-weight:bold;">부위별 누적 세트</h2>
             <p style="color:#666; font-size:0.85rem; margin-bottom:25px;">현재 루틴에서 지금까지 수행한 볼륨이에요</p>
             
-            <div class="chart-box">
+            <div class="chart-box" id="analysis-volume-chart">
                 <div class="chart-bar-wrap"><div class="chart-bar-fill" style="height:0%;"></div><span class="chart-bar-label">가슴</span></div>
                 <div class="chart-bar-wrap"><div class="chart-bar-fill" style="height:0%;"></div><span class="chart-bar-label">등</span></div>
                 <div class="chart-bar-wrap"><div class="chart-bar-fill" style="height:0%;"></div><span class="chart-bar-label">어깨</span></div>
@@ -57,14 +59,12 @@
             <div style="width:30px;"></div>
         </header>
         <main class="content-area" style="padding:20px;">
-            <h2 style="color:#fff; font-size:1.4rem; font-weight:bold; margin-bottom:5px;">데이터 없음</h2>
+            <h2 id="volume-title" style="color:#fff; font-size:1.4rem; font-weight:bold; margin-bottom:5px;">데이터 없음</h2>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:30px;">
                 <span style="color:#888; font-size:0.9rem;">지난 주 같은 시점보다</span>
                 <span style="background:#333; color:#888; padding:3px 8px; border-radius:4px; font-size:0.8rem;">-</span>
             </div>
-            <div style="height:250px; border-bottom:1px dashed #333; position:relative; margin-bottom:40px; display:flex; justify-content:center; align-items:center; color:#555; font-size:0.9rem;">
-                누적된 운동 데이터가 없습니다.
-            </div>
+            <div id="volume-chart" class="analysis-empty">누적된 운동 데이터가 없습니다.</div>
             <div class="chip-scroll">
                 <span class="filter-chip active">가슴</span><span class="filter-chip">등 중/상부</span><span class="filter-chip">광배근</span><span class="filter-chip">어깨(전/측면)</span><span class="filter-chip">대퇴사두</span><span class="filter-chip">햄스트링</span>
             </div>
@@ -81,9 +81,7 @@
         <main class="content-area" style="padding:20px;">
             <h2 style="color:#fff; font-size:1.2rem; font-weight:bold; margin-bottom:5px;">부위별 퍼포먼스 성장률</h2>
             <p style="color:#666; font-size:0.85rem; margin-bottom:30px;">신체 부위별로 퍼포먼스 증감을 한 눈에 확인해요</p>
-            <div style="height:200px; border-bottom:1px solid #444; margin-bottom:30px; display:flex; justify-content:center; align-items:center; color:#555; font-size:0.9rem;">
-                비교할 과거 데이터가 없습니다.
-            </div>
+            <div id="growth-chart" class="analysis-empty">비교할 과거 데이터가 없습니다.</div>
             <div class="growth-box" style="border-left: 4px solid var(--primary);">
                 <div class="growth-title">최고 퍼포먼스</div>
                 <div class="growth-row"><span class="g-badge">-</span><span class="g-name">기록 없음</span></div>
@@ -218,92 +216,9 @@
         <main class="content-area" style="padding-top:20px;" id="ad-render"></main>
     </div>
 
+    <script src="firebase-init.js"></script>
+    <script src="data.js"></script>
     <script src="app.js"></script>
-
-   <!-- 캐시 문제 완벽 방어를 위해 스크립트를 HTML 내부에 직접 작성 -->
-    <script>
-        window.activeTab = 'analysis';
-
-        function calculate1RM(weight, reps) {
-            if(reps === 1) return weight;
-            return Math.round(weight * (1 + (reps / 30)) * 10) / 10;
-        }
-
-        window.switchAnalysisView = function(viewName) {
-            console.log("화면 전환 실행: ", viewName);
-            
-            // 1. 모든 화면에서 CSS active 클래스를 강제 박탈하고 숨김
-            document.querySelectorAll('.view-container').forEach(v => {
-                v.classList.remove('active');
-                v.style.display = 'none';
-            });
-            
-            // 2. 타겟 화면에만 active 클래스를 부여하고 표시
-            const targetView = document.getElementById('view-analysis-' + viewName);
-            if(targetView) {
-                targetView.classList.add('active');
-                targetView.style.display = 'block';
-                window.scrollTo(0, 0);
-            }
-
-            // 3. 하단 네비게이션 제어
-            const mainNav = document.getElementById('main-nav');
-            if(viewName === 'dash') {
-                if(mainNav) mainNav.style.display = 'flex';
-                try { history.replaceState({ view: 'dash' }, '', '#dash'); } catch(e) {}
-            } else {
-                if(mainNav) mainNav.style.display = 'none';
-                try { history.pushState({ view: viewName }, '', '#' + viewName); } catch(e) {}
-            }
-        };
-
-        window.addEventListener('popstate', (e) => {
-            if (!location.hash || location.hash === '#dash') switchAnalysisView('dash');
-            else if (location.hash === '#list') switchAnalysisView('list');
-            else if (location.hash === '#volume') switchAnalysisView('volume');
-            else if (location.hash === '#growth') switchAnalysisView('growth');
-            else if (location.hash === '#detail') switchAnalysisView('list');
-        });
-
-        let currentChartType = '1RM';
-        let currentExercise = '';
-
-        window.openPerfDetail = function(name) {
-            currentExercise = name;
-            currentChartType = '1RM'; 
-            renderAnalysisDetail();
-            switchAnalysisView('detail');
-        };
-
-        window.closePerfDetail = function() { switchAnalysisView('list'); };
-
-        window.switchChartType = function(type) {
-            currentChartType = type;
-            renderAnalysisDetail();
-        };
-
-        function renderAnalysisDetail() {
-            document.getElementById('ad-title').innerText = currentExercise;
-            let html = `
-                <div class="ad-top-summary">
-                    <div class="ad-sum-box highlight"><span class="ad-sum-label">최고 추정 1RM</span><span class="ad-sum-val">0<span>kg</span></span></div>
-                    <div class="ad-sum-box"><span class="ad-sum-label">최대 볼륨</span><span class="ad-sum-val">0<span>kg</span></span></div>
-                </div>
-                <div class="ad-tabs"><button class="ad-tab active">추정 1RM 추이</button><button class="ad-tab">총 볼륨 추이</button></div>
-                <div class="ad-chart-container" style="display:flex; justify-content:center; align-items:center; color:#666; font-size:0.9rem; text-align:center;">
-                    아직 기록된 데이터가 없습니다.<br>운동을 완료하면 분석 그래프가 나타납니다.
-                </div>
-                <div class="ad-history-title">최근 운동 기록</div>
-                <div class="ad-history-list"><div class="ad-history-item" style="justify-content:center; color:#555; font-size:0.9rem;">기록 없음</div></div>
-            `;
-            document.getElementById('ad-render').innerHTML = html;
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            if (!location.hash || location.hash === '#dash') {
-                switchAnalysisView('dash');
-            }
-        });
-    </script>
+    <script src="analysis.js"></script>
 </body>
 </html>

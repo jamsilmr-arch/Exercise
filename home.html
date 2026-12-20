@@ -1,242 +1,224 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JHP - 홈</title>
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- Firebase 공통 로드 -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JHP - 홈</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
-<body>
+<body data-nav="home">
+  <div id="view-home" class="view-container active">
+    <header class="home-header">
+      <div class="top-logo-area"><div class="logo font-pinyon">JHP</div></div>
+      <h1 class="routine-main-title" id="home-routine-title">루틴을 불러오는 중</h1>
+      <div class="target-split-bar" id="home-ratio-wrap">
+        <div class="split-blocks" id="home-ratio-blocks" aria-hidden="true"></div>
+        <span class="target-split-text" id="home-ratio-text"></span>
+      </div>
+    </header>
 
-    <!-- [1] 메인 홈 대시보드 화면 -->
-    <div id="view-home" class="view-container active" style="display:block !important;">
-        <header class="home-header">
-            <div class="top-logo-area"><div class="logo font-pinyon">JHP</div></div>
-            <h1 class="routine-main-title" id="home-routine-title">주 6회 (몸통-말단-하체) 루틴</h1>
-           <div class="target-split-bar">
-                <div class="split-blocks">
-                    <div class="s-block cyan"></div>
-                    <div class="s-block"></div>
-                    <div class="s-block"></div>
-                    <div class="s-block"></div>
-                </div>
-                <span class="target-split-text" id="home-ratio-text">스트렝스 25 : 근비대 75</span>
-            </div>
-        </header>
+    <main class="content-area">
+      <section id="home-empty" class="empty-state" hidden>
+        <h2>아직 선택한 루틴이 없어요</h2>
+        <p>맞춤 설문을 하거나 루틴 목록에서 바로 선택할 수 있습니다.</p>
+        <button class="primary-btn" onclick="location.href='index.html'">맞춤 루틴 만들기</button>
+        <button class="secondary-btn full-btn" onclick="location.href='routine.html'">루틴 목록 보기</button>
+      </section>
 
-        <main class="content-area">
-            <!-- Day 안내 카드 -->
-            <div class="today-workout-card">
-                <div class="tw-top"><span class="tw-badge">오늘 운동</span><span class="tw-title" id="home-today-day">Day 2</span></div>
-                <div class="tw-stats">
-                    <div class="tw-stat-box"><span class="tw-stat-icon">💪</span><span class="tw-stat-text" id="home-today-count">7개 운동</span></div>
-                    <div class="tw-stat-box"><span class="tw-stat-icon">🏋️</span><span class="tw-stat-text" id="home-today-sets">35세트</span></div>
-                </div>
-                <!-- 운동 시작 버튼 (view-condition 또는 view-workout으로 넘어가도록 세팅) -->
-                <button id="btn-go-condition" class="primary-btn" onclick="switchView('view-workout')">오늘 운동 시작</button>
-            </div>
-            
-            <!-- 유산소 배너 -->
-            <div class="cardio-banner" id="cardio-banner-card">
-                <div class="cb-close" onclick="document.getElementById('cardio-banner-card').style.display='none';">✕</div>
-                <div class="cb-header"><span>💗</span> 유산소도 함께 해볼까요?</div>
-                <div class="cb-desc">몇 가지만 답하면 지금 루틴에 맞춰 종목과 시간을 정해드려요.</div>
-                <div class="cb-btns">
-                    <button class="primary-btn" style="padding:12px;" onclick="if(typeof startCardioWizard === 'function') startCardioWizard()">유산소 설정하기</button>
-                    <button class="secondary-btn" style="padding:12px;" onclick="document.getElementById('cardio-banner-card').style.display='none';">유산소 안할래요</button>
-                </div>
-            </div>
-
-            <!-- 데이터 분석 바 -->
-            <div class="data-progress-section">
-                <div class="dp-title">맞춤 코칭을 위한 데이터 분석 중.</div>
-                <div class="dp-bar-bg"><div class="dp-bar-fill" style="width:14%"></div><span class="dp-text">14%</span></div>
-            </div>
-
-            <!-- 주차 블록 -->
-            <div class="week-blocks-section">
-                <div class="wb-title">1주차 <span style="font-size:0.75rem;">5주 운동 · 1주 디로딩</span></div>
-                <div class="wb-scroll-area" id="home-week-blocks">
-                    <div class="wb-item active"><span class="wb-num">1</span><span>Day</span></div>
-                    <div class="wb-item"><span class="wb-num">2</span><span>Day</span></div>
-                    <div class="wb-item"><span class="wb-num">3</span><span>Day</span></div>
-                    <div class="wb-item"><span class="wb-num">4</span><span>Day</span></div>
-                    <div class="wb-item"><span class="wb-num">5</span><span>Day</span></div>
-                    <div class="wb-item rest">휴식</div>
-                </div>
-            </div>
-
-            <!-- [수정됨] 블록 진행 상황 카드 UI 전면 개편 -->
-<div class="block-progress-card" onclick="openBlockDetailModal()">
-    <!-- 카드 헤더 영역 -->
-    <div class="bpc-header">
-        <div class="bpc-title-wrap">
-            <div class="bpc-icon">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                </svg>
-            </div>
-            <span class="bpc-title">블록 진행 상황</span>
+      <section id="home-main" hidden>
+        <div class="today-workout-card">
+          <div class="tw-top">
+            <span class="tw-badge" id="home-today-badge">오늘 운동</span>
+            <span class="tw-title" id="home-today-day">Day 1</span>
+          </div>
+          <div class="tw-stats">
+            <div class="tw-stat-box"><span class="tw-stat-icon">💪</span><span class="tw-stat-text" id="home-today-count">0개 운동</span></div>
+            <div class="tw-stat-box"><span class="tw-stat-icon">🏋️</span><span class="tw-stat-text" id="home-today-sets">0세트</span></div>
+          </div>
+          <div class="today-actions">
+            <button id="btn-go-condition" class="primary-btn" type="button">오늘 운동 시작</button>
+            <button id="btn-preview" class="secondary-btn" type="button">미리 보기</button>
+          </div>
+          <p class="resume-note" id="home-resume-note" hidden>진행 중이던 기록이 있어 이어서 할 수 있어요.</p>
         </div>
-        <!-- [추가됨] 현재 진행 주차 칩 배지 -->
-        <span class="bpc-badge" id="bpc-week-badge">3주차 진행 중</span>
+
+        <div class="cardio-banner" id="cardio-banner-card" hidden>
+          <button class="cb-close" id="btn-cardio-close" type="button" aria-label="유산소 안내 닫기">✕</button>
+          <div class="cb-header"><span>💗</span> 유산소도 함께 해볼까요?</div>
+          <div class="cb-desc" id="cardio-desc">근력 운동 뒤에 이어서 할 수 있게 시간을 정해드려요.</div>
+          <div class="cb-btns">
+            <button class="primary-btn" id="btn-cardio-setting" type="button">유산소 설정하기</button>
+            <button class="secondary-btn" id="btn-cardio-skip" type="button">유산소 안할래요</button>
+          </div>
+        </div>
+
+        <button class="report-card" id="report-card" type="button">
+          <span class="report-dot" aria-hidden="true"></span>
+          <span>
+            <strong id="report-title">성과 보고서를 준비 중이에요</strong>
+            <small id="report-desc">3주차 운동을 마치고 상세한 분석을 받아보세요</small>
+          </span>
+        </button>
+
+        <div class="data-progress-section">
+          <div class="dp-title">루틴 완료율</div>
+          <div class="dp-bar-bg">
+            <div class="dp-bar-fill" id="home-progress-fill"></div>
+            <span class="dp-text" id="home-progress-text">0%</span>
+          </div>
+        </div>
+
+        <div class="week-blocks-section">
+          <div class="wb-title"><span id="home-week-title">1주차</span><span class="wb-sub">5주 운동 · 1주 디로딩</span></div>
+          <div class="wb-scroll-area" id="home-week-blocks"></div>
+        </div>
+
+        <button class="block-progress-card" id="block-progress-card" type="button">
+          <span class="bpc-header">
+            <span class="bpc-title-wrap"><span class="bpc-title">블록 진행 상황</span></span>
+            <span class="bpc-badge" id="bpc-week-badge">1주차 진행 중</span>
+          </span>
+          <span class="bpc-body">
+            <span class="bpc-info-row">
+              <span class="bpc-cycle-text">1블록 · 5주 훈련 + 1주 디로딩</span>
+              <span class="bpc-percent-text" id="bpc-percent">0%</span>
+            </span>
+            <span class="bpc-progress-track"><span class="bpc-progress-fill" id="bpc-progress-fill"></span></span>
+            <span class="bpc-ticks" id="bpc-ticks"></span>
+          </span>
+          <span class="bpc-footer">
+            <span class="bpc-stat-item"><span class="lbl">완료한 세션</span><span class="val" id="bpc-completed-sessions">0회</span></span>
+            <span class="bpc-divider"></span>
+            <span class="bpc-stat-item"><span class="lbl">디로딩까지</span><span class="val highlight" id="bpc-remaining-days">-</span></span>
+            <span class="bpc-arrow">›</span>
+          </span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <div id="view-condition" class="view-container">
+    <header class="top-nav-bar">
+      <button class="icon-btn" id="btn-condition-back" type="button" aria-label="홈으로 돌아가기">←</button>
+      <span class="tn-title center-title">오늘 컨디션</span>
+      <span class="nav-spacer"></span>
+    </header>
+    <main class="condition-content">
+      <h2 class="cond-q">오늘 컨디션은 몇 점인가요?</h2>
+      <p class="cond-sub">회원님의 컨디션을 고려해 루틴을 조절할게요</p>
+      <div class="cond-score-box" id="cond-score">3점</div>
+      <div class="cond-score-text" id="cond-text">평소와 같이 무난해요</div>
+      <div class="cond-slider-wrap">
+        <input type="range" class="cond-slider" id="cond-slider" min="1" max="4" step="1" value="3" aria-label="오늘 컨디션 점수">
+        <div class="cond-scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      </div>
+      <button class="muscle-pain-toggle" id="btn-muscle-pain" type="button" aria-expanded="false">
+        <span>지금 근육통이 있나요?</span>
+        <span class="pain-toggle-right"><span class="toggle-circle"></span> 네, 있어요</span>
+      </button>
+      <p class="selected-pain" id="selected-pain" hidden></p>
+      <button id="btn-start-workout-list" class="primary-btn" type="button">운동 시작</button>
+    </main>
+  </div>
+
+  <div id="view-workout" class="view-container">
+    <header class="top-nav-bar workout-header">
+      <button class="icon-btn" id="btn-workout-back" type="button" aria-label="운동 종료">←</button>
+      <span class="tn-title" id="workout-day-title">Day 1</span>
+      <span class="workout-timer" id="workout-timer">00:00</span>
+      <button class="icon-btn small-icon" id="btn-timer-toggle" type="button" aria-label="타이머 일시정지">Ⅱ</button>
+      <button class="icon-btn small-icon" id="btn-timer-reset" type="button" aria-label="타이머 초기화">↻</button>
+    </header>
+    <main class="content-area workout-content">
+      <div class="guide-buttons">
+        <button class="guide-btn" id="btn-rir-guide" type="button">RIR 가이드</button>
+        <button class="guide-btn" id="btn-warmup-guide" type="button">웜업 가이드</button>
+      </div>
+      <div class="rest-banner" id="rest-banner" hidden>
+        <span>휴식 중</span><strong id="rest-countdown">01:30</strong>
+        <button type="button" id="btn-rest-skip">건너뛰기</button>
+      </div>
+      <div id="workout-render-area"></div>
+      <button class="primary-btn complete-workout-btn" id="btn-complete-workout" type="button">운동 완료</button>
+    </main>
+  </div>
+
+  <div id="view-exercise" class="view-container">
+    <header class="top-nav-bar workout-header">
+      <button class="icon-btn" id="btn-exercise-back" type="button" aria-label="운동 목록으로 돌아가기">←</button>
+      <span class="tn-title" id="exercise-day-title">Day 1</span>
+      <span class="workout-timer" id="exercise-timer">00:00</span>
+    </header>
+    <main class="content-area workout-content">
+      <div id="exercise-render-area"></div>
+    </main>
+  </div>
+
+  <div id="view-summary" class="view-container">
+    <header class="top-nav-bar center-logo"><div class="logo font-pinyon">JHP</div></header>
+    <main class="content-area">
+      <h2 class="summary-title">오늘 운동 요약</h2>
+      <div id="summary-render-area"></div>
+      <button class="primary-btn" id="btn-summary-home" type="button">홈으로 돌아가기</button>
+    </main>
+  </div>
+
+  <div class="bottom-sheet" id="sheet-preview" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div><small>오늘 운동 미리 보기</small><h2 id="preview-title">Day 1</h2></div>
+        <button class="sheet-close" data-close-sheet="sheet-preview" type="button" aria-label="미리 보기 닫기">×</button>
+      </div>
+      <p class="sheet-summary" id="preview-summary"></p>
+      <div id="preview-list"></div>
     </div>
+  </div>
 
-    <!-- [추가됨] 메인 진행 정보 및 프로그레스 바 -->
-    <div class="bpc-body">
-        <div class="bpc-info-row">
-            <span class="bpc-cycle-text" id="bpc-cycle-info">1블록 · 5주 훈련 + 1주 디로딩</span>
-            <span class="bpc-percent-text" id="bpc-percent">50%</span>
-        </div>
-        
-        <!-- 프로그레스 바 트랙 -->
-        <div class="bpc-progress-track">
-            <div class="bpc-progress-fill" id="bpc-progress-fill" style="width: 50%;"></div>
-        </div>
-        
-        <!-- 주차별 틱 마커 (5주 운동 + 1주 디로딩 시각화) -->
-        <div class="bpc-ticks">
-            <span class="tick active">1주</span>
-            <span class="tick active">2주</span>
-            <span class="tick active">3주</span>
-            <span class="tick">4주</span>
-            <span class="tick">5주</span>
-            <span class="tick deload">☾ 디로딩</span>
-        </div>
+  <div class="bottom-sheet" id="sheet-pain" role="dialog" aria-modal="true" aria-labelledby="pain-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="pain-title">어디에 근육통이 있나요?</h2>
+        <button class="sheet-close" data-close-sheet="sheet-pain" type="button" aria-label="근육통 선택 닫기">×</button>
+      </div>
+      <div id="pain-groups"></div>
+      <button class="primary-btn" id="btn-pain-done" type="button">선택 완료</button>
     </div>
+  </div>
 
-    <!-- [추가됨] 하단 세부 리포트 & 바로가기 화살표 -->
-    <div class="bpc-footer">
-        <div class="bpc-stat-item">
-            <span class="lbl">완료한 세션</span>
-            <span class="val" id="bpc-completed-sessions">12회</span>
-        </div>
-        <div class="bpc-divider"></div>
-        <div class="bpc-stat-item">
-            <span class="lbl">다음 디로딩까지</span>
-            <span class="val highlight" id="bpc-remaining-days">D-14</span>
-        </div>
-        <div class="bpc-arrow">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-        </div>
+  <div class="bottom-sheet" id="sheet-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="guide-title">가이드</h2>
+        <button class="sheet-close" data-close-sheet="sheet-guide" type="button" aria-label="가이드 닫기">×</button>
+      </div>
+      <div class="guide-body" id="guide-body"></div>
     </div>
-</div>
-<!-- [수정됨] 카드 영역 끝 -->
+  </div>
 
-    <!-- [2] 오늘 컨디션 체크 화면 (필요 시 연동) -->
-    <div id="view-condition" class="view-container flex-center">
-        <header class="top-nav-bar" style="width:100%;">
-            <button class="icon-btn" onclick="switchView('view-home')">←</button>
-            <span class="tn-title" style="flex:1; text-align:center; padding-right:30px;">오늘 컨디션</span>
-        </header>
-        <div class="condition-content">
-            <h2 class="cond-q">오늘 컨디션은 몇 점인가요?</h2>
-            <p class="cond-sub">회원님의 컨디션을 고려해 루틴을 조절할게요</p>
-            <div class="cond-score-box" id="cond-score">3점</div>
-            <div class="cond-score-text" id="cond-text">평소와 같이 무난해요</div>
-            <div class="cond-slider-wrap">
-                <input type="range" class="cond-slider" id="cond-slider" min="1" max="5" value="3">
-            </div>
-            <div class="muscle-pain-toggle" id="btn-muscle-pain">
-                <span>지금 근육통이 있나요?</span>
-                <div style="display:flex; align-items:center; gap:8px; color:#888;"><div class="toggle-circle"></div> 네, 있어요</div>
-            </div>
-            <button id="btn-start-workout-list" class="primary-btn" onclick="switchView('view-workout')">운동 시작</button>
-        </div>
+  <div class="bottom-sheet" id="sheet-cardio" role="dialog" aria-modal="true" aria-labelledby="cardio-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="cardio-title">유산소 설정</h2>
+        <button class="sheet-close" data-close-sheet="sheet-cardio" type="button" aria-label="유산소 설정 닫기">×</button>
+      </div>
+      <label class="form-label" for="cardio-minutes">근력 운동 후 유산소 시간</label>
+      <select class="form-input" id="cardio-minutes">
+        <option value="10">10분</option>
+        <option value="15">15분</option>
+        <option value="20">20분</option>
+        <option value="30">30분</option>
+        <option value="40">40분</option>
+      </select>
+      <button class="primary-btn" id="btn-cardio-save" type="button">저장하기</button>
     </div>
+  </div>
 
-    <!-- [3] 운동 진행 화면 -->
-    <div class="view-container" id="view-workout" style="display:none;">
-        <header class="top-nav-bar">
-            <!-- 뒤로가기 버튼 전용 종료 함수 연결 -->
-            <button class="icon-btn" onclick="if(typeof forceExitWorkout === 'function') forceExitWorkout(); else switchView('view-home');">←</button>
-            <span class="tn-title" style="flex:1; text-align:center;">Day 1</span>
-            <div style="width:30px;"></div>
-        </header>
-        
-        <main class="content-area" style="padding-top:20px;">
-            <div class="guide-buttons" style="display:flex; gap:10px; margin:0 20px 20px;">
-                <button class="guide-btn" onclick="openModal('rir')">RIR 가이드</button>
-                <button class="guide-btn" onclick="openModal('warmup')">웜업 가이드</button>
-            </div>
-            <div id="workout-render-area"></div>
-        </main>
-    </div>
-
-    <!-- [4] 오늘 운동 요약 화면 (동적 데이터 전용) -->
-    <div class="view-container" id="view-summary" style="display:none;">
-        <header class="top-nav-bar center-logo">
-            <div class="logo font-pinyon">JHP</div>
-        </header>
-        
-        <main class="content-area" style="padding:20px; padding-bottom:100px;">
-            <div style="text-align:center; font-weight:bold; color:#fff; margin-bottom:30px;">오늘 운동 요약</div>
-            
-            <!-- 자바스크립트가 실제 날짜와 운동 데이터를 자동으로 그려줍니다 -->
-            <div id="summary-render-area">
-                <div style="color:#666; text-align:center; padding:50px 0;">아직 완료된 운동이 없습니다.</div>
-            </div>
-
-            <!-- 하단 고정 버튼 -->
-            <button class="primary-btn" onclick="location.href='routine.html'" style="width:100%; margin-top:20px;">다음 루틴 준비하기</button>
-        </main>
-    </div>
-
-    <!-- [5] 퍼포먼스 피드백 결과 화면 -->
-    <div id="view-feedback" class="view-container" style="display:none;">
-        <header class="feedback-header">
-            <div class="fb-top">퍼포먼스 피드백</div>
-            <h1 class="fb-title">2주차부터 피드백을 드릴게요!</h1>
-            <p class="fb-sub">다음 주부터 자세한 코칭을 받을 수 있어요</p>
-        </header>
-        <main class="fb-list">
-            <div class="fb-item"><span class="fb-item-name">어깨</span><span class="fb-badge">???</span></div>
-            <div class="fb-item"><span class="fb-item-name">이두</span><span class="fb-badge">???</span></div>
-            <div class="fb-item"><span class="fb-item-name">삼두</span><span class="fb-badge">???</span></div>
-        </main>
-        <div class="fb-footer" style="padding: 20px;">
-            <button class="primary-btn" onclick="switchView('view-home')">확인</button>
-        </div>
-    </div>
-
-    <!-- 스크립트 연결 -->
-    <script src="app.js"></script>
-    <script src="home.js"></script>
-
-    <!-- 인라인 화면 전환 스크립트 (안정성 강화) -->
-    <script>
-        window.switchView = function(viewId) {
-            document.querySelectorAll('.view-container').forEach(v => {
-                v.classList.remove('active');
-                v.style.display = 'none';
-            });
-            const target = document.getElementById(viewId);
-            if(target) {
-                target.classList.add('active');
-                target.style.display = 'block';
-                window.scrollTo(0,0);
-            }
-            
-            const nav = document.getElementById('main-nav');
-            if(nav) {
-                if(viewId === 'view-home') nav.style.display = 'flex';
-                else nav.style.display = 'none';
-            }
-            
-            if(viewId === 'view-workout' && typeof window.renderWorkoutList === 'function') {
-                window.renderWorkoutList();
-            }
-        }
-    </script>
+  <script src="firebase-init.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>
