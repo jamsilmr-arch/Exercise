@@ -7,6 +7,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const app = read('app.js');
 assert.ok(app.includes('scheduleCloudSave'));
 assert.ok(app.includes('resetAccountData'));
+assert.ok(app.includes('accountEmail'));
+assert.ok(app.includes('lastLoginAt'));
 assert.ok(!app.includes('localStorage'));
 assert.ok(!read('index.html').includes('btn-skip-login'));
 assert.ok(read('onboarding.js').includes('signInWithRedirect'));

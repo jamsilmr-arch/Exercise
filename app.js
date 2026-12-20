@@ -393,8 +393,22 @@
     const user = window.auth?.currentUser;
     if (!user || !window.db) return false;
     try {
-      const userDoc = await window.db.collection('users').doc(user.uid).get();
+      const userRef = window.db.collection('users').doc(user.uid);
+      const userDoc = await userRef.get();
       const data = userDoc.exists ? (userDoc.data() || {}) : {};
+      const accountPatch = {
+        accountEmail: user.email || null,
+        accountDisplayName: user.displayName || null,
+        accountPhotoURL: user.photoURL || null,
+        authProvider: user.providerData?.[0]?.providerId || 'google.com',
+        lastLoginAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (!userDoc.exists) {
+        accountPatch.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        accountPatch.onboardingCompleted = false;
+      }
+      await userRef.set(accountPatch, { merge: true });
       const nextState = {};
       ACCOUNT_FIELDS.forEach((name) => {
         if (data[name] !== undefined && data[name] !== null) nextState[name] = data[name];
