@@ -1,48 +1,115 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JHP - 설정</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JHP - 설정</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
-<body>
+<body data-nav="settings">
+  <div class="view-container active" id="view-settings">
+    <header class="top-nav-bar center-logo"><div class="logo font-pinyon">JHP</div></header>
 
-    <!-- 설정 메인 화면 -->
-    <div class="view-container active" id="view-settings" style="display:block;">
-        <header class="top-nav-bar center-logo">
-            <div class="logo font-pinyon">JHP</div>
-        </header>
-        
-        <div class="profile-section">
-            <div class="profile-name" id="set-profile-name">사용자 님</div>
-            <div class="profile-email" id="set-profile-email"></div>
-        </div>
-        
-        <div class="settings-list">
-            <div class="st-card">
-                <div class="st-item" onclick="openBottomSheet('info')">
-                    <div class="st-left">나의 정보</div><div class="st-right"><span class="st-arrow">></span></div>
-                </div>
-                <div class="st-item" onclick="if(typeof startCardioWizard === 'function') startCardioWizard();">
-                    <div class="st-left">유산소</div><div class="st-right">설정하기 <span class="st-arrow">></span></div>
-                </div>
-            </div>
-            
-            <div class="st-card">
-                <div class="st-item" style="cursor:default;" onclick="document.getElementById('toggle-rest').classList.toggle('active');">
-                    <div class="st-left">휴식 완료 알림<span class="st-desc">세트 사이 휴식이 끝나면 알려드려요</span></div>
-                    <div class="st-right"><div class="st-toggle active" id="toggle-rest"></div></div>
-                </div>
-            </div>
-        </div>
+    <div class="profile-section">
+      <div class="profile-name" id="set-profile-name">사용자 님</div>
+      <div class="profile-email" id="set-profile-email">로그인 없이 이용 중</div>
     </div>
 
-    <!-- 공통 로직이 담긴 app.js 호출 -->
-    <script src="app.js"></script>
-    <script src="settings.js"></script>
+    <div class="settings-list">
+      <div class="st-card">
+        <button class="st-item" id="btn-my-info" type="button">
+          <span class="st-left">나의 정보</span>
+          <span class="st-right"><span id="my-info-summary"></span><span class="st-arrow">›</span></span>
+        </button>
+        <button class="st-item" id="btn-cardio" type="button">
+          <span class="st-left">유산소</span>
+          <span class="st-right"><span id="cardio-summary">설정하기</span><span class="st-arrow">›</span></span>
+        </button>
+      </div>
+
+      <div class="st-card">
+        <button class="st-item" id="btn-rest-notification" type="button" aria-pressed="true">
+          <span class="st-left">휴식 완료 알림<span class="st-desc">세트 사이 휴식이 끝나면 알려드려요</span></span>
+          <span class="st-right"><span class="st-toggle active" id="toggle-rest"></span></span>
+        </button>
+        <label class="st-item" for="rest-seconds">
+          <span class="st-left">기본 휴식 시간</span>
+          <span class="st-right">
+            <select class="settings-select" id="rest-seconds">
+              <option value="60">60초</option>
+              <option value="90">90초</option>
+              <option value="120">120초</option>
+              <option value="180">180초</option>
+            </select>
+          </span>
+        </label>
+      </div>
+
+      <div class="st-card" id="account-card" hidden>
+        <button class="st-item danger" id="btn-logout" type="button">
+          <span class="st-left">로그아웃</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-sheet" id="sheet-info" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="info-title">나의 정보</h2>
+        <button class="sheet-close" data-close-sheet="sheet-info" type="button" aria-label="나의 정보 닫기">×</button>
+      </div>
+      <div class="form-grid">
+        <label>체중 (kg)<input class="form-input" id="info-weight" type="number" min="30" max="250" step="0.1"></label>
+        <label>나이<input class="form-input" id="info-age" type="number" min="10" max="100"></label>
+        <label>성별
+          <select class="form-input" id="info-gender">
+            <option value="">선택</option><option value="남성">남성</option><option value="여성">여성</option>
+          </select>
+        </label>
+        <label>체지방 (%)<input class="form-input" id="info-bodyfat" type="number" min="3" max="60" step="0.1"></label>
+        <label>주당 운동 횟수
+          <select class="form-input" id="info-frequency">
+            <option value="">선택</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </label>
+        <label>스트렝스 비율
+          <select class="form-input" id="info-strength">
+            <option value="0">스트렝스 0 : 근비대 100</option>
+            <option value="25">스트렝스 25 : 근비대 75</option>
+            <option value="50">스트렝스 50 : 근비대 50</option>
+            <option value="75">스트렝스 75 : 근비대 25</option>
+            <option value="100">스트렝스 100 : 근비대 0</option>
+          </select>
+        </label>
+      </div>
+      <button class="primary-btn" id="btn-info-save" type="button">저장하기</button>
+      <button class="secondary-btn full-btn" id="btn-info-edit-wizard" type="button">설문 다시 하기</button>
+    </div>
+  </div>
+
+  <div class="bottom-sheet" id="sheet-cardio" role="dialog" aria-modal="true" aria-labelledby="cardio-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="cardio-title">유산소 설정</h2>
+        <button class="sheet-close" data-close-sheet="sheet-cardio" type="button" aria-label="유산소 설정 닫기">×</button>
+      </div>
+      <label class="form-label" for="cardio-minutes">근력 운동 후 유산소 시간</label>
+      <select class="form-input" id="cardio-minutes">
+        <option value="10">10분</option><option value="15">15분</option><option value="20">20분</option>
+        <option value="30">30분</option><option value="40">40분</option>
+      </select>
+      <button class="primary-btn" id="btn-cardio-save" type="button">저장하기</button>
+      <button class="secondary-btn full-btn" id="btn-cardio-off" type="button">유산소 끄기</button>
+    </div>
+  </div>
+
+  <script src="firebase-init.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="settings.js"></script>
 </body>
 </html>

@@ -4,68 +4,30 @@ window.activeTab = 'routine';
 // 1. 유저 데이터 연동 및 내 루틴 화면 동적 반영
 // ==========================================
 function loadActiveRoutineUI() {
-    const activeId = localStorage.getItem('active_routine_id');
-    const activeTitle = localStorage.getItem('active_routine_title');
-    const activeChips = JSON.parse(localStorage.getItem('active_routine_chips') || 'null');
-    
+    const routine = window.JHP.getActiveRoutine();
     const titleElem = document.getElementById('rl-current-title');
     const chipsElem = document.getElementById('rl-current-chips');
     const cardElem = document.getElementById('rl-current-card');
+    const badgeElem = document.getElementById('rl-current-badge');
+    if (!titleElem || !chipsElem || !cardElem) return;
 
-    if (activeId && activeTitle && titleElem && chipsElem && cardElem) {
-        titleElem.innerText = activeTitle;
-        chipsElem.innerHTML = activeChips.map(c => `<span class="rt-chip">${c}</span>`).join('');
-        cardElem.onclick = () => openDetail(activeId);
+    if (!routine) {
+        titleElem.textContent = '선택한 루틴이 없습니다';
+        chipsElem.innerHTML = '<span class="rt-chip">아래에서 루틴을 선택해주세요</span>';
+        if (badgeElem) badgeElem.style.display = 'none';
+        cardElem.onclick = () => scrollToSection('section-freq', document.querySelector('.rt-filter'));
+        return;
     }
+
+    titleElem.textContent = routine.title;
+    chipsElem.innerHTML = routine.chips.map(c => `<span class="rt-chip">${window.JHP.escapeHtml(c)}</span>`).join('');
+    if (badgeElem) badgeElem.style.display = '';
+    cardElem.onclick = () => openDetail(routine.id);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    loadActiveRoutineUI();
-});
-
-auth.onAuthStateChanged(async (user) => {
-    // 로컬 스토리지에 세팅된 루틴이 없을 때만 온보딩 DB를 조회하여 초기 할당
-    if (!localStorage.getItem('active_routine_id')) {
-        if (user) {
-            try {
-                const userDoc = await db.collection('users').doc(user.uid).get();
-                if (userDoc.exists && userDoc.data().wizardData) {
-                    const wizardData = userDoc.data().wizardData;
-                    
-                    // [핵심 수정] 온보딩에서 개편한 저장 키('frequency', 'gender')를 정확히 바라보도록 수정
-                    const frequency = parseInt(wizardData?.frequency?.value) || parseInt(wizardData?.question_6?.value) || 6;
-                    const gender = wizardData?.gender?.value || wizardData?.question_2?.value || '남성';
-                    
-                    // 성별 및 주당 횟수에 따른 최적 루틴 자동 매핑 로직
-                    let targetRtId = 'rt_6_body_limb_lower';
-                    if (gender === '여성') {
-                        targetRtId = frequency <= 3 ? 'rt_w_fitness' : 'rt_w_hipup';
-                    } else {
-                        if (frequency <= 2) targetRtId = 'rt_2_full';
-                        else if (frequency === 3) targetRtId = 'rt_3_hybrid';
-                        else if (frequency === 4) targetRtId = 'rt_4_split';
-                        else if (frequency === 5) targetRtId = 'rt_5_push_pull';
-                        else targetRtId = 'rt_6_body_limb_lower';
-                    }
-
-                    // 전역 routineDB에서 해당 루틴 정보 로드
-                    const targetData = window.routineDB[targetRtId];
-                    if (targetData) {
-                        // 로컬 스토리지에 빈 껍데기가 아닌 실제 루틴 정보를 완벽히 세팅
-                        localStorage.setItem('active_routine_id', targetRtId);
-                        localStorage.setItem('active_routine_title', targetData.title);
-                        localStorage.setItem('active_routine_chips', JSON.stringify(targetData.chips));
-                        localStorage.setItem('active_routine_freq', frequency);
-                        
-                        loadActiveRoutineUI(); // UI 렌더링 즉시 업데이트
-                    }
-                }
-            } catch(e) { console.error("데이터 로드 실패:", e); }
-        }
-    } else {
-        loadActiveRoutineUI();
-    }
-});
+document.addEventListener('DOMContentLoaded', loadActiveRoutineUI);
+document.addEventListener('jhp:auth-changed', loadActiveRoutineUI);
+document.addEventListener('jhp:data-synced', loadActiveRoutineUI);
 
 // ==========================================
 // 2. 네이티브 뒤로가기(History API) 지원 및 상세 화면 로직
@@ -73,7 +35,8 @@ auth.onAuthStateChanged(async (user) => {
 window.openDetail = function(rtId) {
     window.currentViewedRoutineId = rtId; 
     // routineDB는 app.js에서 전역으로 가져옵니다.
-    const data = window.routineDB[rtId] || window.routineDB['rt_6_body_limb_lower']; 
+    const data = window.routineDB[rtId];
+    if (!data) { window.JHP.toast('루틴 정보를 찾지 못했습니다.'); return; } 
     
     let html = `
         <div class="rd-header">
@@ -120,6 +83,8 @@ window.openDetail = function(rtId) {
                 html += `</div>`;
             }
 
+            html += `</div>`;
+            html += `<ul class="rd-exercise-list">${item.exercises.map(exercise => `<li><span>${window.JHP.escapeHtml(exercise.name)}</span><strong>${exercise.sets}세트 · ${exercise.targetRir} RIR · ${window.JHP.escapeHtml(exercise.repRange)}회</strong></li>`).join('')}</ul>`;
             html += `</div></div>`;
         } else {
             html += `<div class="rd-item"><div class="rd-dot rest"></div><div class="rd-content"><div class="rd-day-title" style="color:#aaa;">휴식 <span>| ${item.days}일</span></div></div></div>`;
@@ -174,28 +139,23 @@ window.addEventListener('popstate', (e) => {
 // ==========================================
 window.saveRoutineToLocal = function() {
     const rtId = window.currentViewedRoutineId;
-    const data = window.routineDB[rtId];
-    if(!data) return;
-    
-    const freq = data.timeline.filter(t => t.type === 'workout').length;
-    
-    localStorage.setItem('active_routine_id', rtId);
-    localStorage.setItem('active_routine_title', data.title);
-    localStorage.setItem('active_routine_chips', JSON.stringify(data.chips));
-    localStorage.setItem('active_routine_freq', freq);
-    
-    localStorage.setItem('completed_analysis_days', 0); 
+    if (!window.routineDB[rtId]) return false;
+    const current = window.JHP.getActiveRoutine();
+    if (current?.id !== rtId && current && !confirm('루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다. 계속할까요?')) return false;
+    window.JHP.setActiveRoutine(rtId);
+    localStorage.setItem('onboardingCompleted', 'true');
+    return true;
 };
 
 window.saveRoutineOnly = function() {
-    saveRoutineToLocal();
-    loadActiveRoutineUI(); 
+    if (!saveRoutineToLocal()) return;
+    loadActiveRoutineUI();
     window.closeDetail();
-    alert('내 루틴으로 저장되었습니다.');
+    window.JHP.toast('내 루틴으로 저장되었습니다.');
 };
 
 window.useRoutineNow = function() {
-    saveRoutineToLocal();
+    if (!saveRoutineToLocal()) return;
     location.href = 'home.html';
 };
 

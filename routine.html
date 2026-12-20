@@ -9,7 +9,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
-<body>
+<body data-nav="routine">
 
     <!-- [1] 루틴 목록 화면 -->
     <div class="view-container active" id="view-list" style="display: block;">
@@ -19,22 +19,20 @@
         </header>
         
         <div class="rt-section-title" style="margin-top: 20px;">내 루틴</div>
-        <div class="rt-card" id="rl-current-card" style="border-color:var(--primary);" onclick="openDetail(localStorage.getItem('active_routine_id') || 'rt_6_body_limb_lower')">
+        <div class="rt-card" id="rl-current-card" style="border-color:var(--primary);">
             <div class="rt-c-top">
-                <span class="rt-c-badge">사용중</span>
-                <span class="rt-c-title" id="rl-current-title">주 6회 (몸통-말단-하체) 루틴</span>
+                <span class="rt-c-badge" id="rl-current-badge">사용중</span>
+                <span class="rt-c-title" id="rl-current-title">선택한 루틴이 없습니다</span>
                 <span style="margin-left:auto;">⋮</span>
             </div>
-            <div class="rt-c-chips" id="rl-current-chips">
-                <span class="rt-chip">몸통-말단-하체</span>
-                <span class="rt-chip">남성</span>
-            </div>
+<div class="rt-c-chips" id="rl-current-chips"><span class="rt-chip">루틴을 선택해주세요</span></div>
         </div>
 
         <div class="rt-section-title" style="margin-top:10px;">루틴 선택</div>
         <div class="rt-filters">
             <!-- [수정됨] 불필요한 탭 삭제 및 클릭 시 스크롤 이벤트 바인딩 -->
             <div class="rt-filter active" onclick="scrollToSection('section-freq', this)">운동횟수</div>
+            <div class="rt-filter" onclick="scrollToSection('section-special', this)">특수루틴</div>
             <div class="rt-filter" onclick="scrollToSection('section-women', this)">여성헬스</div>
         </div>
         
@@ -52,7 +50,10 @@
             <div class="rt-card" onclick="openDetail('rt_6_push_pull')"><div class="rt-c-title" style="margin-bottom:10px;">주 6회 (밀기-당기기-하체) 루틴</div><div class="rt-c-chips"><span class="rt-chip">밀기-당기기-하체</span><span class="rt-chip">남성</span></div></div>
             <div class="rt-card" onclick="openDetail('rt_6_body_limb_lower')"><div class="rt-c-title" style="margin-bottom:10px;">주 6회 (몸통-말단-하체) 루틴</div><div class="rt-c-chips"><span class="rt-chip">몸통-말단-하체</span><span class="rt-chip">남성</span></div></div>
             
-            <!-- [수정됨] 스크롤 이동 앵커 ID (여성 헬스 파트) -->
+            <div id="section-special" class="rt-section-title" style="margin-top:20px; border-top:1px solid #333; padding-top:20px;">특수 루틴</div>
+            <div class="rt-card" onclick="openDetail('rt_captain')"><div class="rt-c-title" style="margin-bottom:10px;">캡틴 아메리카 루틴</div><div class="rt-c-chips"><span class="rt-chip">남성</span></div></div>
+            <div class="rt-card" onclick="openDetail('rt_fashion')"><div class="rt-c-title" style="margin-bottom:10px;">패션근육 루틴</div><div class="rt-c-chips"><span class="rt-chip">패션근육</span><span class="rt-chip">미니멀리스트</span><span class="rt-chip">남성</span></div></div>
+            <!-- 여성 헬스 파트 -->
             <div id="section-women" class="rt-section-title" style="margin-top:20px; border-top:1px solid #333; padding-top:20px;">여성 헬스</div>
             
             <div class="rt-card" onclick="openDetail('rt_w_fitness')"><div class="rt-c-title" style="margin-bottom:10px;">여성 헬스 루틴</div><div class="rt-c-chips"><span class="rt-chip">여성</span></div></div>
@@ -70,6 +71,8 @@
         <div id="rd-render-area"></div>
     </div>
 
+    <script src="firebase-init.js"></script>
+    <script src="data.js"></script>
     <script src="app.js"></script>
     <script src="routine.js"></script>
 

@@ -1,20 +1,10 @@
 // ==========================================
 // 1. Firebase SDK 초기화 및 글로벌 설정
 // ==========================================
-const firebaseConfig = {
-    apiKey: "AIzaSyAPF1e1n5jS6YALzl0bJDGmDvOH1jhSU_g",
-    authDomain: "exercise-abddb.firebaseapp.com",
-    projectId: "exercise-abddb",
-    storageBucket: "exercise-abddb.firebasestorage.app",
-    messagingSenderId: "887574653012",
-    appId: "1:887574653012:web:deac9acecc61763d325c1",
-    measurementId: "G-05SVZ9QPS9"
-};
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const googleProvider = new firebase.auth.GoogleAuthProvider();
+// Firebase 초기화는 firebase-init.js에서 공통으로 처리합니다.
+const auth = window.auth;
+const db = window.db;
+const googleProvider = window.googleProvider;
 
 const urlParams = new URLSearchParams(window.location.search);
 const isEditMode = urlParams.get('edit') === 'true';
@@ -40,7 +30,7 @@ document.querySelectorAll('.view-container').forEach(view => {
 // ==========================================
 // 2. 인증 및 진입 분기 처리
 // ==========================================
-auth.onAuthStateChanged(async (user) => {
+if (auth) auth.onAuthStateChanged(async (user) => {
     if (isEditMode) {
         switchView('view-settings');
         renderWizardStep();
@@ -76,10 +66,12 @@ auth.onAuthStateChanged(async (user) => {
         switchView('view-splash');
     }
 });
+else switchView('view-splash');
 
 document.getElementById('btn-start-onboarding').addEventListener('click', () => { switchView('view-login'); });
 
 document.getElementById('btn-login-google').addEventListener('click', () => {
+    if (!auth || !googleProvider) { alert('로그인을 불러오지 못했습니다. 로그인 없이 이용할 수 있어요.'); startWizard(); return; }
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
         .then(() => auth.signInWithPopup(googleProvider))
         .catch((error) => {
@@ -119,6 +111,25 @@ const sliderMapping = [
     { title: '스트렝스 위주', sub: '스트렝스 75 : 근비대 25' },
     { title: '스트렝스 집중', sub: '스트렝스 100 : 근비대 0' }
 ];
+
+
+// 설정에서 수정하러 온 경우 기존 답변을 복원합니다.
+(function prefillWizardFromProfile() {
+    if (!isEditMode || !window.JHP) return;
+    const profile = window.JHP.getProfile();
+    if (profile.weight) wizardSteps[0].value = profile.weight;
+    if (profile.age) wizardSteps[1].value = profile.age;
+    if (profile.gender) wizardSteps[2].value = profile.gender;
+    if (profile.bodyFat) wizardSteps[3].value = profile.bodyFat;
+    if (profile.experience) wizardSteps[4].value = profile.experience;
+    if (profile.equipment) wizardSteps[5].value = profile.equipment;
+    if (profile.frequency) wizardSteps[6].value = profile.frequency;
+    if (profile.imbalance) wizardSteps[7].value = profile.imbalance;
+    if (typeof profile.strengthRatio === 'number') wizardSteps[8].value = Math.round(profile.strengthRatio / 25);
+    if (Array.isArray(profile.focusAreas)) wizardSteps[9].values = profile.focusAreas;
+    if (profile.weightPreference) wizardSteps[10].value = profile.weightPreference;
+    if (profile.cardio) wizardSteps[11].value = profile.cardio;
+})();
 
 let currentWizardStep = 0;
 
@@ -185,10 +196,25 @@ function renderWizardStep() {
     document.getElementById('btn-prev-step').style.opacity = currentWizardStep === 0 ? '0.3' : '1';
 }
 
+function validateWizardStep(step) {
+    if (step.type === 'input') {
+        const value = Number(step.value);
+        if (!Number.isFinite(value) || value <= 0) return '숫자를 입력해주세요.';
+        if (step.title.includes('체중') && (value < 30 || value > 250)) return '체중은 30~250kg 범위로 입력해주세요.';
+        if (step.title.includes('나이') && (value < 10 || value > 100)) return '나이는 10~100세 범위로 입력해주세요.';
+        if (step.title.includes('체지방') && (value < 3 || value > 60)) return '체지방은 3~60% 범위로 입력해주세요.';
+        return '';
+    }
+    if (step.type === 'slider' || step.type === 'multi') return '';
+    return step.value === null || step.value === undefined || step.value === '' ? '하나를 선택해주세요.' : '';
+}
+
 document.getElementById('btn-next-step').addEventListener('click', () => {
     const activeInput = document.querySelector('.input-val');
     if (activeInput) { wizardSteps[currentWizardStep].value = activeInput.value; }
-    if (currentWizardStep < wizardSteps.length - 1) { currentWizardStep++; renderWizardStep(); } 
+    const error = validateWizardStep(wizardSteps[currentWizardStep]);
+    if (error) { alert(error); return; }
+    if (currentWizardStep < wizardSteps.length - 1) { currentWizardStep++; renderWizardStep(); }
     else { showLoadingScreen(); }
 });
 
@@ -257,6 +283,7 @@ document.getElementById('explain-tap-text').onclick = function() {
 // 5. 추천 루틴 및 최종 데이터베이스 동기화 저장
 // ==========================================
 
+let recommendedRoutineId = null;
 function generateRecommendedRoutine() {
     const gender = wizardSteps[2].value || '남성';
     const frequency = parseInt(wizardSteps[6].value) || 5; 
@@ -275,8 +302,9 @@ function generateRecommendedRoutine() {
     }
 
     // app.js에 정의된 전역 routineDB에서 실제 데이터를 긁어옴
+    recommendedRoutineId = targetRtId;
     const actualRoutine = window.routineDB[targetRtId];
-    if (!actualRoutine) return;
+    if (!actualRoutine) { alert('추천 루틴을 불러오지 못했습니다.'); return; }
 
     document.getElementById('rec-subtitle').innerText = actualRoutine.title;
     document.getElementById('rec-chip-split').innerText = actualRoutine.chips[0] || '맞춤형';
@@ -339,47 +367,60 @@ function generateRecommendedRoutine() {
 
 document.getElementById('btn-rec-back').addEventListener('click', () => { switchView('view-result-explain'); });
 
-document.getElementById('btn-go-home').addEventListener('click', async () => { 
+document.getElementById('btn-go-home').addEventListener('click', async () => {
     const btn = document.getElementById('btn-go-home');
-    btn.innerText = "저장 중...";
+    btn.innerText = '저장 중...';
     btn.disabled = true;
 
-    localStorage.setItem('onboardingCompleted', 'true');
-    const currentUser = auth.currentUser;
-    if (currentUser) {
-        const userWizardData = {};
-        wizardSteps.forEach((step, index) => {
-            let keyName = `question_${index}`;
-            let finalValue = step.values && step.values.length > 0 ? step.values : (step.value || '');
-            
-            if (step.title.includes('근비대 vs 스트렝스')) {
-                keyName = 'goal_strength';
-                const ratioMap = [0, 25, 50, 75, 100]; 
-                finalValue = ratioMap[parseInt(step.value) || 0];
-            } else if (step.title.includes('체중')) {
-                keyName = 'weight';
-            } else if (step.title.includes('성별')) {
-                keyName = 'gender';
-            } else if (step.title.includes('주당 운동 횟수')) {
-                keyName = 'frequency';
-                localStorage.setItem('active_routine_freq', finalValue); 
-            }
+    const strengthRatio = [0, 25, 50, 75, 100][parseInt(wizardSteps[8].value) || 0];
+    const profile = {
+        weight: Number(wizardSteps[0].value) || null,
+        age: Number(wizardSteps[1].value) || null,
+        gender: wizardSteps[2].value || null,
+        bodyFat: Number(wizardSteps[3].value) || null,
+        experience: wizardSteps[4].value || null,
+        equipment: wizardSteps[5].value || null,
+        frequency: parseInt(wizardSteps[6].value) || null,
+        imbalance: wizardSteps[7].value || null,
+        strengthRatio,
+        focusAreas: wizardSteps[9].values || [],
+        weightPreference: wizardSteps[10].value || null,
+        cardio: wizardSteps[11].value || null
+    };
 
-            userWizardData[keyName] = {
-                title: step.title.replace(/\n/g, ' '),
-                value: finalValue
-            };
-        });
-        
-        try {
+    try {
+        if (!recommendedRoutineId) generateRecommendedRoutine();
+        window.JHP.saveProfile(profile);
+        window.JHP.saveSettings({ cardioEnabled: profile.cardio === '네, 하고 싶어요', cardioDismissed: false });
+        window.JHP.setActiveRoutine(recommendedRoutineId, { resetProgress: !isEditMode });
+        localStorage.setItem('onboardingCompleted', 'true');
+        localStorage.setItem('user_strength_ratio', String(strengthRatio));
+
+        const currentUser = auth?.currentUser;
+        if (currentUser && db) {
+            const userWizardData = {};
+            wizardSteps.forEach((step, index) => {
+                let keyName = `question_${index}`;
+                let finalValue = step.values && step.values.length > 0 ? step.values : (step.value || '');
+                if (step.title.includes('근비대 vs 스트렝스')) { keyName = 'goal_strength'; finalValue = strengthRatio; }
+                else if (step.title.includes('체중')) keyName = 'weight';
+                else if (step.title.includes('성별')) keyName = 'gender';
+                else if (step.title.includes('주당 운동 횟수')) keyName = 'frequency';
+                userWizardData[keyName] = { title: step.title.replace(/\n/g, ' '), value: finalValue };
+            });
             await db.collection('users').doc(currentUser.uid).set({
                 onboardingCompleted: true,
                 wizardData: userWizardData,
+                profile,
+                activeRoutineId: recommendedRoutineId,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-        } catch (error) {
-            console.error("Firestore 저장 실패:", error);
         }
+        window.location.replace('home.html');
+    } catch (error) {
+        console.error('온보딩 저장 실패:', error);
+        alert('저장하지 못했습니다. 다시 시도해주세요.');
+        btn.innerText = '루틴 시작하기';
+        btn.disabled = false;
     }
-    window.location.replace('home.html');
 });
