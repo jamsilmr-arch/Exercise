@@ -1316,3 +1316,11 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .diet-row small{display:block;color:var(--text-sub);margin-top:3px}
 .diet-row button{border:0;background:transparent;color:#ff8b93;font-size:1rem;cursor:pointer}
 .diet-empty{color:var(--text-sub)}
+
+.diet-macro{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
+.diet-macro strong{font-size:1.15rem}
+.diet-macro small{color:var(--text-sub)}
+.diet-bar.fat span{background:linear-gradient(90deg,#ffd166,#f39c12)}
+.diet-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.diet-modes button{border:1px solid #444;border-radius:12px;background:#222;color:#fff;padding:14px 8px;font-weight:800;cursor:pointer}
+.diet-modes button.active{border-color:#e50914;background:rgba(229,9,20,.18);color:#ffb3b8}

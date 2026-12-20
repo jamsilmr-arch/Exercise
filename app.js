@@ -21,7 +21,7 @@
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   };
-  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics','meals','favoriteFoods','dietGoals','onboardingCompleted','lastReminderDate'];
+  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics','meals','favoriteFoods','dietGoals','dietMode','onboardingCompleted','lastReminderDate'];
   function cloneValue(value) {
     return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   }

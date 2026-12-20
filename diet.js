@@ -2,41 +2,61 @@
   const $ = (s) => document.querySelector(s);
   const esc = (v) => window.JHP.escapeHtml(String(v ?? ''));
   const num = (v) => Math.max(0, Number(v) || 0);
+  const MODES = {
+    diet: { label: '다이어트', kcalRate: 0.8, proteinPerKg: 2.2 },
+    maintain: { label: '현재 상태 유지', kcalRate: 1, proteinPerKg: 1.8 },
+    lean: { label: '린매스업', kcalRate: 1.08, proteinPerKg: 2 },
+    bulk: { label: '벌크업', kcalRate: 1.18, proteinPerKg: 1.8 },
+  };
   const meals = () => window.JHP.readState('meals', []) || [];
   const favorites = () => window.JHP.readState('favoriteFoods', []) || [];
-  const goals = () => ({ calories: 2600, protein: 140, ...(window.JHP.readState('dietGoals', {}) || {}) });
+  const mode = () => MODES[window.JHP.readState('dietMode', 'lean')] ? window.JHP.readState('dietMode', 'lean') : 'lean';
 
+  function targets() {
+    const p = window.JHP.getProfile();
+    const weight = num(p.weight) || 70;
+    const height = num(p.height) || 175;
+    const age = num(p.age) || 30;
+    const female = String(p.gender || '').includes('여성') || String(p.gender || '').toLowerCase().startsWith('f');
+    const bmr = 10 * weight + 6.25 * height - 5 * age + (female ? -161 : 5);
+    const freq = num(p.frequency) || 3;
+    const activity = freq <= 2 ? 1.4 : freq <= 4 ? 1.55 : 1.7;
+    const m = MODES[mode()];
+    const kcal = bmr * activity * m.kcalRate;
+    const protein = weight * m.proteinPerKg;
+    const fat = kcal * 0.25 / 9;
+    const carbs = Math.max(0, (kcal - protein * 4 - fat * 9) / 4);
+    return { protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat) };
+  }
   function totals(list) {
     return list.reduce((t, m) => ({
-      calories: t.calories + num(m.calories), protein: t.protein + num(m.protein),
-      carbs: t.carbs + num(m.carbs), fat: t.fat + num(m.fat),
-    }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+      protein: t.protein + num(m.protein), carbs: t.carbs + num(m.carbs), fat: t.fat + num(m.fat),
+    }), { protein: 0, carbs: 0, fat: 0 });
   }
   function render() {
-    const today = window.JHP.todayKey();
-    const todayMeals = meals().filter((m) => m.dateKey === today);
-    const t = totals(todayMeals); const g = goals();
-    const pct = (v, goal) => goal > 0 ? Math.min(100, Math.round(v / goal * 100)) : 0;
-    $('#diet-calories').textContent = `${Math.round(t.calories)} / ${g.calories} kcal`;
-    $('#diet-protein').textContent = `단백질 ${Math.round(t.protein)} / ${g.protein}g`;
-    $('#diet-macros').textContent = `탄수화물 ${Math.round(t.carbs)}g · 지방 ${Math.round(t.fat)}g`;
-    $('#diet-cal-fill').style.width = pct(t.calories, g.calories) + '%';
-    $('#diet-protein-fill').style.width = pct(t.protein, g.protein) + '%';
-    const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 6);
-    const week = meals().filter((m) => m.dateKey >= window.JHP.todayKey(weekAgo));
-    const days = new Set(week.map((m) => m.dateKey)).size || 1;
-    const wt = totals(week);
-    $('#diet-week').textContent = week.length
-      ? `최근 7일 평균 ${Math.round(wt.calories / days)}kcal · 단백질 ${Math.round(wt.protein / days)}g (${days}일 기록)`
-      : '최근 7일 기록이 없어요';
+    const todayMeals = meals().filter((m) => m.dateKey === window.JHP.todayKey());
+    const t = totals(todayMeals); const goal = targets();
+    $('#diet-mode-label').textContent = MODES[mode()].label;
+    [['protein','단백질'],['carbs','탄수화물'],['fat','지방']].forEach(([key]) => {
+      const remain = Math.round(goal[key] - t[key]);
+      $(`#diet-remain-${key}`).textContent = remain >= 0 ? `${remain}g 남음` : `${Math.abs(remain)}g 초과`;
+      $(`#diet-target-${key}`).textContent = `목표 ${goal[key]}g · 섭취 ${Math.round(t[key])}g`;
+      $(`#diet-fill-${key}`).style.width = Math.min(100, goal[key] ? t[key] / goal[key] * 100 : 0) + '%';
+    });
+    document.querySelectorAll('[data-diet-mode]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.dietMode === mode()));
+    const p = window.JHP.getProfile();
+    $('#diet-gender').value = p.gender || '남성';
+    $('#diet-age').value = p.age || '';
+    $('#diet-height').value = p.height || '';
+    $('#diet-weight').value = p.weight || '';
     $('#diet-list').innerHTML = todayMeals.length ? todayMeals.map((m) => `
-      <div class="diet-row"><span><strong>${esc(m.name)}</strong><small>${Math.round(num(m.calories))}kcal · 단백질 ${Math.round(num(m.protein))}g</small></span>
+      <div class="diet-row"><span><strong>${esc(m.name || '식사')}</strong>
+      <small>단백질 ${Math.round(num(m.protein))}g · 탄수화물 ${Math.round(num(m.carbs))}g · 지방 ${Math.round(num(m.fat))}g</small></span>
       <button type="button" data-diet-delete="${esc(m.id)}" aria-label="삭제">✕</button></div>`).join('')
       : '<p class="diet-empty">오늘 기록한 식단이 없어요.</p>';
     $('#diet-favorites').innerHTML = favorites().map((f, i) =>
       `<button type="button" class="diet-chip" data-diet-fav="${i}">${esc(f.name)} +</button>`).join('');
-    $('#diet-goal-calories').value = g.calories;
-    $('#diet-goal-protein').value = g.protein;
   }
   function addMeal(meal) {
     const list = meals();
@@ -46,27 +66,27 @@
   }
   function bind() {
     $('#btn-diet-open')?.addEventListener('click', () => { render(); window.JHP.openBottomSheet('diet-sheet'); });
+    document.querySelectorAll('[data-diet-mode]').forEach((b) => b.addEventListener('click', () => {
+      window.JHP.writeState('dietMode', b.dataset.dietMode); render();
+    }));
+    $('#diet-profile-save')?.addEventListener('click', () => {
+      const weight = num($('#diet-weight').value), height = num($('#diet-height').value), age = num($('#diet-age').value);
+      if (!weight || !height || !age) { window.JHP.toast('성별·나이·키·몸무게를 모두 입력해주세요'); return; }
+      window.JHP.saveProfile({ gender: $('#diet-gender').value, age, height, weight });
+      render(); window.JHP.toast('필요한 영양소를 다시 계산했어요');
+    });
     $('#diet-add')?.addEventListener('click', () => {
-      const name = $('#diet-name').value.trim();
-      const calories = num($('#diet-input-calories').value);
-      if (!name || calories <= 0) { window.JHP.toast('음식 이름과 칼로리를 입력해주세요'); return; }
-      const meal = { name, calories, protein: num($('#diet-input-protein').value),
-        carbs: num($('#diet-input-carbs').value), fat: num($('#diet-input-fat').value) };
+      const meal = { name: $('#diet-name').value.trim() || '식사',
+        protein: num($('#diet-input-protein').value), carbs: num($('#diet-input-carbs').value), fat: num($('#diet-input-fat').value) };
+      if (!meal.protein && !meal.carbs && !meal.fat) { window.JHP.toast('단백질·탄수화물·지방 중 하나는 입력해주세요'); return; }
       addMeal(meal);
-      if ($('#diet-save-fav').checked) {
-        const favs = favorites().filter((f) => f.name !== name);
+      if ($('#diet-save-fav').checked && meal.name !== '식사') {
+        const favs = favorites().filter((f) => f.name !== meal.name);
         favs.unshift(meal); window.JHP.writeState('favoriteFoods', favs.slice(0, 20));
       }
-      ['diet-name','diet-input-calories','diet-input-protein','diet-input-carbs','diet-input-fat']
+      ['diet-name','diet-input-protein','diet-input-carbs','diet-input-fat']
         .forEach((id) => { document.getElementById(id).value = ''; });
       render(); window.JHP.toast('식단을 기록했어요');
-    });
-    $('#diet-goal-save')?.addEventListener('click', () => {
-      window.JHP.writeState('dietGoals', {
-        calories: num($('#diet-goal-calories').value) || 2600,
-        protein: num($('#diet-goal-protein').value) || 140,
-      });
-      render(); window.JHP.toast('식단 목표를 저장했어요');
     });
     document.addEventListener('click', (e) => {
       const del = e.target.closest('[data-diet-delete]');
