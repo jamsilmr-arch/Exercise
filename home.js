@@ -114,7 +114,7 @@
     const main = $('#home-main');
 
     if (!routine) {
-      $('#home-routine-title').textContent = 'JHP 운동 루틴';
+      $('#home-routine-title').textContent = '운동 루틴';
       $('#home-ratio-wrap').hidden = true;
       empty.hidden = false;
       main.hidden = true;
