@@ -4,13 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>JHP - 시작</title>
-    <link rel="stylesheet" href="style.css?v=20261221-2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261221-3">
     <style>
       html,body{max-width:100%;overflow-x:hidden;background:#000}
       #view-splash,#view-login{box-sizing:border-box;width:100%;max-width:100vw;overflow:hidden}
       .splash-netflix-content,.splash-netflix-footer,.login-btns{box-sizing:border-box;width:100%;max-width:520px;margin-left:auto;margin-right:auto}
-      .jhp-logo-img{display:block;width:min(86vw,430px);max-width:100%;height:min(52vw,260px);margin:0 auto;object-fit:cover;object-position:center}
-      .login-logo-img{width:min(80vw,380px);height:min(46vw,220px)}
+      .jhp-logo-text{font-family:'Great Vibes','Brush Script MT',cursive;font-size:min(34vw,190px);line-height:1.05;text-align:center;color:#e50914;transform:rotate(-4deg);text-shadow:0 0 34px rgba(229,9,20,.45);user-select:none}
+      .login-logo-text{font-size:min(28vw,150px)}
+      .splash-tagline{min-height:1.6em}
+      
       .netflix-start-btn,.login-btn.google{box-sizing:border-box;width:100%;min-height:60px;border:0;border-radius:8px;font-family:inherit;font-size:1.05rem;font-weight:900;cursor:pointer}
       .netflix-start-btn{background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;box-shadow:0 14px 36px rgba(229,9,20,.38)}
       .login-btn.google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111}
@@ -32,8 +37,8 @@
     <div id="view-splash" class="view-container active no-scroll flex-center">
         <div class="splash-netflix-content">
             <p class="splash-sub">헬스 트레이닝 앱</p>
-            <img class="jhp-logo-img" src="icon.svg" alt="JHP">
-            <p class="splash-tagline">오늘의 운동을, 영화처럼 강하게.</p>
+            <div class="jhp-logo-text" role="img" aria-label="JHP">JHP</div>
+            <p class="splash-tagline" aria-hidden="true">&nbsp;</p>
         </div>
         <div class="splash-netflix-footer">
             <button id="btn-start-onboarding" class="netflix-start-btn" type="button">앱 시작하기 <span aria-hidden="true">›</span></button>
@@ -41,7 +46,7 @@
     </div>
 
     <div id="view-login" class="view-container flex-center no-scroll" style="padding: 40px;">
-        <img class="jhp-logo-img login-logo-img" src="icon.svg" alt="JHP">
+        <div class="jhp-logo-text login-logo-text" role="img" aria-label="JHP">JHP</div>
         <h1 class="login-title">거의 다 왔어요</h1>
         <p class="login-desc">운동 기록과 루틴을 계정에 저장해요</p>
         <div class="login-btns">
@@ -111,10 +116,10 @@
         </div>
     </div>
 
-    <script src="firebase-init.js"></script>
-    <script src="data.js"></script>
-    <script src="coaching.js"></script>
-  <script src="app.js"></script>
-    <script src="onboarding.js"></script>
+    <script src="firebase-init.js?v=20261221-3"></script>
+    <script src="data.js?v=20261221-3"></script>
+    <script src="coaching.js?v=20261221-3"></script>
+  <script src="app.js?v=20261221-3"></script>
+    <script src="onboarding.js?v=20261221-3"></script>
 </body>
 </html>

@@ -30,53 +30,73 @@ document.querySelectorAll('.view-container').forEach(view => {
 // ==========================================
 // 2. 인증 및 진입 분기 처리
 // ==========================================
-if (auth) auth.onAuthStateChanged(async (user) => {
-    if (isEditMode) {
-        switchView('view-settings');
-        renderWizardStep();
-        return;
-    }
-
-    if (user) {
-        document.querySelector('#view-loading .loading-title').innerText = '계정 정보를 불러오고 있어요';
-        document.querySelector('#view-loading .loading-desc').innerText = '잠시만 기다려주세요.';
-        switchView('view-loading');
-
-        try {
-            const userDoc = await db.collection('users').doc(user.uid).get();
-            if (userDoc.exists && userDoc.data().onboardingCompleted) {
-                window.location.replace('home.html');
-            } else {
+let authResolved = false;
+function showSplashIfLoggedOut() {
+    if (!authResolved) switchView('view-splash');
+}
+if (auth) {
+    // 리다이렉트 로그인으로 돌아온 경우 결과를 먼저 확정합니다.
+    auth.getRedirectResult().catch((error) => {
+        if (error && error.code && error.code !== 'auth/no-auth-event') {
+            console.error('Redirect login error:', error);
+        }
+    });
+    auth.onAuthStateChanged(async (user) => {
+        authResolved = true;
+        if (isEditMode) {
+            switchView('view-settings');
+            renderWizardStep();
+            return;
+        }
+        if (user) {
+            document.querySelector('#view-loading .loading-title').innerText = '계정 정보를 불러오고 있어요';
+            document.querySelector('#view-loading .loading-desc').innerText = '잠시만 기다려주세요.';
+            switchView('view-loading');
+            try {
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                if (userDoc.exists && userDoc.data().onboardingCompleted) {
+                    window.location.replace('home.html');
+                } else {
+                    switchView('view-settings');
+                    renderWizardStep();
+                }
+            } catch (error) {
+                console.error("DB 로드 에러:", error);
                 switchView('view-settings');
                 renderWizardStep();
             }
-        } catch (error) {
-            console.error("DB 로드 에러:", error);
-            switchView('view-settings');
-            renderWizardStep();
+        } else {
+            switchView('view-splash');
         }
-    } else {
-        switchView('view-splash');
-    }
-});
-else switchView('view-splash');
+    });
+    // 인증 확인이 오래 걸려도 시작 화면에 갇히지 않게 합니다.
+    setTimeout(showSplashIfLoggedOut, 6000);
+} else switchView('view-splash');
 
 document.getElementById('btn-start-onboarding').addEventListener('click', () => { switchView('view-login'); });
 
-document.getElementById('btn-login-google').addEventListener('click', () => {
+document.getElementById('btn-login-google').addEventListener('click', async () => {
     if (!auth || !googleProvider) { alert('로그인을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'); return; }
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-        .then(() => standalone || /Android|iPhone|iPad/i.test(navigator.userAgent)
-            ? auth.signInWithRedirect(googleProvider)
-            : auth.signInWithPopup(googleProvider))
-        .catch((error) => {
-            if (error.code === 'auth/unauthorized-domain') {
-                alert('Firebase Authentication 승인 도메인에 jamsilmr-arch.github.io를 추가해야 로그인할 수 있어요.');
-            } else if (error.code !== 'auth/popup-closed-by-user') {
-                alert('로그인 오류: ' + error.message);
-            }
-        });
+    const button = document.getElementById('btn-login-google');
+    button.disabled = true;
+    try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        // GitHub Pages처럼 authDomain과 다른 도메인에서는 리다이렉트 로그인 결과가
+        // 브라우저 저장소 정책 때문에 유실될 수 있어 팝업 방식을 우선 사용합니다.
+        await auth.signInWithPopup(googleProvider);
+    } catch (error) {
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+            try { await auth.signInWithRedirect(googleProvider); return; }
+            catch (redirectError) { error = redirectError; }
+        }
+        if (error.code === 'auth/unauthorized-domain') {
+            alert('Firebase Authentication 승인 도메인에 jamsilmr-arch.github.io를 추가해야 로그인할 수 있어요.');
+        } else if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+            alert('로그인 오류: ' + error.message);
+        }
+    } finally {
+        button.disabled = false;
+    }
 });
 
 

@@ -1258,3 +1258,23 @@ body.light-theme .sheet-panel{background:#fff;color:#171717}
   .splash-netflix-content { padding-top: 28px; }
   .login-logo-img { width: min(70vw, 300px); height: min(38vw, 170px); }
 }
+
+.jhp-logo-text {
+  font-family: 'Great Vibes', 'Brush Script MT', cursive;
+  font-size: min(34vw, 190px);
+  line-height: 1.05;
+  text-align: center;
+  background: linear-gradient(180deg, #ff2a33, #c11119);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 0 26px rgba(229,9,20,.45));
+  user-select: none;
+}
+.login-logo-text { font-size: min(28vw, 150px); }
+.splash-tagline { min-height: 1.6em; }
+@media (max-height: 680px) {
+  .jhp-logo-text { font-size: min(28vw, 150px); }
+  .login-logo-text { font-size: min(23vw, 120px); }
+}
