@@ -20,6 +20,12 @@
     toggle.classList.toggle('active', Boolean(settings.restNotification));
     $('#btn-rest-notification').setAttribute('aria-pressed', settings.restNotification ? 'true' : 'false');
     $('#rest-seconds').value = String(settings.restSeconds || 90);
+    $('#weight-unit').value = settings.weightUnit || 'kg';
+    $('#warmup-default').value = settings.warmupEnabled === false
+      ? '0'
+      : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined ? 'routine' : String(settings.warmupSetsDefault));
+    $('#toggle-coaching').classList.toggle('active', settings.coachingEnabled !== false);
+    $('#btn-coaching').setAttribute('aria-pressed', settings.coachingEnabled !== false ? 'true' : 'false');
   }
 
   function fillInfoForm() {
@@ -109,6 +115,28 @@
     $('#rest-seconds').addEventListener('change', (event) => {
       window.JHP.saveSettings({ restSeconds: Number(event.target.value) });
       window.JHP.toast('기본 휴식 시간을 저장했어요.');
+    });
+
+    $('#weight-unit').addEventListener('change', (event) => {
+      window.JHP.saveSettings({ weightUnit: event.target.value });
+      window.JHP.toast(`중량 단위를 ${event.target.value}로 바꿨어요.`);
+    });
+    $('#warmup-default').addEventListener('change', (event) => {
+      const value = event.target.value;
+      window.JHP.saveSettings(value === 'routine'
+        ? { warmupEnabled: true, warmupSetsDefault: null }
+        : { warmupEnabled: Number(value) > 0, warmupSetsDefault: Number(value) });
+      window.JHP.toast('웜업 세트 설정을 저장했어요.');
+    });
+    $('#btn-coaching').addEventListener('click', () => {
+      const next = window.JHP.getSettings().coachingEnabled === false;
+      window.JHP.saveSettings({ coachingEnabled: next });
+      if (!next) {
+        const routine = window.JHP.getActiveRoutine();
+        if (routine) window.JHP.saveCoachingAdjustments(routine.id, []);
+      }
+      renderSettings();
+      window.JHP.toast(next ? '코칭 조정을 켰어요.' : '코칭 조정을 껐어요.');
     });
 
     $('#btn-logout').addEventListener('click', async () => {

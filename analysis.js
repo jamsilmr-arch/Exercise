@@ -2,6 +2,8 @@
 (function () {
   const { $, $$, escapeHtml } = window.JHP;
   let calendarCursor = new Date();
+  let periodDays = 0;
+  let selectedMuscle = '';
   calendarCursor.setDate(1);
 
   function calculate1RM(weight, reps) {
@@ -131,7 +133,8 @@
   }
 
   function renderVolume(sessions) {
-    const stats = muscleStats(sessions);
+    const allStats = muscleStats(sessions);
+    const stats = selectedMuscle ? allStats.filter((item) => item.muscle === selectedMuscle) : allStats;
     const title = $('#volume-title');
     const chart = $('#volume-chart');
     if (title) title.textContent = stats.length ? '부위별 볼륨' : '데이터 없음';
@@ -141,7 +144,7 @@
       chart.textContent = '누적된 운동 데이터가 없습니다.';
       return;
     }
-    const maxSets = Math.max(...stats.map((item) => item.sets));
+    const maxSets = Math.max(...allStats.map((item) => item.sets));
     chart.className = 'muscle-bars';
     chart.innerHTML = stats.map((item) => `
       <div class="muscle-bar-row">
@@ -198,14 +201,14 @@
     $('#ad-render').innerHTML = `
       <section class="analysis-card">
         <div class="summary-grid three">
-          <div><strong>${latest ? `${latest.best.weight}kg` : '기록 없음'}</strong><span>최근 중량</span></div>
+          <div><strong>${latest ? `${window.JHP.weightToDisplay(latest.best.weight)}${window.JHP.getSettings().weightUnit}` : '기록 없음'}</strong><span>최근 중량</span></div>
           <div><strong>${latest ? `${latest.best.reps}회` : '-'}</strong><span>최근 횟수</span></div>
-          <div><strong>${best1RM ? `${best1RM}kg` : '-'}</strong><span>최고 추정 1RM</span></div>
+          <div><strong>${best1RM ? `${window.JHP.weightToDisplay(best1RM)}${window.JHP.getSettings().weightUnit}` : '-'}</strong><span>최고 추정 1RM</span></div>
         </div>
       </section>
       ${history.length
         ? `<section class="analysis-card"><h2>기록</h2><div class="history-list">${history.slice().reverse().map((item) => `
-            <div><span>${escapeHtml(item.dateKey)}</span><strong>${item.best.weight}kg × ${item.best.reps}회</strong><small>추정 1RM ${item.estimated1RM}kg</small></div>`).join('')}</div></section>`
+            <div><span>${escapeHtml(item.dateKey)}</span><strong>${window.JHP.weightToDisplay(item.best.weight)}${window.JHP.getSettings().weightUnit} × ${item.best.reps}회</strong><small>추정 1RM ${window.JHP.weightToDisplay(item.estimated1RM)}${window.JHP.getSettings().weightUnit}</small></div>`).join('')}</div></section>`
         : '<div class="analysis-empty">아직 이 종목의 완료 기록이 없습니다.</div>'}`;
     window.switchAnalysisView('detail');
   };
@@ -228,9 +231,34 @@
       </div>`).join('');
   }
 
-  function renderAll() {
+  function filteredSessions() {
     const sessions = window.JHP.getSessions();
-    renderCalendar(sessions);
+    if (!periodDays) return sessions;
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - periodDays + 1);
+    const cutoffKey = window.JHP.todayKey(cutoff);
+    return sessions.filter((session) => session.dateKey >= cutoffKey);
+  }
+
+  function bindAnalysisFilters() {
+    $$('[data-period]').forEach((button) => button.addEventListener('click', () => {
+      periodDays = Number(button.dataset.period);
+      $$('[data-period]').forEach((item) => item.classList.toggle('active', item === button));
+      renderAll();
+    }));
+    $$('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const muscle = chip.textContent.trim();
+        selectedMuscle = selectedMuscle === muscle ? '' : muscle;
+        $$('.filter-chip').forEach((item) => item.classList.toggle('active', item.textContent.trim() === selectedMuscle));
+        renderVolume(filteredSessions());
+      });
+    });
+  }
+
+  function renderAll() {
+    const sessions = filteredSessions();
+    renderCalendar(window.JHP.getSessions());
     renderBlock();
     renderDashboardChart(sessions);
     renderVolume(sessions);
@@ -238,10 +266,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    bindAnalysisFilters();
     renderAll();
     await window.JHP.authReady;
     renderAll();
     if (location.hash === '#block') $('#analysis-block')?.scrollIntoView({ behavior: 'smooth' });
+    const exerciseName = new URLSearchParams(location.search).get('exercise');
+    if (exerciseName) window.openPerfDetail(exerciseName);
   });
   document.addEventListener('jhp:auth-changed', renderAll);
   document.addEventListener('jhp:data-synced', renderAll);

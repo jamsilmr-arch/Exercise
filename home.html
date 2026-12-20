@@ -157,6 +157,14 @@
     </main>
   </div>
 
+  <div id="view-coaching" class="view-container">
+    <div class="content-area">
+      <p class="coaching-eyebrow">JHP 코칭</p>
+      <div id="coaching-render-area"></div>
+      <button class="primary-btn" id="btn-coaching-next" type="button">다음</button>
+    </div>
+  </div>
+
   <div id="view-summary" class="view-container">
     <header class="top-nav-bar center-logo"><div class="logo font-pinyon">JHP</div></header>
     <main class="content-area">
@@ -185,6 +193,17 @@
       </div>
       <div id="pain-groups"></div>
       <button class="primary-btn" id="btn-pain-done" type="button">선택 완료</button>
+    </div>
+  </div>
+
+  <div class="bottom-sheet" id="sheet-replace" role="dialog" aria-modal="true" aria-labelledby="replace-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="replace-title">종목 교체</h2>
+        <button class="sheet-close" data-close-sheet="sheet-replace" type="button" aria-label="종목 교체 닫기">×</button>
+      </div>
+      <input class="form-input" id="replace-search" type="search" placeholder="종목명 또는 부위 검색">
+      <div id="replace-list" class="replace-list"></div>
     </div>
   </div>
 
@@ -218,6 +237,7 @@
 
   <script src="firebase-init.js"></script>
   <script src="data.js"></script>
+  <script src="coaching.js"></script>
   <script src="app.js"></script>
   <script src="home.js"></script>
 </body>
