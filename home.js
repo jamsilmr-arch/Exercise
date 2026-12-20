@@ -44,17 +44,24 @@
     const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id).map((planned) => {
       const previous = previousExerciseRecord(planned.name)?.exercise;
       const previousTop = previous?.sets?.filter((set) => set.type === 'top' && set.done).at(-1);
+      const suggestion = window.JHPCoaching.suggestNextSet(previousTop, planned.repRange);
       const sets = [];
       for (let i = 0; i < (planned.warmupSets || 0); i += 1) {
-        sets.push({ type: 'warmup', targetRir: 6, repRange: '6', weight: '', reps: '', done: false });
+        const ratio = planned.warmupSets > 1 && i === 0 ? 0.5 : 0.7;
+        sets.push({
+          type: 'warmup', targetRir: 6, repRange: '6',
+          weight: suggestion?.weight ? Math.round(suggestion.weight * ratio * 2) / 2 : '',
+          reps: '', done: false
+        });
       }
       for (let i = 0; i < planned.sets; i += 1) {
         sets.push({
           type: 'top',
           targetRir: planned.targetRir,
           repRange: planned.repRange,
-          weight: previousTop?.weight ?? '',
+          weight: suggestion?.weight ?? previousTop?.weight ?? '',
           reps: '',
+          suggestedReps: suggestion?.reps || null,
           done: false
         });
       }
@@ -64,6 +71,7 @@
         memo: '',
         supersetGroup: null,
         coachingAdjusted: Boolean(planned.coachingAdjusted),
+        suggestionReason: suggestion?.reason || '',
         sets
       };
     });
@@ -338,7 +346,7 @@
       <div class="set-row ${set.done ? 'done' : ''} ${set.subtype === 'drop' ? 'drop-set' : ''}" data-set-index="${index}">
         <span class="set-rir">${set.subtype === 'drop' ? '드롭' : `${set.targetRir} RIR`}</span>
         <label><span>중량 (${unit})</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(window.JHP.weightToDisplay(set.weight, unit))}" placeholder="0" data-field="weight"></label>
-        <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.repRange)}" data-field="reps"></label>
+        <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.suggestedReps || set.repRange)}" data-field="reps"></label>
         ${set.type === 'top' ? `<label><span>실제 RIR</span><input type="number" inputmode="numeric" min="0" max="10" step="1" value="${escapeHtml(set.actualRir ?? '')}" placeholder="${set.targetRir}" data-field="actualRir"></label>` : ''}
         <button class="set-check" type="button" data-action="toggle" aria-label="세트 완료">${set.done ? '✓' : ''}</button>
         <button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">×</button>
@@ -349,6 +357,8 @@
         <div class="exercise-visual" aria-hidden="true"><span>JHP</span><strong>${escapeHtml(exercise.name.slice(0, 1))}</strong></div>
         <h2>${escapeHtml(exercise.name)}</h2>
         <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
+        ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
+        <ul class="form-cues">${window.JHPCoaching.formCues(exercise).map((cue) => `<li>${escapeHtml(cue)}</li>`).join('')}</ul>
         <div class="exercise-actions">
           <button type="button" data-exercise-action="analysis">분석</button>
           <button type="button" data-exercise-action="replace">종목 교체</button>
@@ -841,9 +851,26 @@
   window.startCardioWizard = () => $('#btn-cardio-setting')?.click();
   window.forceExitWorkout = () => $('#btn-workout-back')?.click();
 
+  function checkReminder() {
+    const settings = window.JHP.getSettings();
+    if (!settings.reminderEnabled) return;
+    const today = window.JHP.todayKey();
+    if (localStorage.getItem('jhp:lastReminder') === today) return;
+    if (window.JHP.getSessions().some((session) => session.dateKey === today)) return;
+    const [hour, minute] = String(settings.reminderTime || '18:00').split(':').map(Number);
+    const now = new Date();
+    if (now.getHours() * 60 + now.getMinutes() < hour * 60 + minute) return;
+    localStorage.setItem('jhp:lastReminder', today);
+    window.JHP.toast('오늘 운동 목표를 확인해보세요.');
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('JHP', { body: '오늘 운동 목표를 확인해보세요.' });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     renderHome();
+    checkReminder();
     await window.JHP.authReady;
     renderHome();
     if (location.hash === '#condition' && routine) openCondition();

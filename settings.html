@@ -71,6 +71,33 @@
       </div>
 
       <div class="st-card">
+        <button class="st-item" id="btn-body-metric" type="button">
+          <span class="st-left">체중 기록<span class="st-desc" id="body-metric-summary">오늘 체중을 기록해요</span></span><span class="st-arrow">›</span>
+        </button>
+        <label class="st-item" for="weekly-goal">
+          <span class="st-left">최근 7일 운동 목표</span>
+          <span class="st-right"><select class="settings-select" id="weekly-goal">
+            <option value="2">2회</option><option value="3">3회</option><option value="4">4회</option>
+            <option value="5">5회</option><option value="6">6회</option>
+          </select></span>
+        </label>
+        <label class="st-item" for="theme-select">
+          <span class="st-left">테마</span>
+          <span class="st-right"><select class="settings-select" id="theme-select">
+            <option value="dark">다크</option><option value="light">라이트</option>
+          </select></span>
+        </label>
+        <button class="st-item" id="btn-reminder" type="button" aria-pressed="false">
+          <span class="st-left">운동 리마인더<span class="st-desc">앱을 열었을 때 목표를 확인해요</span></span>
+          <span class="st-right"><span class="st-toggle" id="toggle-reminder"></span></span>
+        </button>
+        <label class="st-item" for="reminder-time">
+          <span class="st-left">리마인더 시간</span>
+          <span class="st-right"><input class="settings-select" id="reminder-time" type="time" value="18:00"></span>
+        </label>
+      </div>
+
+      <div class="st-card">
         <button class="st-item" id="btn-export-data" type="button">
           <span class="st-left">데이터 내보내기<span class="st-desc">기록과 루틴을 JSON 파일로 저장해요</span></span><span class="st-arrow">›</span>
         </button>
@@ -142,6 +169,19 @@
       </select>
       <button class="primary-btn" id="btn-cardio-save" type="button">저장하기</button>
       <button class="secondary-btn full-btn" id="btn-cardio-off" type="button">유산소 끄기</button>
+    </div>
+  </div>
+
+  <div class="bottom-sheet" id="sheet-body-metric" role="dialog" aria-modal="true" aria-labelledby="body-metric-title">
+    <div class="sheet-panel">
+      <div class="sheet-head"><h2 id="body-metric-title">체중 기록</h2>
+      <button class="sheet-close" data-close-sheet="sheet-body-metric" type="button" aria-label="체중 기록 닫기">×</button></div>
+      <div class="form-grid">
+        <label>날짜<input class="form-input" id="metric-date" type="date"></label>
+        <label>체중 (kg)<input class="form-input" id="metric-weight" type="number" min="30" max="250" step="0.1"></label>
+        <label>체지방 (%)<input class="form-input" id="metric-bodyfat" type="number" min="3" max="60" step="0.1"></label>
+      </div>
+      <button class="primary-btn" id="btn-metric-save" type="button">기록 저장</button>
     </div>
   </div>
 

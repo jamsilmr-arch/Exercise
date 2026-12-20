@@ -127,8 +127,49 @@
     return { barKg, perSideKg: Math.max(0, (Number(totalKg || 0) - barKg) / 2), plates: result, remainderKg: perSide };
   }
 
+  function suggestNextSet(previousTop, repRange = '8-12') {
+    if (!previousTop) return null;
+    const [minReps, maxReps] = String(repRange).split('-').map(Number);
+    const weight = Number(previousTop.weight || 0);
+    const reps = Number(previousTop.reps || 0);
+    const actualRir = previousTop.actualRir === undefined || previousTop.actualRir === ''
+      ? null : Number(previousTop.actualRir);
+    let suggestedWeight = weight;
+    let suggestedReps = reps;
+    let reason = '지난 기록을 기준으로 시작하세요.';
+    if (maxReps && reps >= maxReps && (actualRir === null || actualRir >= 1)) {
+      suggestedWeight = Math.round(weight * 1.025 * 2) / 2;
+      suggestedReps = minReps || reps;
+      reason = '목표 횟수 상단에 도달해 중량을 약 2.5% 올렸어요.';
+    } else if (actualRir !== null && actualRir >= 3) {
+      suggestedWeight = Math.round(weight * 1.025 * 2) / 2;
+      reason = '지난 세트에 여유가 있어 중량을 약 2.5% 올렸어요.';
+    } else if (minReps && reps < minReps) {
+      suggestedWeight = Math.round(weight * 0.95 * 2) / 2;
+      suggestedReps = minReps;
+      reason = '목표 횟수에 못 미쳐 중량을 약 5% 낮췄어요.';
+    } else if (reps) {
+      suggestedReps = reps + 1;
+      reason = '같은 중량에서 1회 더 목표로 해보세요.';
+    }
+    return { weight: suggestedWeight, reps: suggestedReps, reason };
+  }
+
+  function formCues(exercise) {
+    const name = exercise?.name || '';
+    const muscle = exercise?.muscle || '';
+    if (/스쿼트|레그 프레스|핵 스쿼트/.test(name)) return ['발 전체로 바닥을 밀어내세요.', '무릎은 발끝 방향을 따라가게 하세요.', '내려갈 때 숨을 들이마시고 몸통을 단단히 유지하세요.'];
+    if (/데드리프트|힙 쓰러스트/.test(name)) return ['엉덩이를 뒤로 보내며 힌지 동작을 만드세요.', '등이 둥글게 말리지 않게 가슴을 펴세요.', '정점에서 둔근을 강하게 조이세요.'];
+    if (/프레스|푸시다운|딥/.test(name)) return ['어깨가 귀 쪽으로 올라가지 않게 내리세요.', '손목과 팔꿈치를 같은 선에 두세요.', '내릴 때 근육이 늘어나는 느낌을 유지하세요.'];
+    if (/로우|풀업|랫풀다운|풀다운/.test(name)) return ['팔보다 팔꿈치를 뒤로 보낸다고 생각하세요.', '어깨를 내리고 가슴을 펴세요.', '반동 없이 등 근육으로 당기세요.'];
+    if (/컬/.test(name)) return ['팔꿈치 위치를 고정하세요.', '손목을 꺾지 말고 이두로 들어 올리세요.', '내릴 때도 천천히 버티세요.'];
+    if (/레터럴|레이즈|펙덱/.test(name)) return ['팔꿈치를 살짝 굽힌 채 유지하세요.', '승모근보다 어깨 옆면으로 들어 올리세요.', '내릴 때 힘을 풀지 마세요.'];
+    if (muscle === '복근') return ['갈비뼈를 골반 쪽으로 말아 넣으세요.', '허리를 과하게 꺾지 마세요.', '호흡을 내쉬며 복근을 조이세요.'];
+    return ['통증 없는 범위에서 움직이세요.', '내릴 때 천천히, 올릴 때 힘 있게 움직이세요.', '목표 RIR에 맞춰 자세가 무너지기 전에 멈추세요.'];
+  }
+
   return {
     estimateOneRepMax, exercisePerformance, buildCoaching, adjustmentsFromCoaching,
-    readinessAdjustments, plateBreakdown
+    readinessAdjustments, plateBreakdown, suggestNextSet, formCues
   };
 });

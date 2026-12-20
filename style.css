@@ -1098,3 +1098,26 @@ body.sheet-open { overflow: hidden; }
 .weekly-chart i{display:block;width:100%;min-height:4px;background:var(--primary);border-radius:7px 7px 2px 2px}
 .weekly-chart small{color:#888;font-size:.68rem}
 .routine-import-label{display:block;text-align:center;cursor:pointer}
+.suggestion-note{color:var(--primary)!important;font-weight:700}
+.form-cues{text-align:left;color:#bbb;line-height:1.55;background:#171717;border:1px solid #2d2d2d;border-radius:14px;padding:13px 13px 13px 32px}
+.session-actions{display:flex;gap:7px;margin-top:9px}
+.session-actions button{background:#2a2a2a;color:#fff;border:0;border-radius:999px;padding:6px 10px}
+.goal-progress{margin:16px 0}.goal-progress div{height:10px;background:#2b2b2b;border-radius:999px;overflow:hidden;margin-top:8px}
+.goal-progress i{display:block;height:100%;background:var(--primary)}
+.offline-banner{position:fixed;left:16px;right:16px;bottom:86px;z-index:999;background:#3a2b08;color:#ffe1a1;border:1px solid #8a6d1f;border-radius:14px;padding:12px;text-align:center}
+
+/* P3 accessibility and light theme */
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+button,input,select,textarea{min-height:40px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+body.light-theme{background:#f5f5f2;color:#171717}
+body.light-theme .view-container,body.light-theme .content-area{background:#f5f5f2;color:#171717}
+body.light-theme .st-card,body.light-theme .rt-card,body.light-theme .analysis-card,body.light-theme .coaching-card,
+body.light-theme .editor-exercise,body.light-theme .my-routine-row,body.light-theme .deleted-exercises{
+  background:#fff;color:#171717;border-color:#ddd}
+body.light-theme .st-item,body.light-theme .rt-c-title,body.light-theme .profile-name{color:#171717}
+body.light-theme .form-input,body.light-theme .settings-select{background:#fff;color:#171717;border-color:#ccc}
+body.light-theme .bottom-nav{background:#fff;border-top:1px solid #ddd}
+body.light-theme .nav-item{color:#666} body.light-theme .nav-item.active{color:#111}
+body.light-theme .sheet-panel{background:#fff;color:#171717}

@@ -111,7 +111,24 @@
           <strong>${escapeHtml(session.dayLabel)}</strong>
           <span>${session.totalSets || 0}세트 · ${Math.round(session.totalVolume || 0).toLocaleString()}kg</span>
           <small>${(session.exercises || []).map((exercise) => escapeHtml(exercise.name)).join(', ')}</small>
+          ${session.note ? `<small>메모: ${escapeHtml(session.note)}</small>` : ''}
+          <span class="session-actions">
+            <button type="button" data-edit-session="${escapeHtml(session.id)}">메모 편집</button>
+            <button type="button" data-delete-session="${escapeHtml(session.id)}">기록 삭제</button>
+          </span>
         </div>`).join('');
+      $$('[data-delete-session]', container).forEach((button) => button.addEventListener('click', () => {
+        if (!confirm('이 운동 기록을 삭제할까요?')) return;
+        window.JHP.deleteSession(button.dataset.deleteSession);
+        renderAll();
+      }));
+      $$('[data-edit-session]', container).forEach((button) => button.addEventListener('click', () => {
+        const session = window.JHP.getSessions().find((item) => item.id === button.dataset.editSession);
+        const note = prompt('운동 메모를 입력하세요.', session?.note || '');
+        if (note === null) return;
+        window.JHP.updateSession(button.dataset.editSession, { note: note.trim() });
+        renderAll();
+      }));
     }));
   }
 
@@ -304,6 +321,18 @@
     const balanceNote = stats.length >= 2 && stats[0].sets >= stats.at(-1).sets * 3
       ? `${stats[0].muscle} 세트가 ${stats.at(-1).muscle}보다 3배 이상 많아요. 부위 균형을 확인해보세요.`
       : '부위별 세트 수 차이가 크게 벌어지지 않았어요.';
+    const settings = window.JHP.getSettings();
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 6);
+    const thisWeekSessions = sessions.filter((session) => session.dateKey >= window.JHP.todayKey(weekAgo)).length;
+    const goal = Number(settings.weeklySessionGoal || 3);
+    const goalHtml = `<div class="goal-progress"><span>최근 7일 목표 ${thisWeekSessions}/${goal}회</span><div><i style="width:${Math.min(100, thisWeekSessions / goal * 100)}%"></i></div></div>`;
+    const metrics = window.JHP.getBodyMetrics().slice(-8);
+    const metricsHtml = metrics.length ? `
+      <h3>체중 변화</h3>
+      <div class="history-list">${metrics.slice().reverse().map((item) => `
+        <div><span>${escapeHtml(item.dateKey)}</span><strong>${item.weight}kg</strong><small>${item.bodyFat ? `체지방 ${item.bodyFat}%` : ''}</small></div>`).join('')}
+      </div>` : '<p class="analysis-muted">설정에서 체중을 기록하면 변화 추이를 보여드려요.</p>';
     container.innerHTML = `
       <section class="analysis-card">
         <div class="analysis-card-head"><h2>최근 8주 볼륨</h2><strong>${streak}일 연속</strong></div>
@@ -311,6 +340,8 @@
           <div><span>${Math.round(week.volume).toLocaleString()}</span><i style="height:${Math.max(4, week.volume / maxVolume * 100)}%"></i><small>${week.label}</small></div>`).join('')}
         </div>
         <p class="analysis-muted">${escapeHtml(balanceNote)}</p>
+        ${goalHtml}
+        ${metricsHtml}
       </section>
       <section class="analysis-card">
         <h2>개인 기록</h2>
