@@ -377,6 +377,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     addEditorExercise({ name, muscle: muscleSelect.value, sets: 3, targetRir: 1, repRange: '8-12', warmupSets: 1 });
     document.getElementById('editor-custom-name').value = '';
   });
+  document.getElementById('btn-export-routines').addEventListener('click', () => {
+    const routines = window.JHP.getMyRoutineIds().map((id) => window.JHP.getRoutine(id)).filter(Boolean);
+    const blob = new Blob([JSON.stringify({ app: 'JHP', type: 'routines', routines }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `jhp-routines-${window.JHP.todayKey()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('import-routines-file').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const routines = Array.isArray(data) ? data : data.routines;
+      if (!Array.isArray(routines) || !routines.length) throw new Error('가져올 루틴이 없습니다.');
+      routines.forEach((routine) => {
+        const saved = window.JHP.saveCustomRoutine({
+          ...routine,
+          id: routine.custom ? routine.id : `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          custom: true,
+          chips: [...new Set([...(routine.chips || []), '커스텀'])]
+        });
+        window.JHP.saveToMyRoutines(saved.id);
+      });
+      loadActiveRoutineUI();
+      window.JHP.toast(`${routines.length}개 루틴을 가져왔어요.`);
+    } catch (error) {
+      window.JHP.toast(error.message || '루틴 파일을 읽지 못했어요.');
+    } finally {
+      event.target.value = '';
+    }
+  });
   document.getElementById('btn-editor-save').addEventListener('click', () => saveEditor(false));
   document.getElementById('btn-editor-use').addEventListener('click', () => saveEditor(true));
 

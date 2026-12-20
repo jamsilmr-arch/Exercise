@@ -26,6 +26,8 @@
       : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined ? 'routine' : String(settings.warmupSetsDefault));
     $('#toggle-coaching').classList.toggle('active', settings.coachingEnabled !== false);
     $('#btn-coaching').setAttribute('aria-pressed', settings.coachingEnabled !== false ? 'true' : 'false');
+    const deletedCount = window.JHP.getDeletedExercises().length;
+    $('#deleted-summary').textContent = deletedCount ? `${deletedCount}개 · 눌러서 관리` : '없음';
   }
 
   function fillInfoForm() {
@@ -137,6 +139,50 @@
       }
       renderSettings();
       window.JHP.toast(next ? '코칭 조정을 켰어요.' : '코칭 조정을 껐어요.');
+    });
+
+    $('#btn-export-data').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(window.JHP.exportData(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `jhp-backup-${window.JHP.todayKey()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+    $('#import-data-file').addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!confirm('현재 로컬 데이터를 백업 파일 내용으로 바꿀까요?')) return;
+        window.JHP.importData(data);
+        renderSettings();
+        window.JHP.toast('데이터를 가져왔어요.');
+      } catch (error) {
+        window.JHP.toast(error.message || '백업 파일을 읽지 못했어요.');
+      } finally {
+        event.target.value = '';
+      }
+    });
+    $('#btn-deleted-exercises').addEventListener('click', () => {
+      const items = window.JHP.getDeletedExercises();
+      $('#deleted-list').innerHTML = items.length ? items.map((item) => `
+        <div class="deleted-exercises"><div><span>${window.JHP.escapeHtml(item.name)} · ${window.JHP.escapeHtml(item.muscle)}</span>
+        <button type="button" data-restore-deleted="${window.JHP.escapeHtml(item.name)}">목록에서 제거</button></div></div>`).join('')
+        : '<p class="set-empty">삭제한 종목이 없습니다.</p>';
+      document.querySelectorAll('[data-restore-deleted]').forEach((button) => button.addEventListener('click', () => {
+        window.JHP.removeDeletedExercise(button.dataset.restoreDeleted);
+        window.JHP.closeBottomSheet('sheet-deleted');
+        renderSettings();
+      }));
+      window.JHP.openBottomSheet('sheet-deleted');
+    });
+    $('#btn-reset-data').addEventListener('click', () => {
+      if (!confirm('이 기기의 운동 기록, 루틴, 설정을 모두 지울까요?')) return;
+      if (!confirm('정말 초기화할까요? 내보낸 백업이 없으면 되돌릴 수 없습니다.')) return;
+      window.JHP.resetLocalData();
+      location.replace('index.html');
     });
 
     $('#btn-logout').addEventListener('click', async () => {

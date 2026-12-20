@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>JHP - 분석</title>
     <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -24,6 +26,8 @@
             </div>
             <section id="analysis-calendar"></section>
             <section id="analysis-block"></section>
+            <section id="analysis-insights"></section>
+            <button class="secondary-btn full-btn" id="btn-export-csv" type="button">운동 기록 CSV 내보내기</button>
             <div style="font-size:0.9rem; color:#888; margin-bottom:5px;">블록 진행 상황</div>
             <h2 style="color:#fff; font-size:1.4rem; margin-bottom:5px; font-weight:bold;">부위별 누적 세트</h2>
             <p style="color:#666; font-size:0.85rem; margin-bottom:25px;">현재 루틴에서 지금까지 수행한 볼륨이에요</p>

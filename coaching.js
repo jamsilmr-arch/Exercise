@@ -78,10 +78,11 @@
         action: 'maintain',
         headline: '현재 루틴을 유지할게요',
         explanation: averageChange >= 3
-          ? `지난 기록보다 퍼포먼스가 ${rounded}% 좋아졌어요. 지금 볼륨이 잘 맞고 있어 다음 세션도 같은 세트 수와 강도를 유지합니다.`
+          ? `지난 기록보다 퍼포먼스가 ${rounded}% 좋아졌어요. 세트 수는 유지하고, 다음 세션 첫 탑 세트 중량을 약 2.5% 올려보세요.`
           : `지난 기록과 비슷한 퍼포먼스예요. 다음 세션도 같은 세트 수와 강도를 유지합니다.`,
         setDelta: 0,
         rirDelta: 0,
+        suggestedWeightDeltaPercent: averageChange >= 3 ? 2.5 : 0,
         sourceSessionId: session.id,
         createdAt: new Date().toISOString()
       };
@@ -100,5 +101,34 @@
       }));
   }
 
-  return { estimateOneRepMax, exercisePerformance, buildCoaching, adjustmentsFromCoaching };
+  function readinessAdjustments(conditionScore, soreness = [], exercises = []) {
+    const score = Number(conditionScore || 3);
+    if (score >= 3) return [];
+    const muscles = [...new Set(exercises.map((exercise) => exercise.muscle))];
+    return muscles
+      .filter((muscle) => score === 1 || soreness.includes(muscle))
+      .map((muscle) => ({
+        muscle,
+        setDelta: -1,
+        rirDelta: 1,
+        reason: score === 1 ? '컨디션 1점' : '근육통과 낮은 컨디션'
+      }));
+  }
+
+  function plateBreakdown(totalKg, barKg = 20) {
+    let perSide = Math.max(0, (Number(totalKg || 0) - barKg) / 2);
+    const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+    const result = [];
+    for (const plate of plates) {
+      const count = Math.floor((perSide + 1e-9) / plate);
+      if (count) result.push({ plate, count });
+      perSide = Math.round((perSide - count * plate) * 100) / 100;
+    }
+    return { barKg, perSideKg: Math.max(0, (Number(totalKg || 0) - barKg) / 2), plates: result, remainderKg: perSide };
+  }
+
+  return {
+    estimateOneRepMax, exercisePerformance, buildCoaching, adjustmentsFromCoaching,
+    readinessAdjustments, plateBreakdown
+  };
 });

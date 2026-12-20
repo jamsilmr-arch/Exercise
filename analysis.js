@@ -256,6 +256,86 @@
     });
   }
 
+  function weeklyVolume(sessions) {
+    const weeks = [];
+    const now = new Date();
+    for (let offset = 7; offset >= 0; offset -= 1) {
+      const start = new Date(now);
+      start.setDate(now.getDate() - offset * 7 - 6);
+      const end = new Date(now);
+      end.setDate(now.getDate() - offset * 7);
+      const startKey = window.JHP.todayKey(start);
+      const endKey = window.JHP.todayKey(end);
+      const volume = sessions
+        .filter((session) => session.dateKey >= startKey && session.dateKey <= endKey)
+        .reduce((sum, session) => sum + Number(session.totalVolume || 0), 0);
+      weeks.push({ label: `${start.getMonth() + 1}/${start.getDate()}`, volume });
+    }
+    return weeks;
+  }
+
+  function renderInsights(sessions) {
+    const container = $('#analysis-insights');
+    if (!container) return;
+    if (!sessions.length) {
+      container.innerHTML = '<section class="analysis-card"><h2>인사이트</h2><p class="analysis-muted">기록이 쌓이면 주간 볼륨, 개인 기록, 연속 운동을 보여드려요.</p></section>';
+      return;
+    }
+    const weeks = weeklyVolume(sessions);
+    const maxVolume = Math.max(1, ...weeks.map((week) => week.volume));
+    const dates = [...new Set(sessions.map((session) => session.dateKey))].sort().reverse();
+    let streak = 0;
+    const cursor = new Date();
+    if (!dates.includes(window.JHP.todayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    while (dates.includes(window.JHP.todayKey(cursor))) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    const prMap = new Map();
+    sessions.forEach((session) => (session.exercises || []).forEach((exercise) => {
+      (exercise.sets || []).filter((set) => set.type === 'top' && set.done).forEach((set) => {
+        const estimated = calculate1RM(Number(set.weight), Number(set.reps));
+        const current = prMap.get(exercise.name);
+        if (!current || estimated > current.estimated) prMap.set(exercise.name, { estimated, weight: set.weight, reps: set.reps, dateKey: session.dateKey });
+      });
+    }));
+    const prs = Array.from(prMap.entries()).sort((a, b) => b[1].estimated - a[1].estimated).slice(0, 5);
+    const stats = muscleStats(sessions);
+    const balanceNote = stats.length >= 2 && stats[0].sets >= stats.at(-1).sets * 3
+      ? `${stats[0].muscle} 세트가 ${stats.at(-1).muscle}보다 3배 이상 많아요. 부위 균형을 확인해보세요.`
+      : '부위별 세트 수 차이가 크게 벌어지지 않았어요.';
+    container.innerHTML = `
+      <section class="analysis-card">
+        <div class="analysis-card-head"><h2>최근 8주 볼륨</h2><strong>${streak}일 연속</strong></div>
+        <div class="weekly-chart">${weeks.map((week) => `
+          <div><span>${Math.round(week.volume).toLocaleString()}</span><i style="height:${Math.max(4, week.volume / maxVolume * 100)}%"></i><small>${week.label}</small></div>`).join('')}
+        </div>
+        <p class="analysis-muted">${escapeHtml(balanceNote)}</p>
+      </section>
+      <section class="analysis-card">
+        <h2>개인 기록</h2>
+        <div class="history-list">${prs.map(([name, pr]) => `
+          <div><span>${escapeHtml(name)}</span><strong>${window.JHP.weightToDisplay(pr.weight)}${window.JHP.getSettings().weightUnit} × ${pr.reps}회</strong><small>${escapeHtml(pr.dateKey)} · 추정 1RM ${window.JHP.weightToDisplay(pr.estimated)}${window.JHP.getSettings().weightUnit}</small></div>`).join('')}
+        </div>
+      </section>`;
+  }
+
+  function exportCsv() {
+    const rows = [['date','routine','day','exercise','muscle','set_type','weight_kg','reps','target_rir','actual_rir','memo']];
+    window.JHP.getSessions().forEach((session) => (session.exercises || []).forEach((exercise) => {
+      (exercise.sets || []).filter((set) => set.done).forEach((set) => {
+        rows.push([session.dateKey, session.routineTitle, session.dayLabel, exercise.name, exercise.muscle, set.subtype || set.type, set.weight, set.reps, set.targetRir, set.actualRir ?? '', exercise.memo || '']);
+      });
+    }));
+    const csv = rows.map((row) => row.map((value) => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `jhp-workouts-${window.JHP.todayKey()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function renderAll() {
     const sessions = filteredSessions();
     renderCalendar(window.JHP.getSessions());
@@ -263,10 +343,12 @@
     renderDashboardChart(sessions);
     renderVolume(sessions);
     renderGrowth(sessions);
+    renderInsights(sessions);
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindAnalysisFilters();
+    $('#btn-export-csv')?.addEventListener('click', exportCsv);
     renderAll();
     await window.JHP.authReady;
     renderAll();

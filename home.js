@@ -68,6 +68,18 @@
       };
     });
 
+    const readiness = window.JHPCoaching.readinessAdjustments(conditionScore, selectedPain, exercises);
+    readiness.forEach((adjustment) => {
+      exercises.filter((exercise) => exercise.muscle === adjustment.muscle).forEach((exercise) => {
+        const topIndexes = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'top');
+        if (topIndexes.length > 1) exercise.sets.splice(topIndexes.at(-1).index, 1);
+        exercise.sets.forEach((set) => {
+          if (set.type === 'top') set.targetRir = Math.min(5, Number(set.targetRir || 0) + adjustment.rirDelta);
+        });
+        exercise.readinessAdjusted = adjustment.reason;
+      });
+    });
+
     return {
       id: `draft-${Date.now()}`,
       routineId: routine.id,
@@ -79,6 +91,8 @@
       dateKey: window.JHP.todayKey(),
       conditionScore,
       soreness: [...selectedPain],
+      readinessAdjustments: readiness,
+      deletedExercises: [],
       exercises,
       startedAt: new Date().toISOString(),
       elapsedBase: 0,
@@ -116,11 +130,11 @@
 
     const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id);
     const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
-    $('#home-today-badge').textContent = plan.isDeload ? '디로딩' : '오늘 운동';
     $('#home-today-day').textContent = plan.today.label;
     $('#home-today-count').textContent = `${exercises.length}개 운동`;
     $('#home-today-sets').textContent = `${totalSets}세트`;
-    $('#btn-go-condition').textContent = draft ? '운동 이어하기' : '오늘 운동 시작';
+    $('#btn-go-condition').textContent = plan.isBlockComplete ? '새 블록 시작하기' : (draft ? '운동 이어하기' : '오늘 운동 시작');
+    $('#home-today-badge').textContent = plan.isBlockComplete ? '블록 완료' : (plan.isDeload ? '디로딩' : '오늘 운동');
     $('#home-resume-note').hidden = !draft;
 
     const settings = window.JHP.getSettings();
@@ -208,6 +222,13 @@
 
   function openCondition() {
     if (!routine) return;
+    if (plan?.isBlockComplete) {
+      if (!confirm('디로딩까지 마쳤어요. 새 블록을 시작할까요?')) return;
+      window.JHP.startNextBlock(routine.id);
+      renderHome();
+      window.JHP.toast('새 블록을 시작했어요.');
+      return;
+    }
     if (draft) {
       $('#cond-slider').value = draft.conditionScore || 3;
       selectedPain = [...(draft.soreness || [])];
@@ -241,22 +262,58 @@
   function renderWorkoutList() {
     if (!draft) return;
     $('#workout-day-title').textContent = draft.dayLabel;
-    $('#workout-render-area').innerHTML = draft.exercises.map((exercise, index) => {
+    const readinessNote = draft.readinessAdjustments?.length
+      ? `<p class="readiness-note">오늘 컨디션을 반영해 ${draft.readinessAdjustments.map((item) => escapeHtml(item.muscle)).join(', ')} 부위 강도를 낮췄어요.</p>`
+      : '';
+    const cards = draft.exercises.map((exercise, index) => {
       const counts = setCounts(exercise);
       return `
-        <button class="workout-exercise-card" type="button" data-exercise-index="${index}">
-          <span class="exercise-thumb" aria-hidden="true">${escapeHtml(exercise.name.slice(0, 1))}</span>
-          <span class="exercise-card-text">
-            <strong>${escapeHtml(exercise.name)}</strong>
-            <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}</small>
+        <div class="workout-exercise-card">
+          <button class="exercise-main" type="button" data-exercise-index="${index}">
+            <span class="exercise-thumb" aria-hidden="true">${escapeHtml(exercise.name.slice(0, 1))}</span>
+            <span class="exercise-card-text">
+              <strong>${escapeHtml(exercise.name)}</strong>
+              <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
+            </span>
+            <span class="exercise-card-arrow">›</span>
+          </button>
+          <span class="exercise-order-actions">
+            <button type="button" data-move-exercise="-1" data-index="${index}" aria-label="위로 이동">↑</button>
+            <button type="button" data-move-exercise="1" data-index="${index}" aria-label="아래로 이동">↓</button>
+            <button type="button" data-delete-exercise="${index}" aria-label="종목 삭제">×</button>
           </span>
-          <span class="exercise-card-arrow">›</span>
-        </button>`;
+        </div>`;
     }).join('');
+    const deleted = (draft.deletedExercises || []).length ? `
+      <section class="deleted-exercises">
+        <h3>삭제한 종목</h3>
+        ${draft.deletedExercises.map((exercise, index) => `
+          <div><span>${escapeHtml(exercise.name)}</span><button type="button" data-restore-exercise="${index}">복원</button></div>`).join('')}
+      </section>` : '';
+    $('#workout-render-area').innerHTML = readinessNote + cards + deleted;
     $$('[data-exercise-index]').forEach((button) => button.addEventListener('click', () => {
       currentExerciseIndex = Number(button.dataset.exerciseIndex);
       renderExerciseDetail();
       window.JHP.switchView('view-exercise');
+    }));
+    $$('[data-move-exercise]').forEach((button) => button.addEventListener('click', () => {
+      const index = Number(button.dataset.index);
+      const next = index + Number(button.dataset.moveExercise);
+      if (next < 0 || next >= draft.exercises.length) return;
+      [draft.exercises[index], draft.exercises[next]] = [draft.exercises[next], draft.exercises[index]];
+      saveDraft(); renderWorkoutList();
+    }));
+    $$('[data-delete-exercise]').forEach((button) => button.addEventListener('click', () => {
+      const [removed] = draft.exercises.splice(Number(button.dataset.deleteExercise), 1);
+      draft.deletedExercises = [...(draft.deletedExercises || []), removed];
+      window.JHP.addDeletedExercise({ name: removed.name, muscle: removed.muscle });
+      saveDraft(); renderWorkoutList();
+    }));
+    $$('[data-restore-exercise]').forEach((button) => button.addEventListener('click', () => {
+      const [restored] = draft.deletedExercises.splice(Number(button.dataset.restoreExercise), 1);
+      draft.exercises.push(restored);
+      window.JHP.removeDeletedExercise(restored.name);
+      saveDraft(); renderWorkoutList();
     }));
     updateTimerText();
   }
@@ -282,6 +339,7 @@
         <span class="set-rir">${set.subtype === 'drop' ? '드롭' : `${set.targetRir} RIR`}</span>
         <label><span>중량 (${unit})</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(window.JHP.weightToDisplay(set.weight, unit))}" placeholder="0" data-field="weight"></label>
         <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.repRange)}" data-field="reps"></label>
+        ${set.type === 'top' ? `<label><span>실제 RIR</span><input type="number" inputmode="numeric" min="0" max="10" step="1" value="${escapeHtml(set.actualRir ?? '')}" placeholder="${set.targetRir}" data-field="actualRir"></label>` : ''}
         <button class="set-check" type="button" data-action="toggle" aria-label="세트 완료">${set.done ? '✓' : ''}</button>
         <button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">×</button>
       </div>`;
@@ -298,6 +356,8 @@
           <button type="button" data-exercise-action="drop">드롭 세트</button>
           <button type="button" data-exercise-action="unit">${unit === 'kg' ? 'lbs로 보기' : 'kg로 보기'}</button>
           <button type="button" data-exercise-action="routine">루틴 편집</button>
+          <button type="button" data-exercise-action="plate">플레이트 계산</button>
+          <button type="button" data-exercise-action="delete">종목 삭제</button>
         </div>
         <label class="exercise-memo"><span>메모</span><textarea id="exercise-memo" rows="2" placeholder="자세, 통증, 장비 세팅을 기록하세요">${escapeHtml(exercise.memo || '')}</textarea></label>
       </section>
@@ -356,6 +416,13 @@
       if (action === 'replace') openReplaceSheet();
       if (action === 'superset') toggleSuperset();
       if (action === 'drop') addDropSet();
+      if (action === 'plate') openPlateCalculator();
+      if (action === 'delete') {
+        const [removed] = draft.exercises.splice(currentExerciseIndex, 1);
+        draft.deletedExercises = [...(draft.deletedExercises || []), removed];
+        window.JHP.addDeletedExercise({ name: removed.name, muscle: removed.muscle });
+        saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout');
+      }
     }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
     updateTimerText();
@@ -421,6 +488,23 @@
     renderExerciseDetail();
   }
 
+  function openPlateCalculator() {
+    const exercise = draft.exercises[currentExerciseIndex];
+    const top = exercise.sets.find((set) => set.type === 'top' && Number(set.weight) > 0);
+    const total = Number(prompt('총 중량(kg)을 입력하세요. 바벨은 20kg으로 계산합니다.', top?.weight || 60));
+    if (!Number.isFinite(total) || total < 20 || total > 500) {
+      window.JHP.toast('20~500kg 범위로 입력해주세요.');
+      return;
+    }
+    const result = window.JHPCoaching.plateBreakdown(total, 20);
+    const plates = result.plates.length
+      ? result.plates.map((item) => `${item.plate}kg × ${item.count}`).join(', ')
+      : '플레이트 없음';
+    $('#guide-title').textContent = '플레이트 계산';
+    $('#guide-body').innerHTML = `<p><strong>${total}kg</strong> = 바벨 20kg + 양쪽 각 ${result.perSideKg}kg</p><p>한쪽: ${escapeHtml(plates)}</p>${result.remainderKg ? `<p>남는 무게: 한쪽 ${result.remainderKg}kg</p>` : ''}`;
+    window.JHP.openBottomSheet('sheet-guide');
+  }
+
   function toggleSet(index) {
     const set = draft.exercises[currentExerciseIndex].sets[index];
     if (!set.done) {
@@ -434,8 +518,13 @@
         window.JHP.toast('횟수를 1~200회 범위로 입력해주세요.');
         return;
       }
+      if (set.actualRir !== '' && set.actualRir !== undefined && (!Number.isInteger(Number(set.actualRir)) || Number(set.actualRir) < 0 || Number(set.actualRir) > 10)) {
+        window.JHP.toast('실제 RIR은 0~10으로 입력해주세요.');
+        return;
+      }
       set.weight = weight;
       set.reps = reps;
+      if (set.actualRir !== '') set.actualRir = Number(set.actualRir);
       set.done = true;
       set.completedAt = new Date().toISOString();
       saveDraft();
@@ -503,6 +592,12 @@
     clearInterval(restInterval);
     updateRestText();
     restInterval = setInterval(updateRestText, 500);
+  }
+
+  function adjustRestTimer(seconds) {
+    if (!restEndsAt) return;
+    restEndsAt = Math.max(Date.now() + 1000, restEndsAt + seconds * 1000);
+    updateRestText();
   }
 
   function stopRestTimer() {
@@ -686,6 +781,8 @@
     $('#btn-rir-guide').addEventListener('click', () => openGuide('rir'));
     $('#btn-warmup-guide').addEventListener('click', () => openGuide('warmup'));
     $('#btn-rest-skip').addEventListener('click', stopRestTimer);
+    $('#btn-rest-minus')?.addEventListener('click', () => adjustRestTimer(-30));
+    $('#btn-rest-plus')?.addEventListener('click', () => adjustRestTimer(30));
     $('#btn-complete-workout').addEventListener('click', completeWorkout);
     $('#btn-coaching-next').addEventListener('click', () => {
       coachingIndex += 1;
@@ -695,7 +792,24 @@
       renderHome();
       window.JHP.switchView('view-home');
     });
-    $('#report-card').addEventListener('click', () => { location.href = 'analysis.html'; });
+    $('#report-card').addEventListener('click', () => {
+      const sessions = window.JHP.getSessions();
+      if (!sessions.length) { location.href = 'analysis.html'; return; }
+      const totalVolume = sessions.reduce((sum, session) => sum + Number(session.totalVolume || 0), 0);
+      const totalSets = sessions.reduce((sum, session) => sum + Number(session.totalSets || 0), 0);
+      const coaching = sessions.flatMap((session) => session.coaching || []);
+      $('#guide-title').textContent = '성과 보고서';
+      $('#guide-body').innerHTML = `
+        <div class="summary-grid">
+          <div><strong>${sessions.length}</strong><span>완료 세션</span></div>
+          <div><strong>${totalSets}</strong><span>완료 세트</span></div>
+          <div><strong>${Math.round(totalVolume).toLocaleString()}</strong><span>총 볼륨 kg</span></div>
+          <div><strong>${coaching.filter((item) => item.action === 'reduce').length}</strong><span>강도 조정</span></div>
+        </div>
+        <p>${plan?.isBlockComplete ? '현재 블록을 완료했어요. 새 블록을 시작할 수 있습니다.' : `현재 ${plan?.week || 1}주차, 완료율 ${plan?.percent || 0}%입니다.`}</p>
+        <button class="primary-btn" type="button" onclick="location.href='analysis.html'">분석 자세히 보기</button>`;
+      window.JHP.openBottomSheet('sheet-guide');
+    });
     $('#block-progress-card').addEventListener('click', () => { location.href = 'analysis.html#block'; });
 
     $('#btn-cardio-setting').addEventListener('click', () => {

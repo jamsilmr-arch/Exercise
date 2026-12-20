@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>JHP - 루틴</title>
     <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -29,6 +31,9 @@
         </div>
         <div id="my-routine-list" class="my-routine-list"></div>
         <button class="secondary-btn full-btn" id="btn-create-custom" type="button">+ 루틴 새로 생성하기</button>
+        <button class="secondary-btn full-btn" id="btn-export-routines" type="button">내 루틴 JSON 내보내기</button>
+        <label class="secondary-btn full-btn routine-import-label" for="import-routines-file">루틴 JSON 가져오기</label>
+        <input id="import-routines-file" type="file" accept="application/json" hidden>
 
         <div class="rt-section-title" style="margin-top:10px;">루틴 선택</div>
         <div class="rt-filters">

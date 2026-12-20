@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JHP - 홈</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -139,6 +141,8 @@
       </div>
       <div class="rest-banner" id="rest-banner" hidden>
         <span>휴식 중</span><strong id="rest-countdown">01:30</strong>
+        <button type="button" id="btn-rest-minus">-30초</button>
+        <button type="button" id="btn-rest-plus">+30초</button>
         <button type="button" id="btn-rest-skip">건너뛰기</button>
       </div>
       <div id="workout-render-area"></div>
