@@ -1042,3 +1042,45 @@ body.sheet-open { overflow: hidden; }
   .summary-grid { grid-template-columns: repeat(2, 1fr); }
   .form-grid { grid-template-columns: 1fr; }
 }
+
+/* P1 coaching and exercise detail */
+.exercise-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.exercise-actions button{border:1px solid #3a3a3a;background:#1d1d1d;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700}
+.exercise-actions button.active{background:var(--primary);color:#111;border-color:var(--primary)}
+.exercise-memo{display:block;text-align:left;margin:12px 0 4px;color:#aaa;font-size:.85rem}
+.exercise-memo textarea{width:100%;box-sizing:border-box;margin-top:7px;background:#171717;border:1px solid #333;border-radius:14px;color:#fff;padding:12px;resize:vertical}
+.drop-set{border-color:#8a6d1f!important}
+.replace-list{max-height:55vh;overflow:auto;margin-top:12px}
+.replace-row{width:100%;display:flex;justify-content:space-between;gap:12px;padding:15px 4px;background:none;border:0;border-bottom:1px solid #2b2b2b;color:#fff;text-align:left}
+.replace-row small{color:#999}
+.coaching-eyebrow{color:var(--primary);font-weight:800;letter-spacing:.08em}
+.coaching-card{background:#1b1b1b;border:1px solid #333;border-radius:24px;padding:26px 22px;margin:18px 0}
+.coaching-card h2{font-size:1.8rem;line-height:1.25;margin:8px 0 14px}
+.coaching-card p{color:#ccc;line-height:1.65}
+.coaching-muscle{color:var(--primary)!important;font-weight:800}
+.coaching-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.coaching-meta span{background:#292929;border-radius:999px;padding:7px 10px;color:#ddd;font-size:.82rem}
+.coaching-progress{text-align:right;color:#888!important}
+.summary-coaching{color:var(--primary);font-weight:700}
+
+/* P1 routines */
+.my-routine-list{padding:0 20px}
+.my-routine-row{display:flex;align-items:center;gap:10px;background:#1b1b1b;border:1px solid #333;border-radius:16px;padding:14px;margin:10px 0}
+.my-routine-row strong{flex:1}.my-routine-row small{display:block;color:#999;margin-top:3px}
+.my-routine-row button{background:#2a2a2a;color:#fff;border:0;border-radius:999px;padding:7px 10px}
+.routine-editor label{display:block;margin:14px 0;color:#bbb}
+.editor-days{display:flex;gap:8px;overflow:auto;margin:18px 0}
+.editor-days button{border:1px solid #444;background:#1d1d1d;color:#fff;border-radius:999px;padding:9px 14px;white-space:nowrap}
+.editor-days button.active{background:var(--primary);color:#111}
+.editor-exercise{background:#1b1b1b;border:1px solid #333;border-radius:16px;padding:14px;margin:10px 0}
+.editor-exercise-head{display:flex;justify-content:space-between;gap:10px}
+.editor-exercise-head small{color:#999}
+.editor-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.editor-fields label{margin:0;font-size:.78rem}
+.editor-fields input{width:100%;box-sizing:border-box;background:#111;border:1px solid #333;color:#fff;border-radius:10px;padding:9px}
+.editor-row-actions{display:flex;gap:6px}.editor-row-actions button{background:#2a2a2a;color:#fff;border:0;border-radius:8px;padding:6px 8px}
+.editor-custom-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.editor-custom-add button{grid-column:1/-1}
+.analysis-period{display:flex;gap:8px;margin:16px 0}
+.analysis-period button{border:1px solid #444;background:#1d1d1d;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700}
+.analysis-period button.active{background:var(--primary);color:#111;border-color:var(--primary)}

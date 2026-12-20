@@ -51,11 +51,109 @@
     }
   }
 
+  function normalizeRoutine(routine) {
+    if (!routine) return null;
+    const timeline = (routine.timeline || []).map((item) => {
+      if (item.type !== 'workout') return { ...item };
+      const exercises = (item.exercises || []).map((exercise) => ({ ...exercise }));
+      return {
+        ...item,
+        exercises,
+        count: exercises.length,
+        texts: exercises.map((exercise) => exercise.name)
+      };
+    });
+    return {
+      ...routine,
+      chips: Array.isArray(routine.chips) ? routine.chips : [],
+      timeline,
+      frequency: timeline.filter((item) => item.type === 'workout').length
+    };
+  }
+
+  function getCustomRoutines() {
+    const routines = readJson('customRoutines', []);
+    return Array.isArray(routines) ? routines.map(normalizeRoutine).filter(Boolean) : [];
+  }
+  function saveCustomRoutines(routines) {
+    const normalized = routines.map(normalizeRoutine);
+    writeJson('customRoutines', normalized);
+    backupUserPatch({ customRoutines: normalized });
+    return normalized;
+  }
+  function getAllRoutines() {
+    const all = {};
+    Object.values(window.routineDB || {}).forEach((routine) => { all[routine.id] = normalizeRoutine(routine); });
+    getCustomRoutines().forEach((routine) => { all[routine.id] = routine; });
+    return all;
+  }
+  function getRoutine(routineId) { return getAllRoutines()[routineId] || null; }
+  function saveCustomRoutine(routine) {
+    const normalized = normalizeRoutine({
+      ...routine,
+      id: routine.id || `custom-${Date.now()}`,
+      custom: true,
+      updatedAt: new Date().toISOString()
+    });
+    const routines = getCustomRoutines();
+    const index = routines.findIndex((item) => item.id === normalized.id);
+    if (index >= 0) routines[index] = normalized; else routines.unshift(normalized);
+    saveCustomRoutines(routines);
+    saveToMyRoutines(normalized.id);
+    return normalized;
+  }
+  function deleteCustomRoutine(routineId) {
+    saveCustomRoutines(getCustomRoutines().filter((routine) => routine.id !== routineId));
+    removeFromMyRoutines(routineId);
+  }
+  function duplicateRoutine(routineId) {
+    const source = getRoutine(routineId);
+    if (!source) return null;
+    return saveCustomRoutine({
+      ...JSON.parse(JSON.stringify(source)),
+      id: `custom-${Date.now()}`,
+      title: `${source.title} 복사본`,
+      chips: [...new Set([...(source.chips || []), '커스텀'])],
+      custom: true
+    });
+  }
+  function getMyRoutineIds() {
+    const ids = readJson('myRoutineIds', []);
+    const activeId = readJson('activeRoutine', null)?.id;
+    return [...new Set([...(Array.isArray(ids) ? ids : []), ...(activeId ? [activeId] : [])])]
+      .filter((id) => getRoutine(id));
+  }
+  function saveMyRoutineIds(ids) {
+    const unique = [...new Set(ids)].filter((id) => getRoutine(id));
+    writeJson('myRoutineIds', unique);
+    backupUserPatch({ myRoutineIds: unique });
+    return unique;
+  }
+  function saveToMyRoutines(routineId) {
+    if (!getRoutine(routineId)) return getMyRoutineIds();
+    return saveMyRoutineIds([routineId, ...getMyRoutineIds()]);
+  }
+  function removeFromMyRoutines(routineId) {
+    return saveMyRoutineIds(getMyRoutineIds().filter((id) => id !== routineId));
+  }
+  function getExerciseCatalog() {
+    const map = new Map();
+    Object.values(getAllRoutines()).forEach((routine) => {
+      routine.timeline.forEach((item) => {
+        (item.exercises || []).forEach((exercise) => {
+          if (!map.has(exercise.name)) map.set(exercise.name, { ...exercise });
+        });
+      });
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  }
+
   function getActiveRoutine() {
     migrateLegacyGuestData();
     const saved = readJson('activeRoutine', null);
-    if (!saved?.id || !window.routineDB?.[saved.id]) return null;
-    return { ...window.routineDB[saved.id], saved };
+    const routine = saved?.id ? getRoutine(saved.id) : null;
+    if (!routine) return null;
+    return { ...routine, saved };
   }
 
   function getProgress(routineId) {
@@ -86,11 +184,36 @@
     return { workoutDays, frequency, progress, totalPlanned, completed, isDeload, week, dayIndex, today, percent };
   }
 
-  function plannedExercisesForDay(day, isDeload = false) {
-    return (day?.exercises || []).map((exercise) => ({
-      ...exercise,
-      sets: isDeload ? Math.max(1, exercise.sets - 1) : exercise.sets
-    }));
+  function getCoachingAdjustments(routineId) {
+    const saved = readJson('coachingAdjustments', null);
+    if (!saved || saved.routineId !== routineId || !Array.isArray(saved.adjustments)) return [];
+    return saved.adjustments;
+  }
+  function saveCoachingAdjustments(routineId, adjustments) {
+    const value = { routineId, adjustments: adjustments || [], updatedAt: new Date().toISOString() };
+    writeJson('coachingAdjustments', value);
+    backupUserPatch({ coachingAdjustments: value });
+    return value;
+  }
+
+  function plannedExercisesForDay(day, isDeload = false, routineId = null) {
+    const settings = getSettings();
+    const adjustments = routineId ? getCoachingAdjustments(routineId) : [];
+    return (day?.exercises || []).map((exercise) => {
+      const adjustment = adjustments.find((item) => item.muscle === exercise.muscle);
+      const baseSets = isDeload ? Math.max(1, exercise.sets - 1) : exercise.sets;
+      return {
+        ...exercise,
+        sets: Math.max(1, baseSets + Number(adjustment?.setDelta || 0)),
+        targetRir: Math.max(0, Number(exercise.targetRir || 0) + Number(adjustment?.rirDelta || 0)),
+        warmupSets: settings.warmupEnabled === false
+          ? 0
+          : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined
+            ? exercise.warmupSets
+            : Number(settings.warmupSetsDefault)),
+        coachingAdjusted: Boolean(adjustment)
+      };
+    });
   }
 
   async function backupUserPatch(patch) {
@@ -109,7 +232,7 @@
   }
 
   function setActiveRoutine(routineId, options = {}) {
-    const routine = window.routineDB?.[routineId];
+    const routine = getRoutine(routineId);
     if (!routine) throw new Error(`알 수 없는 루틴입니다: ${routineId}`);
     const previous = readJson('activeRoutine', null);
     writeJson('activeRoutine', {
@@ -124,6 +247,7 @@
       saveProgress({ routineId: routine.id, completedSessions: 0, completedSlots: [], startedAt: new Date().toISOString() });
       removeKey('workoutDraft');
     }
+    saveToMyRoutines(routine.id);
     backupUserPatch({ activeRoutineId: routine.id });
     return routine;
   }
@@ -140,6 +264,7 @@
     return {
       restNotification: true, restSeconds: 90,
       cardioEnabled: false, cardioMinutes: 20, cardioDismissed: false,
+      weightUnit: 'kg', warmupEnabled: true, warmupSetsDefault: null, coachingEnabled: true,
       ...readJson('settings', {})
     };
   }
@@ -182,7 +307,10 @@
         const data = userDoc.data() || {};
         if (data.profile && !Object.keys(getProfile()).length) writeJson('profile', data.profile);
         if (data.settings) writeJson('settings', { ...getSettings(), ...data.settings });
-        if (data.activeRoutineId && window.routineDB?.[data.activeRoutineId] && !readJson('activeRoutine', null)) {
+        if (Array.isArray(data.customRoutines) && !getCustomRoutines().length) writeJson('customRoutines', data.customRoutines);
+        if (Array.isArray(data.myRoutineIds) && !readJson('myRoutineIds', []).length) writeJson('myRoutineIds', data.myRoutineIds);
+        if (data.coachingAdjustments && !readJson('coachingAdjustments', null)) writeJson('coachingAdjustments', data.coachingAdjustments);
+        if (data.activeRoutineId && getRoutine(data.activeRoutineId) && !readJson('activeRoutine', null)) {
           setActiveRoutine(data.activeRoutineId);
         }
         if (data.onboardingCompleted) localStorage.setItem('onboardingCompleted', 'true');
@@ -197,6 +325,19 @@
     } catch (error) {
       console.warn('클라우드 기록을 불러오지 못했습니다. 로컬 기록으로 계속합니다.', error);
     }
+  }
+
+  const KG_PER_LB = 0.45359237;
+  function weightToDisplay(kg, unit = getSettings().weightUnit) {
+    if (kg === '' || kg === null || kg === undefined) return '';
+    const value = Number(kg);
+    if (!Number.isFinite(value)) return '';
+    return unit === 'lbs' ? Math.round((value / KG_PER_LB) * 10) / 10 : value;
+  }
+  function weightFromDisplay(value, unit = getSettings().weightUnit) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '';
+    return unit === 'lbs' ? Math.round(number * KG_PER_LB * 100) / 100 : number;
   }
 
   function toast(message) {
@@ -226,7 +367,7 @@
     window.scrollTo(0, 0);
     const nav = $('#main-nav');
     if (nav) {
-      const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary'];
+      const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-coaching'];
       nav.style.display = hideNavViews.includes(viewId) ? 'none' : 'flex';
     }
   }
@@ -297,7 +438,10 @@
     $, $$, escapeHtml, todayKey, authReady,
     get uid() { return currentUid; },
     readJson, writeJson, removeKey,
-    getActiveRoutine, setActiveRoutine,
+    getActiveRoutine, setActiveRoutine, getRoutine, getAllRoutines,
+    getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,
+    getMyRoutineIds, saveToMyRoutines, removeFromMyRoutines, getExerciseCatalog,
+    getCoachingAdjustments, saveCoachingAdjustments, weightToDisplay, weightFromDisplay,
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
     getSessions, saveSessions, saveSession, syncFromCloud, backupUserPatch,

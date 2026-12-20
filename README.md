@@ -50,3 +50,18 @@ Firestore 보안 규칙은 Firebase 콘솔에서 별도로 설정해야 합니�
 ```bash
 node tests/p0-check.js
 ```
+
+
+## P1 범위
+
+- 지난 기록과 비교한 부위별 코칭 카드와 다음 세션 세트·RIR 조정
+- 종목 교체·검색, 슈퍼세트, 드롭 세트, 종목 메모, kg/lbs 전환
+- 내 루틴 다중 저장, 커스텀 루틴 생성·편집·복제·삭제
+- 분석 기간 필터, 부위 필터, 종목 상세 바로 열기
+- 중량 단위, 웜업 세트 기본값, 코칭 조정 설정
+- `firestore.rules`에 사용자 본인 문서만 접근할 수 있는 규칙 포함
+
+```bash
+node tests/p0-check.js
+node tests/p1-check.js
+```

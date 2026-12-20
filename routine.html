@@ -27,6 +27,8 @@
             </div>
 <div class="rt-c-chips" id="rl-current-chips"><span class="rt-chip">루틴을 선택해주세요</span></div>
         </div>
+        <div id="my-routine-list" class="my-routine-list"></div>
+        <button class="secondary-btn full-btn" id="btn-create-custom" type="button">+ 루틴 새로 생성하기</button>
 
         <div class="rt-section-title" style="margin-top:10px;">루틴 선택</div>
         <div class="rt-filters">
@@ -34,6 +36,7 @@
             <div class="rt-filter active" onclick="scrollToSection('section-freq', this)">운동횟수</div>
             <div class="rt-filter" onclick="scrollToSection('section-special', this)">특수루틴</div>
             <div class="rt-filter" onclick="scrollToSection('section-women', this)">여성헬스</div>
+            <div class="rt-filter" onclick="scrollToSection('section-custom', this)">커스텀</div>
         </div>
         
         <div class="content-area" style="padding-top:0;">
@@ -59,7 +62,37 @@
             <div class="rt-card" onclick="openDetail('rt_w_fitness')"><div class="rt-c-title" style="margin-bottom:10px;">여성 헬스 루틴</div><div class="rt-c-chips"><span class="rt-chip">여성</span></div></div>
             <div class="rt-card" onclick="openDetail('rt_w_hipup')"><div class="rt-c-title" style="margin-bottom:10px;">힙업 루틴</div><div class="rt-c-chips"><span class="rt-chip">여성</span></div></div>
             <div class="rt-card" onclick="openDetail('rt_w_hiponly')"><div class="rt-c-title" style="margin-bottom:10px;">힙 only 루틴</div><div class="rt-c-chips"><span class="rt-chip">여성</span><span class="rt-chip">힙 only</span></div></div>
+            <div id="section-custom" class="rt-section-title" style="margin-top:20px; border-top:1px solid #333; padding-top:20px;">커스텀 루틴</div>
+            <div id="custom-routine-list"></div>
         </div>
+    </div>
+
+    <div class="view-container" id="view-editor" style="display: none;">
+        <header class="top-nav-bar center-logo">
+            <button class="icon-btn" id="btn-editor-back" type="button" style="position: absolute; left: 20px;">←</button>
+            <span class="tn-title">커스텀 루틴</span>
+        </header>
+        <main class="content-area routine-editor">
+            <label>루틴 이름<input class="form-input" id="editor-title" type="text" maxlength="40" placeholder="예: 내 상체 루틴"></label>
+            <label>설명<input class="form-input" id="editor-desc" type="text" maxlength="120" placeholder="루틴 목적을 적어주세요"></label>
+            <label>운동 횟수
+                <select class="form-input" id="editor-frequency">
+                    <option value="2">주 2회</option><option value="3" selected>주 3회</option>
+                    <option value="4">주 4회</option><option value="5">주 5회</option><option value="6">주 6회</option>
+                </select>
+            </label>
+            <div class="editor-days" id="editor-days"></div>
+            <div id="editor-exercise-list"></div>
+            <label>종목 검색<input class="form-input" id="editor-search" type="search" placeholder="종목명 또는 부위"></label>
+            <div id="editor-catalog" class="replace-list"></div>
+            <div class="editor-custom-add">
+                <input class="form-input" id="editor-custom-name" type="text" placeholder="새 종목명">
+                <select class="form-input" id="editor-custom-muscle"></select>
+                <button class="secondary-btn" id="btn-editor-add-custom" type="button">새 종목 추가</button>
+            </div>
+            <button class="primary-btn" id="btn-editor-save" type="button">내 루틴에 저장</button>
+            <button class="secondary-btn full-btn" id="btn-editor-use" type="button">저장하고 바로 사용</button>
+        </main>
     </div>
 
     <!-- [2] 상세 프리뷰 화면 -->
@@ -73,7 +106,8 @@
 
     <script src="firebase-init.js"></script>
     <script src="data.js"></script>
-    <script src="app.js"></script>
+    <script src="coaching.js"></script>
+  <script src="app.js"></script>
     <script src="routine.js"></script>
 
 </body>

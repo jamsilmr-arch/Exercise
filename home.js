@@ -41,7 +41,7 @@
   }
 
   function createDraft(conditionScore) {
-    const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload).map((planned) => {
+    const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id).map((planned) => {
       const previous = previousExerciseRecord(planned.name)?.exercise;
       const previousTop = previous?.sets?.filter((set) => set.type === 'top' && set.done).at(-1);
       const sets = [];
@@ -58,7 +58,14 @@
           done: false
         });
       }
-      return { name: planned.name, muscle: planned.muscle, sets };
+      return {
+        name: planned.name,
+        muscle: planned.muscle,
+        memo: '',
+        supersetGroup: null,
+        coachingAdjusted: Boolean(planned.coachingAdjusted),
+        sets
+      };
     });
 
     return {
@@ -107,7 +114,7 @@
     $('#home-ratio-blocks').innerHTML = [0, 1, 2, 3].map((index) =>
       `<span class="s-block ${index < Math.round(strength / 25) ? 'cyan' : ''}"></span>`).join('');
 
-    const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload);
+    const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id);
     const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
     $('#home-today-badge').textContent = plan.isDeload ? '디로딩' : '오늘 운동';
     $('#home-today-day').textContent = plan.today.label;
@@ -153,7 +160,7 @@
 
   function renderPreview() {
     if (!routine || !plan) return;
-    const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload);
+    const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id);
     const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
     $('#preview-title').textContent = plan.today.label;
     $('#preview-summary').textContent = `${exercises.length}개 운동 · ${totalSets}세트`;
@@ -241,7 +248,7 @@
           <span class="exercise-thumb" aria-hidden="true">${escapeHtml(exercise.name.slice(0, 1))}</span>
           <span class="exercise-card-text">
             <strong>${escapeHtml(exercise.name)}</strong>
-            <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료</small>
+            <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}</small>
           </span>
           <span class="exercise-card-arrow">›</span>
         </button>`;
@@ -259,7 +266,7 @@
     if (!previous) return '이전 기록 없음';
     const topSets = previous.exercise.sets.filter((set) => set.type === 'top' && set.done);
     const best = topSets.sort((a, b) => (Number(b.weight) * Number(b.reps)) - (Number(a.weight) * Number(a.reps)))[0];
-    return best ? `지난 기록 ${best.weight}kg × ${best.reps}회` : '이전 기록 없음';
+    const unit = window.JHP.getSettings().weightUnit || 'kg'; return best ? `지난 기록 ${window.JHP.weightToDisplay(best.weight, unit)}${unit} × ${best.reps}회` : '이전 기록 없음';
   }
 
   function renderExerciseDetail() {
@@ -269,10 +276,11 @@
     const warmupSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'warmup');
     const topSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'top');
 
+    const unit = window.JHP.getSettings().weightUnit || 'kg';
     const setRow = ({ set, index }) => `
-      <div class="set-row ${set.done ? 'done' : ''}" data-set-index="${index}">
-        <span class="set-rir">${set.targetRir} RIR</span>
-        <label><span>중량 (kg)</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(set.weight)}" placeholder="0" data-field="weight"></label>
+      <div class="set-row ${set.done ? 'done' : ''} ${set.subtype === 'drop' ? 'drop-set' : ''}" data-set-index="${index}">
+        <span class="set-rir">${set.subtype === 'drop' ? '드롭' : `${set.targetRir} RIR`}</span>
+        <label><span>중량 (${unit})</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(window.JHP.weightToDisplay(set.weight, unit))}" placeholder="0" data-field="weight"></label>
         <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.repRange)}" data-field="reps"></label>
         <button class="set-check" type="button" data-action="toggle" aria-label="세트 완료">${set.done ? '✓' : ''}</button>
         <button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">×</button>
@@ -282,7 +290,16 @@
       <section class="exercise-detail-head">
         <div class="exercise-visual" aria-hidden="true"><span>JHP</span><strong>${escapeHtml(exercise.name.slice(0, 1))}</strong></div>
         <h2>${escapeHtml(exercise.name)}</h2>
-        <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}</p>
+        <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
+        <div class="exercise-actions">
+          <button type="button" data-exercise-action="analysis">분석</button>
+          <button type="button" data-exercise-action="replace">종목 교체</button>
+          <button type="button" data-exercise-action="superset" class="${exercise.supersetGroup ? 'active' : ''}">${exercise.supersetGroup ? '슈퍼세트 해제' : '슈퍼세트'}</button>
+          <button type="button" data-exercise-action="drop">드롭 세트</button>
+          <button type="button" data-exercise-action="unit">${unit === 'kg' ? 'lbs로 보기' : 'kg로 보기'}</button>
+          <button type="button" data-exercise-action="routine">루틴 편집</button>
+        </div>
+        <label class="exercise-memo"><span>메모</span><textarea id="exercise-memo" rows="2" placeholder="자세, 통증, 장비 세팅을 기록하세요">${escapeHtml(exercise.memo || '')}</textarea></label>
       </section>
       <div class="rest-banner inline-rest" id="exercise-rest-banner" ${restEndsAt ? '' : 'hidden'}>
         <span>휴식 중</span><strong id="exercise-rest-countdown">00:00</strong>
@@ -300,7 +317,9 @@
     $$('#exercise-render-area .set-row').forEach((row) => {
       const index = Number(row.dataset.setIndex);
       row.querySelectorAll('input').forEach((input) => input.addEventListener('input', () => {
-        draft.exercises[currentExerciseIndex].sets[index][input.dataset.field] = input.value;
+        draft.exercises[currentExerciseIndex].sets[index][input.dataset.field] = input.dataset.field === 'weight'
+          ? window.JHP.weightFromDisplay(input.value, unit)
+          : input.value;
         saveDraft();
       }));
       row.querySelector('[data-action="toggle"]').addEventListener('click', () => toggleSet(index));
@@ -322,9 +341,84 @@
       saveDraft();
       renderExerciseDetail();
     }));
+    $('#exercise-memo')?.addEventListener('input', (event) => {
+      exercise.memo = event.target.value;
+      saveDraft();
+    });
+    $$('#exercise-render-area [data-exercise-action]').forEach((button) => button.addEventListener('click', () => {
+      const action = button.dataset.exerciseAction;
+      if (action === 'analysis') location.href = `analysis.html?exercise=${encodeURIComponent(exercise.name)}`;
+      if (action === 'routine') location.href = 'routine.html#custom';
+      if (action === 'unit') {
+        window.JHP.saveSettings({ weightUnit: unit === 'kg' ? 'lbs' : 'kg' });
+        renderExerciseDetail();
+      }
+      if (action === 'replace') openReplaceSheet();
+      if (action === 'superset') toggleSuperset();
+      if (action === 'drop') addDropSet();
+    }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
     updateTimerText();
     updateRestText();
+  }
+
+  function openReplaceSheet() {
+    const exercise = draft.exercises[currentExerciseIndex];
+    const render = (query = '') => {
+      const catalog = window.JHP.getExerciseCatalog()
+        .filter((item) => item.name !== exercise.name)
+        .filter((item) => !query || item.name.includes(query) || item.muscle.includes(query))
+        .sort((a, b) => Number(b.muscle === exercise.muscle) - Number(a.muscle === exercise.muscle));
+      $('#replace-list').innerHTML = catalog.length ? catalog.map((item) => `
+        <button type="button" class="replace-row" data-replace-name="${escapeHtml(item.name)}">
+          <span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.muscle)}${item.muscle === exercise.muscle ? ' · 같은 부위' : ''}</small>
+        </button>`).join('') : '<p class="set-empty">검색 결과가 없습니다.</p>';
+      $$('#replace-list [data-replace-name]').forEach((button) => button.addEventListener('click', () => {
+        const next = window.JHP.getExerciseCatalog().find((item) => item.name === button.dataset.replaceName);
+        if (!next) return;
+        exercise.name = next.name;
+        exercise.muscle = next.muscle;
+        exercise.sets = exercise.sets.map((set) => ({ ...set, weight: '', reps: '', done: false }));
+        delete exercise.coachingAdjusted;
+        saveDraft();
+        window.JHP.closeBottomSheet('sheet-replace');
+        renderExerciseDetail();
+        window.JHP.toast(`${next.name}(으)로 교체했어요.`);
+      }));
+    };
+    $('#replace-search').value = '';
+    $('#replace-search').oninput = (event) => render(event.target.value.trim());
+    render();
+    window.JHP.openBottomSheet('sheet-replace');
+  }
+
+  function toggleSuperset() {
+    const exercise = draft.exercises[currentExerciseIndex];
+    const next = draft.exercises[currentExerciseIndex + 1];
+    if (exercise.supersetGroup) {
+      const group = exercise.supersetGroup;
+      draft.exercises.forEach((item) => { if (item.supersetGroup === group) item.supersetGroup = null; });
+    } else {
+      if (!next) { window.JHP.toast('다음 종목이 없어 슈퍼세트로 묶을 수 없어요.'); return; }
+      const group = `superset-${Date.now()}`;
+      exercise.supersetGroup = group;
+      next.supersetGroup = group;
+      window.JHP.toast(`${exercise.name}와 ${next.name}를 슈퍼세트로 묶었어요.`);
+    }
+    saveDraft();
+    renderExerciseDetail();
+  }
+
+  function addDropSet() {
+    const exercise = draft.exercises[currentExerciseIndex];
+    const lastTop = [...exercise.sets].reverse().find((set) => set.type === 'top');
+    const suggested = lastTop?.weight ? Math.round(Number(lastTop.weight) * 0.7 * 2) / 2 : '';
+    exercise.sets.push({
+      type: 'top', subtype: 'drop', targetRir: 0,
+      repRange: lastTop?.repRange || '8-12', weight: suggested, reps: '', done: false
+    });
+    saveDraft();
+    renderExerciseDetail();
   }
 
   function toggleSet(index) {
@@ -473,7 +567,16 @@
       completedAt: new Date().toISOString()
     };
 
+    const previousSessions = window.JHP.getSessions();
+    const coaching = window.JHPCoaching.buildCoaching(session, previousSessions, {
+      enabled: window.JHP.getSettings().coachingEnabled !== false
+    });
+    session.coaching = coaching;
     await window.JHP.saveSession(session);
+    window.JHP.saveCoachingAdjustments(
+      routine.id,
+      window.JHPCoaching.adjustmentsFromCoaching(coaching)
+    );
 
     const progress = window.JHP.getProgress(routine.id);
     const slotKey = `${draft.week}-${draft.dayIndex}`;
@@ -488,7 +591,12 @@
     draft = null;
     stopRestTimer();
     renderSummary(session);
-    window.JHP.switchView('view-summary');
+    if (coaching.length) {
+      renderCoaching(session);
+      window.JHP.switchView('view-coaching');
+    } else {
+      window.JHP.switchView('view-summary');
+    }
     renderHome();
   }
 
@@ -504,7 +612,32 @@
           <div><strong>${completedExercises}</strong><span>완료 종목</span></div>
         </div>
         <p class="summary-condition">컨디션 ${session.conditionScore}점${session.soreness?.length ? ` · 근육통 ${escapeHtml(session.soreness.join(', '))}` : ''}</p>
+        ${session.coaching?.length ? `<p class="summary-coaching">코칭 ${session.coaching.length}건 · 다음 세션 조정 ${session.coaching.filter((item) => item.action === 'reduce').length}건</p>` : ''}
       </section>`;
+  }
+
+  let coachingQueue = [];
+  let coachingIndex = 0;
+  function renderCoaching(session) {
+    coachingQueue = session.coaching || [];
+    coachingIndex = 0;
+    renderCoachingCard();
+  }
+  function renderCoachingCard() {
+    const item = coachingQueue[coachingIndex];
+    if (!item) { window.JHP.switchView('view-summary'); return; }
+    $('#coaching-render-area').innerHTML = `
+      <section class="coaching-card">
+        <p class="coaching-muscle">${escapeHtml(item.muscle)}</p>
+        <h2>${escapeHtml(item.headline)}</h2>
+        <p>${escapeHtml(item.explanation)}</p>
+        <div class="coaching-meta">
+          <span>비교 종목 ${escapeHtml(item.exercises.join(', '))}</span>
+          <span>변화 ${item.changePercent > 0 ? '+' : ''}${item.changePercent}%</span>
+        </div>
+        <p class="coaching-progress">${coachingIndex + 1} / ${coachingQueue.length}</p>
+      </section>`;
+    $('#btn-coaching-next').textContent = coachingIndex + 1 >= coachingQueue.length ? '요약 보기' : '다음';
   }
 
   function openGuide(type) {
@@ -554,6 +687,10 @@
     $('#btn-warmup-guide').addEventListener('click', () => openGuide('warmup'));
     $('#btn-rest-skip').addEventListener('click', stopRestTimer);
     $('#btn-complete-workout').addEventListener('click', completeWorkout);
+    $('#btn-coaching-next').addEventListener('click', () => {
+      coachingIndex += 1;
+      renderCoachingCard();
+    });
     $('#btn-summary-home').addEventListener('click', () => {
       renderHome();
       window.JHP.switchView('view-home');
