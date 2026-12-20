@@ -22,11 +22,11 @@
   }
 
   function saveDraft() {
-    if (draft) window.JHP.writeJson('workoutDraft', draft);
+    if (draft) window.JHP.writeState('workoutDraft', draft);
   }
 
   function loadDraft() {
-    const saved = window.JHP.readJson('workoutDraft', null);
+    const saved = window.JHP.readState('workoutDraft', null);
     if (!saved || !routine || saved.routineId !== routine.id) return null;
     if (saved.dayLabel !== plan.today.label || saved.week !== plan.week) return null;
     return saved;
@@ -692,7 +692,7 @@
       window.JHP.saveProgress(progress);
     }
 
-    window.JHP.removeKey('workoutDraft');
+    window.JHP.removeState('workoutDraft');
     draft = null;
     stopRestTimer();
     renderSummary(session);
@@ -855,12 +855,12 @@
     const settings = window.JHP.getSettings();
     if (!settings.reminderEnabled) return;
     const today = window.JHP.todayKey();
-    if (localStorage.getItem('jhp:lastReminder') === today) return;
+    if (window.JHP.readState('lastReminderDate', null) === today) return;
     if (window.JHP.getSessions().some((session) => session.dateKey === today)) return;
     const [hour, minute] = String(settings.reminderTime || '18:00').split(':').map(Number);
     const now = new Date();
     if (now.getHours() * 60 + now.getMinutes() < hour * 60 + minute) return;
-    localStorage.setItem('jhp:lastReminder', today);
+    window.JHP.writeState('lastReminderDate', today);
     window.JHP.toast('오늘 운동 목표를 확인해보세요.');
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification('JHP', { body: '오늘 운동 목표를 확인해보세요.' });

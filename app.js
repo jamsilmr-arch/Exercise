@@ -1,8 +1,10 @@
 // JHP 공통 기반
-// 저장 정책: localStorage에 먼저 저장하고, 로그인 상태에서는 Firestore에도 백업합니다.
+// 저장 정책: 로그인한 계정의 Firestore에 저장합니다. 기기에는 앱 데이터를 JSON으로 저장하지 않습니다.
 (function () {
-  const PREFIX = 'jhp:v1';
-  let currentUid = localStorage.getItem('jhp:lastUid') || 'guest';
+  let currentUid = null;
+  let accountState = {};
+  let cloudSaveTimer = null;
+  let pendingCloudPatch = {};
   let authReadyResolve;
   const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
   let authSettled = false;
@@ -19,35 +21,44 @@
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   };
-  const keyFor = (name, uid = currentUid) => `${PREFIX}:${uid}:${name}`;
-
-  function readJson(name, fallback, uid) {
-    try {
-      const raw = localStorage.getItem(keyFor(name, uid));
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (error) {
-      console.warn('저장 데이터를 읽지 못했습니다.', error);
-      return fallback;
-    }
+  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics','onboardingCompleted','lastReminderDate'];
+  function cloneValue(value) {
+    return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   }
-  function writeJson(name, value, uid) {
-    localStorage.setItem(keyFor(name, uid), JSON.stringify(value));
+  function readState(name, fallback) {
+    return Object.prototype.hasOwnProperty.call(accountState, name) && accountState[name] !== undefined
+      ? cloneValue(accountState[name]) : fallback;
+  }
+  function writeState(name, value) {
+    accountState[name] = cloneValue(value);
+    if (ACCOUNT_FIELDS.includes(name)) scheduleCloudSave({ [name]: cloneValue(value) });
     return value;
   }
-  function removeKey(name, uid) { localStorage.removeItem(keyFor(name, uid)); }
-
-  function migrateLegacyGuestData() {
-    if (currentUid !== 'guest') return;
-    const legacyRoutineId = localStorage.getItem('active_routine_id');
-    if (legacyRoutineId && !readJson('activeRoutine', null)) {
-      let chips = [];
-      try { chips = JSON.parse(localStorage.getItem('active_routine_chips') || '[]'); } catch (_) {}
-      writeJson('activeRoutine', {
-        id: legacyRoutineId,
-        title: localStorage.getItem('active_routine_title') || '',
-        chips,
-        frequency: Number(localStorage.getItem('active_routine_freq')) || null
-      });
+  function removeState(name) {
+    delete accountState[name];
+    if (ACCOUNT_FIELDS.includes(name)) scheduleCloudSave({ [name]: null });
+  }
+  function scheduleCloudSave(patch) {
+    pendingCloudPatch = { ...pendingCloudPatch, ...patch };
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(flushCloudSave, 250);
+  }
+  async function flushCloudSave() {
+    const user = window.auth?.currentUser;
+    if (!user || !window.db || !Object.keys(pendingCloudPatch).length) return false;
+    const patch = pendingCloudPatch;
+    pendingCloudPatch = {};
+    try {
+      await window.db.collection('users').doc(user.uid).set({
+        ...patch,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      return true;
+    } catch (error) {
+      console.warn('계정 데이터 저장에 실패했습니다.', error);
+      pendingCloudPatch = { ...patch, ...pendingCloudPatch };
+      toast('계정에 저장하지 못했어요. 연결을 확인해주세요.');
+      return false;
     }
   }
 
@@ -72,12 +83,12 @@
   }
 
   function getCustomRoutines() {
-    const routines = readJson('customRoutines', []);
+    const routines = readState('customRoutines', []);
     return Array.isArray(routines) ? routines.map(normalizeRoutine).filter(Boolean) : [];
   }
   function saveCustomRoutines(routines) {
     const normalized = routines.map(normalizeRoutine);
-    writeJson('customRoutines', normalized);
+    writeState('customRoutines', normalized);
     backupUserPatch({ customRoutines: normalized });
     return normalized;
   }
@@ -118,14 +129,14 @@
     });
   }
   function getMyRoutineIds() {
-    const ids = readJson('myRoutineIds', []);
-    const activeId = readJson('activeRoutine', null)?.id;
+    const ids = readState('myRoutineIds', []);
+    const activeId = readState('activeRoutine', null)?.id;
     return [...new Set([...(Array.isArray(ids) ? ids : []), ...(activeId ? [activeId] : [])])]
       .filter((id) => getRoutine(id));
   }
   function saveMyRoutineIds(ids) {
     const unique = [...new Set(ids)].filter((id) => getRoutine(id));
-    writeJson('myRoutineIds', unique);
+    writeState('myRoutineIds', unique);
     backupUserPatch({ myRoutineIds: unique });
     return unique;
   }
@@ -149,15 +160,14 @@
   }
 
   function getActiveRoutine() {
-    migrateLegacyGuestData();
-    const saved = readJson('activeRoutine', null);
+    const saved = readState('activeRoutine', null);
     const routine = saved?.id ? getRoutine(saved.id) : null;
     if (!routine) return null;
     return { ...routine, saved };
   }
 
   function getProgress(routineId) {
-    const progress = readJson('progress', null);
+    const progress = readState('progress', null);
     if (!progress || progress.routineId !== routineId) {
       return { routineId, completedSessions: 0, completedSlots: [], startedAt: null };
     }
@@ -169,7 +179,7 @@
       blockNumber: Number(progress.blockNumber) || 1
     };
   }
-  function saveProgress(progress) { return writeJson('progress', progress); }
+  function saveProgress(progress) { return writeState('progress', progress); }
 
   function getPlanState(routine) {
     const workoutDays = routine.timeline.filter((item) => item.type === 'workout');
@@ -187,13 +197,13 @@
   }
 
   function getCoachingAdjustments(routineId) {
-    const saved = readJson('coachingAdjustments', null);
+    const saved = readState('coachingAdjustments', null);
     if (!saved || saved.routineId !== routineId || !Array.isArray(saved.adjustments)) return [];
     return saved.adjustments;
   }
   function saveCoachingAdjustments(routineId, adjustments) {
     const value = { routineId, adjustments: adjustments || [], updatedAt: new Date().toISOString() };
-    writeJson('coachingAdjustments', value);
+    writeState('coachingAdjustments', value);
     backupUserPatch({ coachingAdjustments: value });
     return value;
   }
@@ -219,35 +229,24 @@
   }
 
   async function backupUserPatch(patch) {
-    const user = window.auth?.currentUser;
-    if (!user || !window.db) return false;
-    try {
-      await window.db.collection('users').doc(user.uid).set({
-        ...patch,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      return true;
-    } catch (error) {
-      console.warn('Firestore 백업에 실패했습니다. 로컬 저장은 유지됩니다.', error);
-      return false;
-    }
+    Object.entries(patch || {}).forEach(([name, value]) => {
+      if (ACCOUNT_FIELDS.includes(name)) accountState[name] = cloneValue(value);
+    });
+    scheduleCloudSave(patch || {});
+    return flushCloudSave();
   }
 
   function setActiveRoutine(routineId, options = {}) {
     const routine = getRoutine(routineId);
     if (!routine) throw new Error(`알 수 없는 루틴입니다: ${routineId}`);
-    const previous = readJson('activeRoutine', null);
-    writeJson('activeRoutine', {
+    const previous = readState('activeRoutine', null);
+    writeState('activeRoutine', {
       id: routine.id, title: routine.title, chips: routine.chips,
       frequency: routine.frequency, selectedAt: new Date().toISOString()
     });
-    localStorage.setItem('active_routine_id', routine.id);
-    localStorage.setItem('active_routine_title', routine.title);
-    localStorage.setItem('active_routine_chips', JSON.stringify(routine.chips));
-    localStorage.setItem('active_routine_freq', String(routine.frequency));
     if (options.resetProgress || previous?.id !== routine.id) {
       saveProgress({ routineId: routine.id, completedSessions: 0, completedSlots: [], startedAt: new Date().toISOString() });
-      removeKey('workoutDraft');
+      removeState('workoutDraft');
     }
     saveToMyRoutines(routine.id);
     backupUserPatch({ activeRoutineId: routine.id });
@@ -264,17 +263,17 @@
       blockNumber: (previous.blockNumber || 1) + 1
     };
     saveProgress(next);
-    removeKey('workoutDraft');
+    removeState('workoutDraft');
     saveCoachingAdjustments(routineId, []);
     return next;
   }
 
   function getDeletedExercises() {
-    const items = readJson('deletedExercises', []);
+    const items = readState('deletedExercises', []);
     return Array.isArray(items) ? items : [];
   }
   function saveDeletedExercises(items) {
-    writeJson('deletedExercises', items);
+    writeState('deletedExercises', items);
     backupUserPatch({ deletedExercises: items });
     return items;
   }
@@ -286,48 +285,29 @@
     return saveDeletedExercises(getDeletedExercises().filter((item) => item.name !== name));
   }
 
-  function exportData() {
-    return {
-      app: 'JHP',
-      version: 2,
-      exportedAt: new Date().toISOString(),
-      profile: getProfile(),
-      settings: getSettings(),
-      activeRoutine: readJson('activeRoutine', null),
-      progress: readJson('progress', null),
-      sessions: getSessions(),
-      customRoutines: getCustomRoutines(),
-      myRoutineIds: getMyRoutineIds(),
-      coachingAdjustments: readJson('coachingAdjustments', null),
-      deletedExercises: getDeletedExercises(),
-      bodyMetrics: getBodyMetrics()
-    };
-  }
-  function importData(data) {
-    if (!data || data.app !== 'JHP') throw new Error('JHP 백업 파일이 아닙니다.');
-    if (data.profile) writeJson('profile', data.profile);
-    if (data.settings) writeJson('settings', data.settings);
-    if (Array.isArray(data.customRoutines)) writeJson('customRoutines', data.customRoutines);
-    if (Array.isArray(data.myRoutineIds)) writeJson('myRoutineIds', data.myRoutineIds);
-    if (data.activeRoutine) writeJson('activeRoutine', data.activeRoutine);
-    if (data.progress) writeJson('progress', data.progress);
-    if (Array.isArray(data.sessions)) saveSessions(data.sessions);
-    if (data.coachingAdjustments) writeJson('coachingAdjustments', data.coachingAdjustments);
-    if (Array.isArray(data.deletedExercises)) writeJson('deletedExercises', data.deletedExercises);
-    if (Array.isArray(data.bodyMetrics)) writeJson('bodyMetrics', data.bodyMetrics);
+  async function resetAccountData() {
+    const user = window.auth?.currentUser;
+    if (!user || !window.db) throw new Error('로그인 후 이용할 수 있어요.');
+    const sessions = await window.db.collection('users').doc(user.uid).collection('sessions').get();
+    const batch = window.db.batch();
+    sessions.forEach((doc) => batch.delete(doc.ref));
+    const cleared = {};
+    ACCOUNT_FIELDS.forEach((name) => { cleared[name] = name === 'onboardingCompleted' ? false : null; });
+    batch.set(window.db.collection('users').doc(user.uid), {
+      ...cleared, activeRoutineId: null,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    await batch.commit();
+    accountState = { onboardingCompleted: false, sessions: [] };
+    pendingCloudPatch = {};
     document.dispatchEvent(new CustomEvent('jhp:data-synced'));
     return true;
   }
-  function resetLocalData() {
-    ['profile','settings','activeRoutine','progress','sessions','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics']
-      .forEach((name) => removeKey(name));
-    localStorage.removeItem('onboardingCompleted');
-  }
 
-  function getProfile() { return readJson('profile', {}); }
+  function getProfile() { return readState('profile', {}); }
   function saveProfile(profile) {
     const next = { ...getProfile(), ...profile, updatedAt: new Date().toISOString() };
-    writeJson('profile', next);
+    writeState('profile', next);
     backupUserPatch({ profile: next });
     return next;
   }
@@ -338,12 +318,12 @@
       cardioEnabled: false, cardioMinutes: 20, cardioDismissed: false,
       weightUnit: 'kg', warmupEnabled: true, warmupSetsDefault: null, coachingEnabled: true,
       theme: 'dark', weeklySessionGoal: 3, reminderEnabled: false, reminderTime: '18:00',
-      ...readJson('settings', {})
+      ...readState('settings', {})
     };
   }
   function saveSettings(settings) {
     const next = { ...getSettings(), ...settings };
-    writeJson('settings', next);
+    writeState('settings', next);
     backupUserPatch({ settings: next });
     applyTheme(next.theme);
     return next;
@@ -353,14 +333,14 @@
   }
 
   function getBodyMetrics() {
-    const items = readJson('bodyMetrics', []);
+    const items = readState('bodyMetrics', []);
     return Array.isArray(items) ? items.sort((a, b) => a.dateKey.localeCompare(b.dateKey)) : [];
   }
   function saveBodyMetric(metric) {
     const items = getBodyMetrics().filter((item) => item.dateKey !== metric.dateKey);
     items.push(metric);
     items.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
-    writeJson('bodyMetrics', items);
+    writeState('bodyMetrics', items);
     backupUserPatch({ bodyMetrics: items });
     if (metric.weight) saveProfile({ weight: metric.weight, bodyFat: metric.bodyFat ?? getProfile().bodyFat });
     return items;
@@ -386,12 +366,12 @@
   }
 
   function getSessions() {
-    const sessions = readJson('sessions', []);
+    const sessions = readState('sessions', []);
     return Array.isArray(sessions) ? sessions : [];
   }
   function saveSessions(sessions) {
     const sorted = [...sessions].sort((a, b) => String(b.completedAt || b.dateKey).localeCompare(String(a.completedAt || a.dateKey)));
-    writeJson('sessions', sorted);
+    writeState('sessions', sorted);
     return sorted;
   }
   async function saveSession(session) {
@@ -402,7 +382,8 @@
       try {
         await window.db.collection('users').doc(user.uid).collection('sessions').doc(session.id).set(session, { merge: true });
       } catch (error) {
-        console.warn('운동 기록 Firestore 백업에 실패했습니다. 로컬 기록은 유지됩니다.', error);
+        console.warn('운동 기록 계정 저장에 실패했습니다.', error);
+        toast('운동 기록을 계정에 저장하지 못했어요.');
       }
     }
     return session;
@@ -410,32 +391,29 @@
 
   async function syncFromCloud() {
     const user = window.auth?.currentUser;
-    if (!user || !window.db) return;
+    if (!user || !window.db) return false;
     try {
       const userDoc = await window.db.collection('users').doc(user.uid).get();
-      if (userDoc.exists) {
-        const data = userDoc.data() || {};
-        if (data.profile && !Object.keys(getProfile()).length) writeJson('profile', data.profile);
-        if (data.settings) writeJson('settings', { ...getSettings(), ...data.settings });
-        if (Array.isArray(data.customRoutines) && !getCustomRoutines().length) writeJson('customRoutines', data.customRoutines);
-        if (Array.isArray(data.myRoutineIds) && !readJson('myRoutineIds', []).length) writeJson('myRoutineIds', data.myRoutineIds);
-        if (data.coachingAdjustments && !readJson('coachingAdjustments', null)) writeJson('coachingAdjustments', data.coachingAdjustments);
-        if (Array.isArray(data.deletedExercises) && !getDeletedExercises().length) writeJson('deletedExercises', data.deletedExercises);
-        if (Array.isArray(data.bodyMetrics) && !getBodyMetrics().length) writeJson('bodyMetrics', data.bodyMetrics);
-        if (data.activeRoutineId && getRoutine(data.activeRoutineId) && !readJson('activeRoutine', null)) {
-          setActiveRoutine(data.activeRoutineId);
-        }
-        if (data.onboardingCompleted) localStorage.setItem('onboardingCompleted', 'true');
+      const data = userDoc.exists ? (userDoc.data() || {}) : {};
+      const nextState = {};
+      ACCOUNT_FIELDS.forEach((name) => {
+        if (data[name] !== undefined && data[name] !== null) nextState[name] = data[name];
+      });
+      if (!nextState.activeRoutine && data.activeRoutineId) {
+        const routine = getRoutine(data.activeRoutineId);
+        if (routine) nextState.activeRoutine = { id: routine.id, title: routine.title, chips: routine.chips, frequency: routine.frequency };
       }
       const snapshot = await window.db.collection('users').doc(user.uid).collection('sessions').get();
-      if (!snapshot.empty) {
-        const merged = new Map(getSessions().map((session) => [session.id, session]));
-        snapshot.forEach((doc) => merged.set(doc.id, doc.data()));
-        saveSessions(Array.from(merged.values()));
-      }
+      const sessions = [];
+      snapshot.forEach((doc) => sessions.push(doc.data()));
+      nextState.sessions = sessions.sort((a, b) => String(b.completedAt || b.dateKey).localeCompare(String(a.completedAt || a.dateKey)));
+      accountState = nextState;
       document.dispatchEvent(new CustomEvent('jhp:data-synced'));
+      return true;
     } catch (error) {
-      console.warn('클라우드 기록을 불러오지 못했습니다. 로컬 기록으로 계속합니다.', error);
+      console.warn('계정 기록을 불러오지 못했습니다.', error);
+      toast('계정 기록을 불러오지 못했어요. 연결을 확인해주세요.');
+      return false;
     }
   }
 
@@ -528,7 +506,7 @@
         banner = document.createElement('div');
         banner.id = 'offline-banner';
         banner.className = 'offline-banner';
-        banner.textContent = '오프라인 상태예요. 기록은 이 기기에 저장됩니다.';
+        banner.textContent = '오프라인 상태예요. 계정 저장이 지연될 수 있습니다.';
         document.body.appendChild(banner);
       }
       if (navigator.onLine) banner?.remove();
@@ -546,16 +524,23 @@
     });
   }
 
-  function settleAuth(user) {
-    currentUid = user?.uid || 'guest';
-    localStorage.setItem('jhp:lastUid', currentUid);
-    migrateLegacyGuestData();
+  async function settleAuth(user) {
+    currentUid = user?.uid || null;
+    if (user) {
+      await syncFromCloud();
+    } else {
+      accountState = {};
+      const page = location.pathname.split('/').pop() || 'index.html';
+      if (page !== 'index.html') {
+        location.replace('index.html');
+        return;
+      }
+    }
     if (!authSettled) {
       authSettled = true;
       authReadyResolve(user || null);
     }
     document.dispatchEvent(new CustomEvent('jhp:auth-changed', { detail: { user: user || null, uid: currentUid } }));
-    if (user) syncFromCloud();
   }
 
   if (window.auth) window.auth.onAuthStateChanged(settleAuth);
@@ -564,13 +549,13 @@
   window.JHP = {
     $, $$, escapeHtml, todayKey, authReady,
     get uid() { return currentUid; },
-    readJson, writeJson, removeKey,
+    readState, writeState, removeState, flushCloudSave,
     getActiveRoutine, setActiveRoutine, getRoutine, getAllRoutines,
     getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,
     getMyRoutineIds, saveToMyRoutines, removeFromMyRoutines, getExerciseCatalog,
     getCoachingAdjustments, saveCoachingAdjustments, weightToDisplay, weightFromDisplay,
     startNextBlock, getDeletedExercises, addDeletedExercise, removeDeletedExercise,
-    exportData, importData, resetLocalData, applyTheme,
+    resetAccountData, applyTheme,
     getBodyMetrics, saveBodyMetric, deleteSession, updateSession,
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
@@ -580,7 +565,7 @@
   window.switchView = switchView;
   window.openBottomSheet = openBottomSheet;
   window.closeBottomSheet = closeBottomSheet;
-  window.selectCondition = function (score) { localStorage.setItem('today_condition', String(score)); };
+  window.selectCondition = function (score) { writeState('todayCondition', Number(score)); };
 
   document.addEventListener('DOMContentLoaded', bindCommonUi);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
