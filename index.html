@@ -4,7 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>JHP - 시작</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261221-2">
+    <style>
+      html,body{max-width:100%;overflow-x:hidden;background:#000}
+      #view-splash,#view-login{box-sizing:border-box;width:100%;max-width:100vw;overflow:hidden}
+      .splash-netflix-content,.splash-netflix-footer,.login-btns{box-sizing:border-box;width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+      .jhp-logo-img{display:block;width:min(86vw,430px);max-width:100%;height:min(52vw,260px);margin:0 auto;object-fit:cover;object-position:center}
+      .login-logo-img{width:min(80vw,380px);height:min(46vw,220px)}
+      .netflix-start-btn,.login-btn.google{box-sizing:border-box;width:100%;min-height:60px;border:0;border-radius:8px;font-family:inherit;font-size:1.05rem;font-weight:900;cursor:pointer}
+      .netflix-start-btn{background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;box-shadow:0 14px 36px rgba(229,9,20,.38)}
+      .login-btn.google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111}
+      .login-btn.google .btn-icon{display:grid;width:28px;height:28px;place-items:center;border-radius:50%;background:#111;color:#fff;font-weight:900}
+    </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
