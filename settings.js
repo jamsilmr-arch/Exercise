@@ -7,7 +7,7 @@
     const settings = window.JHP.getSettings();
 
     $('#set-profile-name').textContent = user?.displayName ? `${user.displayName} 님` : '사용자 님';
-    $('#set-profile-email').textContent = user?.email || '로그인 없이 이용 중';
+    $('#set-profile-email').textContent = user?.email || '로그인이 필요해요';
     $('#account-card').hidden = !user;
 
     const infoParts = [];
@@ -83,7 +83,6 @@
         frequency: $('#info-frequency').value ? Number($('#info-frequency').value) : null,
         strengthRatio
       });
-      localStorage.setItem('user_strength_ratio', String(strengthRatio));
       window.JHP.closeBottomSheet('sheet-info');
       renderSettings();
       window.JHP.toast('나의 정보를 저장했어요.');
@@ -196,30 +195,6 @@
       window.JHP.saveSettings({ reminderTime: event.target.value });
     });
 
-    $('#btn-export-data').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(window.JHP.exportData(), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `jhp-backup-${window.JHP.todayKey()}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-    });
-    $('#import-data-file').addEventListener('change', async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        if (!confirm('현재 로컬 데이터를 백업 파일 내용으로 바꿀까요?')) return;
-        window.JHP.importData(data);
-        renderSettings();
-        window.JHP.toast('데이터를 가져왔어요.');
-      } catch (error) {
-        window.JHP.toast(error.message || '백업 파일을 읽지 못했어요.');
-      } finally {
-        event.target.value = '';
-      }
-    });
     $('#btn-deleted-exercises').addEventListener('click', () => {
       const items = window.JHP.getDeletedExercises();
       $('#deleted-list').innerHTML = items.length ? items.map((item) => `
@@ -233,17 +208,21 @@
       }));
       window.JHP.openBottomSheet('sheet-deleted');
     });
-    $('#btn-reset-data').addEventListener('click', () => {
-      if (!confirm('이 기기의 운동 기록, 루틴, 설정을 모두 지울까요?')) return;
-      if (!confirm('정말 초기화할까요? 내보낸 백업이 없으면 되돌릴 수 없습니다.')) return;
-      window.JHP.resetLocalData();
-      location.replace('index.html');
+    $('#btn-reset-data').addEventListener('click', async () => {
+      if (!confirm('계정에 저장된 운동 기록, 루틴, 설정을 모두 지울까요?')) return;
+      if (!confirm('정말 초기화할까요? 되돌릴 수 없습니다.')) return;
+      try {
+        await window.JHP.resetAccountData();
+        location.replace('index.html');
+      } catch (error) {
+        window.JHP.toast(error.message || '초기화하지 못했어요.');
+      }
     });
 
     $('#btn-logout').addEventListener('click', async () => {
       if (!window.auth) return;
       await window.auth.signOut();
-      localStorage.removeItem('jhp:lastUid');
+      await window.JHP.flushCloudSave();
       location.replace('index.html');
     });
 

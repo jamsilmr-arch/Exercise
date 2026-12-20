@@ -30,11 +30,11 @@ const improved = coaching.buildCoaching(session('now', 62.5, 10), [session('befo
 assert.equal(improved.suggestedWeightDeltaPercent, 2.5);
 
 for (const [file, tokens] of Object.entries({
-  'app.js': ['startNextBlock', 'exportData', 'importData', 'resetLocalData', 'serviceWorker'],
+  'app.js': ['startNextBlock', 'resetAccountData', 'serviceWorker'],
   'home.js': ['readinessAdjustments', 'data-delete-exercise', 'data-restore-exercise', 'actualRir', 'openPlateCalculator', 'adjustRestTimer'],
   'analysis.js': ['renderInsights', 'weeklyVolume', 'exportCsv'],
-  'settings.js': ['btn-export-data', 'import-data-file', 'btn-reset-data'],
-  'routine.js': ['btn-export-routines', 'import-routines-file']
+  'settings.js': ['btn-reset-data'],
+  'routine.js': ['btn-create-custom']
 })) {
   const content = read(file);
   tokens.forEach((token) => assert.ok(content.includes(token), `${file} missing ${token}`));
@@ -43,7 +43,7 @@ for (const [file, tokens] of Object.entries({
 for (const file of ['index.html', 'home.html', 'routine.html', 'analysis.html', 'settings.html']) {
   assert.ok(read(file).includes('manifest.webmanifest'), `${file} missing manifest`);
 }
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v2'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v3'"));
 assert.equal(JSON.parse(read('manifest.webmanifest')).short_name, 'JHP');
 
 console.log('P2 checks passed');

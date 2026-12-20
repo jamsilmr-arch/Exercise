@@ -37,12 +37,6 @@ if (auth) auth.onAuthStateChanged(async (user) => {
         return;
     }
 
-    const localCompleted = localStorage.getItem('onboardingCompleted') === 'true';
-    if (localCompleted) {
-        window.location.replace('home.html');
-        return;
-    }
-
     if (user) {
         document.querySelector('#view-loading .loading-title').innerText = '계정 정보를 불러오고 있어요';
         document.querySelector('#view-loading .loading-desc').innerText = '잠시만 기다려주세요.';
@@ -51,7 +45,6 @@ if (auth) auth.onAuthStateChanged(async (user) => {
         try {
             const userDoc = await db.collection('users').doc(user.uid).get();
             if (userDoc.exists && userDoc.data().onboardingCompleted) {
-                localStorage.setItem('onboardingCompleted', 'true');
                 window.location.replace('home.html');
             } else {
                 switchView('view-settings');
@@ -71,15 +64,21 @@ else switchView('view-splash');
 document.getElementById('btn-start-onboarding').addEventListener('click', () => { switchView('view-login'); });
 
 document.getElementById('btn-login-google').addEventListener('click', () => {
-    if (!auth || !googleProvider) { alert('로그인을 불러오지 못했습니다. 로그인 없이 이용할 수 있어요.'); startWizard(); return; }
+    if (!auth || !googleProvider) { alert('로그인을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'); return; }
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-        .then(() => auth.signInWithPopup(googleProvider))
+        .then(() => standalone || /Android|iPhone|iPad/i.test(navigator.userAgent)
+            ? auth.signInWithRedirect(googleProvider)
+            : auth.signInWithPopup(googleProvider))
         .catch((error) => {
-            if (error.code !== 'auth/popup-closed-by-user') alert('로그인 오류: ' + error.message);
+            if (error.code === 'auth/unauthorized-domain') {
+                alert('Firebase Authentication 승인 도메인에 jamsilmr-arch.github.io를 추가해야 로그인할 수 있어요.');
+            } else if (error.code !== 'auth/popup-closed-by-user') {
+                alert('로그인 오류: ' + error.message);
+            }
         });
 });
 
-document.getElementById('btn-skip-login').addEventListener('click', startWizard);
 
 function startWizard() {
     switchView('view-settings');
@@ -393,8 +392,7 @@ document.getElementById('btn-go-home').addEventListener('click', async () => {
         window.JHP.saveProfile(profile);
         window.JHP.saveSettings({ cardioEnabled: profile.cardio === '네, 하고 싶어요', cardioDismissed: false });
         window.JHP.setActiveRoutine(recommendedRoutineId, { resetProgress: !isEditMode });
-        localStorage.setItem('onboardingCompleted', 'true');
-        localStorage.setItem('user_strength_ratio', String(strengthRatio));
+        window.JHP.writeState('onboardingCompleted', true);
 
         const currentUser = auth?.currentUser;
         if (currentUser && db) {
@@ -416,6 +414,7 @@ document.getElementById('btn-go-home').addEventListener('click', async () => {
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
         }
+        await window.JHP.flushCloudSave();
         window.location.replace('home.html');
     } catch (error) {
         console.error('온보딩 저장 실패:', error);
