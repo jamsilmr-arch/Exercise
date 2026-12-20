@@ -165,7 +165,8 @@
       routineId,
       completedSessions: Number(progress.completedSessions) || 0,
       completedSlots: Array.isArray(progress.completedSlots) ? progress.completedSlots : [],
-      startedAt: progress.startedAt || null
+      startedAt: progress.startedAt || null,
+      blockNumber: Number(progress.blockNumber) || 1
     };
   }
   function saveProgress(progress) { return writeJson('progress', progress); }
@@ -177,11 +178,12 @@
     const totalPlanned = frequency * 5;
     const completed = Math.min(progress.completedSessions, totalPlanned);
     const isDeload = progress.completedSessions >= totalPlanned;
+    const isBlockComplete = progress.completedSessions >= totalPlanned + frequency;
     const week = isDeload ? 6 : Math.floor(completed / frequency) + 1;
     const dayIndex = completed % frequency;
     const today = workoutDays[dayIndex] || workoutDays[0];
     const percent = totalPlanned ? Math.round((completed / totalPlanned) * 100) : 0;
-    return { workoutDays, frequency, progress, totalPlanned, completed, isDeload, week, dayIndex, today, percent };
+    return { workoutDays, frequency, progress, totalPlanned, completed, isDeload, isBlockComplete, week, dayIndex, today, percent };
   }
 
   function getCoachingAdjustments(routineId) {
@@ -252,6 +254,74 @@
     return routine;
   }
 
+  function startNextBlock(routineId) {
+    const previous = getProgress(routineId);
+    const next = {
+      routineId,
+      completedSessions: 0,
+      completedSlots: [],
+      startedAt: new Date().toISOString(),
+      blockNumber: (previous.blockNumber || 1) + 1
+    };
+    saveProgress(next);
+    removeKey('workoutDraft');
+    saveCoachingAdjustments(routineId, []);
+    return next;
+  }
+
+  function getDeletedExercises() {
+    const items = readJson('deletedExercises', []);
+    return Array.isArray(items) ? items : [];
+  }
+  function saveDeletedExercises(items) {
+    writeJson('deletedExercises', items);
+    backupUserPatch({ deletedExercises: items });
+    return items;
+  }
+  function addDeletedExercise(exercise) {
+    const items = getDeletedExercises().filter((item) => item.name !== exercise.name);
+    return saveDeletedExercises([{ ...exercise, deletedAt: new Date().toISOString() }, ...items]);
+  }
+  function removeDeletedExercise(name) {
+    return saveDeletedExercises(getDeletedExercises().filter((item) => item.name !== name));
+  }
+
+  function exportData() {
+    return {
+      app: 'JHP',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      profile: getProfile(),
+      settings: getSettings(),
+      activeRoutine: readJson('activeRoutine', null),
+      progress: readJson('progress', null),
+      sessions: getSessions(),
+      customRoutines: getCustomRoutines(),
+      myRoutineIds: getMyRoutineIds(),
+      coachingAdjustments: readJson('coachingAdjustments', null),
+      deletedExercises: getDeletedExercises()
+    };
+  }
+  function importData(data) {
+    if (!data || data.app !== 'JHP') throw new Error('JHP 백업 파일이 아닙니다.');
+    if (data.profile) writeJson('profile', data.profile);
+    if (data.settings) writeJson('settings', data.settings);
+    if (Array.isArray(data.customRoutines)) writeJson('customRoutines', data.customRoutines);
+    if (Array.isArray(data.myRoutineIds)) writeJson('myRoutineIds', data.myRoutineIds);
+    if (data.activeRoutine) writeJson('activeRoutine', data.activeRoutine);
+    if (data.progress) writeJson('progress', data.progress);
+    if (Array.isArray(data.sessions)) saveSessions(data.sessions);
+    if (data.coachingAdjustments) writeJson('coachingAdjustments', data.coachingAdjustments);
+    if (Array.isArray(data.deletedExercises)) writeJson('deletedExercises', data.deletedExercises);
+    document.dispatchEvent(new CustomEvent('jhp:data-synced'));
+    return true;
+  }
+  function resetLocalData() {
+    ['profile','settings','activeRoutine','progress','sessions','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft']
+      .forEach((name) => removeKey(name));
+    localStorage.removeItem('onboardingCompleted');
+  }
+
   function getProfile() { return readJson('profile', {}); }
   function saveProfile(profile) {
     const next = { ...getProfile(), ...profile, updatedAt: new Date().toISOString() };
@@ -310,6 +380,7 @@
         if (Array.isArray(data.customRoutines) && !getCustomRoutines().length) writeJson('customRoutines', data.customRoutines);
         if (Array.isArray(data.myRoutineIds) && !readJson('myRoutineIds', []).length) writeJson('myRoutineIds', data.myRoutineIds);
         if (data.coachingAdjustments && !readJson('coachingAdjustments', null)) writeJson('coachingAdjustments', data.coachingAdjustments);
+        if (Array.isArray(data.deletedExercises) && !getDeletedExercises().length) writeJson('deletedExercises', data.deletedExercises);
         if (data.activeRoutineId && getRoutine(data.activeRoutineId) && !readJson('activeRoutine', null)) {
           setActiveRoutine(data.activeRoutineId);
         }
@@ -442,6 +513,8 @@
     getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,
     getMyRoutineIds, saveToMyRoutines, removeFromMyRoutines, getExerciseCatalog,
     getCoachingAdjustments, saveCoachingAdjustments, weightToDisplay, weightFromDisplay,
+    startNextBlock, getDeletedExercises, addDeletedExercise, removeDeletedExercise,
+    exportData, importData, resetLocalData,
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
     getSessions, saveSessions, saveSession, syncFromCloud, backupUserPatch,
@@ -453,4 +526,7 @@
   window.selectCondition = function (score) { localStorage.setItem('today_condition', String(score)); };
 
   document.addEventListener('DOMContentLoaded', bindCommonUi);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(() => {}));
+  }
 })();
