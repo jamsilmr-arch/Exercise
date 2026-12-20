@@ -28,6 +28,16 @@
     $('#btn-coaching').setAttribute('aria-pressed', settings.coachingEnabled !== false ? 'true' : 'false');
     const deletedCount = window.JHP.getDeletedExercises().length;
     $('#deleted-summary').textContent = deletedCount ? `${deletedCount}개 · 눌러서 관리` : '없음';
+    const metrics = window.JHP.getBodyMetrics();
+    const latestMetric = metrics.at(-1);
+    $('#body-metric-summary').textContent = latestMetric
+      ? `${latestMetric.dateKey} · ${latestMetric.weight}kg${latestMetric.bodyFat ? ` · 체지방 ${latestMetric.bodyFat}%` : ''}`
+      : '오늘 체중을 기록해요';
+    $('#weekly-goal').value = String(settings.weeklySessionGoal || 3);
+    $('#theme-select').value = settings.theme || 'dark';
+    $('#toggle-reminder').classList.toggle('active', Boolean(settings.reminderEnabled));
+    $('#btn-reminder').setAttribute('aria-pressed', settings.reminderEnabled ? 'true' : 'false');
+    $('#reminder-time').value = settings.reminderTime || '18:00';
   }
 
   function fillInfoForm() {
@@ -139,6 +149,51 @@
       }
       renderSettings();
       window.JHP.toast(next ? '코칭 조정을 켰어요.' : '코칭 조정을 껐어요.');
+    });
+
+    $('#btn-body-metric').addEventListener('click', () => {
+      const latest = window.JHP.getBodyMetrics().at(-1);
+      $('#metric-date').value = window.JHP.todayKey();
+      $('#metric-weight').value = latest?.weight || window.JHP.getProfile().weight || '';
+      $('#metric-bodyfat').value = latest?.bodyFat || window.JHP.getProfile().bodyFat || '';
+      window.JHP.openBottomSheet('sheet-body-metric');
+    });
+    $('#btn-metric-save').addEventListener('click', () => {
+      const dateKey = $('#metric-date').value;
+      const weight = Number($('#metric-weight').value);
+      const bodyFatValue = $('#metric-bodyfat').value;
+      if (!dateKey || !Number.isFinite(weight) || weight < 30 || weight > 250) {
+        window.JHP.toast('날짜와 체중 30~250kg을 입력해주세요.');
+        return;
+      }
+      if (bodyFatValue && (Number(bodyFatValue) < 3 || Number(bodyFatValue) > 60)) {
+        window.JHP.toast('체지방은 3~60% 범위로 입력해주세요.');
+        return;
+      }
+      window.JHP.saveBodyMetric({ dateKey, weight, bodyFat: bodyFatValue ? Number(bodyFatValue) : null });
+      window.JHP.closeBottomSheet('sheet-body-metric');
+      renderSettings();
+      window.JHP.toast('체중을 기록했어요.');
+    });
+    $('#weekly-goal').addEventListener('change', (event) => {
+      window.JHP.saveSettings({ weeklySessionGoal: Number(event.target.value) });
+      window.JHP.toast('운동 목표를 저장했어요.');
+    });
+    $('#theme-select').addEventListener('change', (event) => {
+      window.JHP.saveSettings({ theme: event.target.value });
+      window.JHP.toast('테마를 바꿨어요.');
+    });
+    $('#btn-reminder').addEventListener('click', async () => {
+      const next = !window.JHP.getSettings().reminderEnabled;
+      window.JHP.saveSettings({ reminderEnabled: next });
+      renderSettings();
+      if (next && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      window.JHP.toast(next ? '운동 리마인더를 켰어요.' : '운동 리마인더를 껐어요.');
+    });
+    $('#reminder-time').addEventListener('change', (event) => {
+      window.JHP.saveSettings({ reminderTime: event.target.value });
     });
 
     $('#btn-export-data').addEventListener('click', () => {

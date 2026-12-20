@@ -299,7 +299,8 @@
       customRoutines: getCustomRoutines(),
       myRoutineIds: getMyRoutineIds(),
       coachingAdjustments: readJson('coachingAdjustments', null),
-      deletedExercises: getDeletedExercises()
+      deletedExercises: getDeletedExercises(),
+      bodyMetrics: getBodyMetrics()
     };
   }
   function importData(data) {
@@ -313,11 +314,12 @@
     if (Array.isArray(data.sessions)) saveSessions(data.sessions);
     if (data.coachingAdjustments) writeJson('coachingAdjustments', data.coachingAdjustments);
     if (Array.isArray(data.deletedExercises)) writeJson('deletedExercises', data.deletedExercises);
+    if (Array.isArray(data.bodyMetrics)) writeJson('bodyMetrics', data.bodyMetrics);
     document.dispatchEvent(new CustomEvent('jhp:data-synced'));
     return true;
   }
   function resetLocalData() {
-    ['profile','settings','activeRoutine','progress','sessions','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft']
+    ['profile','settings','activeRoutine','progress','sessions','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics']
       .forEach((name) => removeKey(name));
     localStorage.removeItem('onboardingCompleted');
   }
@@ -335,6 +337,7 @@
       restNotification: true, restSeconds: 90,
       cardioEnabled: false, cardioMinutes: 20, cardioDismissed: false,
       weightUnit: 'kg', warmupEnabled: true, warmupSetsDefault: null, coachingEnabled: true,
+      theme: 'dark', weeklySessionGoal: 3, reminderEnabled: false, reminderTime: '18:00',
       ...readJson('settings', {})
     };
   }
@@ -342,7 +345,44 @@
     const next = { ...getSettings(), ...settings };
     writeJson('settings', next);
     backupUserPatch({ settings: next });
+    applyTheme(next.theme);
     return next;
+  }
+  function applyTheme(theme = getSettings().theme) {
+    document.body?.classList.toggle('light-theme', theme === 'light');
+  }
+
+  function getBodyMetrics() {
+    const items = readJson('bodyMetrics', []);
+    return Array.isArray(items) ? items.sort((a, b) => a.dateKey.localeCompare(b.dateKey)) : [];
+  }
+  function saveBodyMetric(metric) {
+    const items = getBodyMetrics().filter((item) => item.dateKey !== metric.dateKey);
+    items.push(metric);
+    items.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    writeJson('bodyMetrics', items);
+    backupUserPatch({ bodyMetrics: items });
+    if (metric.weight) saveProfile({ weight: metric.weight, bodyFat: metric.bodyFat ?? getProfile().bodyFat });
+    return items;
+  }
+  function deleteSession(sessionId) {
+    const sessions = getSessions().filter((session) => session.id !== sessionId);
+    saveSessions(sessions);
+    const user = window.auth?.currentUser;
+    if (user && window.db) {
+      window.db.collection('users').doc(user.uid).collection('sessions').doc(sessionId).delete().catch(() => {});
+    }
+    return sessions;
+  }
+  function updateSession(sessionId, patch) {
+    const sessions = getSessions().map((session) => session.id === sessionId ? { ...session, ...patch } : session);
+    saveSessions(sessions);
+    const updated = sessions.find((session) => session.id === sessionId);
+    const user = window.auth?.currentUser;
+    if (updated && user && window.db) {
+      window.db.collection('users').doc(user.uid).collection('sessions').doc(sessionId).set(updated, { merge: true }).catch(() => {});
+    }
+    return updated;
   }
 
   function getSessions() {
@@ -381,6 +421,7 @@
         if (Array.isArray(data.myRoutineIds) && !readJson('myRoutineIds', []).length) writeJson('myRoutineIds', data.myRoutineIds);
         if (data.coachingAdjustments && !readJson('coachingAdjustments', null)) writeJson('coachingAdjustments', data.coachingAdjustments);
         if (Array.isArray(data.deletedExercises) && !getDeletedExercises().length) writeJson('deletedExercises', data.deletedExercises);
+        if (Array.isArray(data.bodyMetrics) && !getBodyMetrics().length) writeJson('bodyMetrics', data.bodyMetrics);
         if (data.activeRoutineId && getRoutine(data.activeRoutineId) && !readJson('activeRoutine', null)) {
           setActiveRoutine(data.activeRoutineId);
         }
@@ -479,7 +520,22 @@
   }
 
   function bindCommonUi() {
+    applyTheme();
     injectBottomNav();
+    const updateOnlineBanner = () => {
+      let banner = $('#offline-banner');
+      if (!navigator.onLine && !banner) {
+        banner = document.createElement('div');
+        banner.id = 'offline-banner';
+        banner.className = 'offline-banner';
+        banner.textContent = '오프라인 상태예요. 기록은 이 기기에 저장됩니다.';
+        document.body.appendChild(banner);
+      }
+      if (navigator.onLine) banner?.remove();
+    };
+    window.addEventListener('online', updateOnlineBanner);
+    window.addEventListener('offline', updateOnlineBanner);
+    updateOnlineBanner();
     document.addEventListener('click', (event) => {
       const closeButton = event.target.closest('[data-close-sheet]');
       if (closeButton) closeBottomSheet(closeButton.dataset.closeSheet);
@@ -514,7 +570,8 @@
     getMyRoutineIds, saveToMyRoutines, removeFromMyRoutines, getExerciseCatalog,
     getCoachingAdjustments, saveCoachingAdjustments, weightToDisplay, weightFromDisplay,
     startNextBlock, getDeletedExercises, addDeletedExercise, removeDeletedExercise,
-    exportData, importData, resetLocalData,
+    exportData, importData, resetLocalData, applyTheme,
+    getBodyMetrics, saveBodyMetric, deleteSession, updateSession,
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
     getSessions, saveSessions, saveSession, syncFromCloud, backupUserPatch,
