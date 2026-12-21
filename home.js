@@ -189,11 +189,16 @@
     $('#home-progress-fill').style.width = `${plan.percent}%`;
     $('#home-progress-text').textContent = `${plan.percent}%`;
     $('#home-week-title').textContent = plan.isDeload ? '디로딩 주' : `${plan.week}주차`;
-    $('#home-week-blocks').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((dayNumber) => {
-      const index = dayNumber - 1;
-      const state = index < plan.dayIndex ? 'done' : index === plan.dayIndex ? 'active' : '';
-      const rest = index >= plan.frequency;
-      return `<div class="wb-item ${state} ${rest ? 'rest' : ''}"><span class="wb-label">Day</span><span class="wb-num">${dayNumber}</span>${rest ? '<span class="day-rest-text">휴식</span>' : ''}</div>`;
+    const weekSlots = [];
+    let workoutOrder = 0;
+    (routine?.timeline || []).forEach((item) => {
+      if (item.type === 'workout') weekSlots.push({ workout: true, order: workoutOrder++ });
+      else for (let i = 0; i < (item.days || 1); i += 1) weekSlots.push({ workout: false });
+    });
+    while (weekSlots.length < 7) weekSlots.push({ workout: false });
+    $('#home-week-blocks').innerHTML = weekSlots.slice(0, 7).map((slot, index) => {
+      const state = slot.workout && slot.order < plan.dayIndex ? 'done' : slot.workout && slot.order === plan.dayIndex ? 'active' : '';
+      return `<div class="wb-item ${state} ${slot.workout ? '' : 'rest'}"><span class="wb-label">Day</span><span class="wb-num">${index + 1}</span>${slot.workout ? '' : '<span class="day-rest-text">휴식</span>'}</div>`;
     }).join('');
 
     $('#bpc-week-badge').textContent = plan.isDeload ? '디로딩 진행 중' : `${plan.week}주차 진행 중`;
