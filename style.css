@@ -1498,3 +1498,5 @@ body{padding-bottom:0!important;min-height:0}
 
 .inbody-guide{margin:12px 0 4px;padding-left:20px;color:#bbb;line-height:1.7;font-size:.9rem}
 .inbody-guide strong{color:#fff}
+
+.jhp-toast{white-space:nowrap;max-width:calc(100vw - 32px)}

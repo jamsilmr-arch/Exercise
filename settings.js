@@ -215,12 +215,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* 버전 확인 / 업데이트 */
+/* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
+const APP_VERSION = 49;
 async function currentAppVersion() {
-  try {
-    const keys = await caches.keys();
-    const versions = keys.map((key) => Number((key.match(/jhp-v(\d+)/) || [])[1])).filter(Boolean);
-    return versions.length ? Math.max(...versions) : null;
-  } catch { return null; }
+  return APP_VERSION;
 }
 async function checkAppVersion(manual = false) {
   const desc = document.getElementById('version-desc');
