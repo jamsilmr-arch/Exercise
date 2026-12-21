@@ -10,24 +10,27 @@
 
   function parseInBody(text) {
     const clean = text.replace(/,/g, '').replace(/(\d)\s*\.\s*(\d)/g, '$1.$2').replace(/\s+/g, ' ');
-    const find = (patterns) => {
+    const find = (patterns, min = -Infinity, max = Infinity, skipTicks = false) => {
       for (const pattern of patterns) {
-        const match = clean.match(pattern);
-        if (match) return Number(match[1]);
+        const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
+        for (const match of clean.matchAll(global)) {
+          const value = Number(match[1]);
+          if (value >= min && value <= max && !(skipTicks && Math.round(value * 10) % 5 === 0)) return value;
+        }
       }
       return null;
     };
     const result = {
-      weight: find([/체중[^0-9]{0,40}(\d{2,3}\.\d)/, /Weight[^0-9]{0,40}(\d{2,3}\.\d)/i]),
-      muscle: find([/골격근[량랑][^0-9]{0,40}(\d{2}\.\d)/, /Skeletal Muscle Mass[^0-9]{0,40}(\d{2}\.\d)/i]),
-      fatMass: find([/체지방[량랑][^0-9]{0,40}(\d{1,2}\.\d)/, /Body Fat Mass[^0-9]{0,40}(\d{1,2}\.\d)/i]),
-      bodyFat: find([/체지방[률율][^0-9]{0,40}(\d{1,2}\.\d)/, /Percent Body Fat[^0-9]{0,40}(\d{1,2}\.\d)/i]),
-      bmi: find([/BM[I1l][^0-9]{0,40}(\d{2}\.\d)/i, /비만분석[^0-9]{0,60}(\d{2}\.\d)/]),
-      score: find([/(\d{2,3})\s*\/\s*100/, /점수[^0-9]{0,30}(\d{2,3})/, /인바디\s*점수[^0-9]{0,40}(\d{2,3})/, /InBody Score[^0-9]{0,40}(\d{2,3})/i]),
-      visceral: find([/내장지방\s*레벨[\s\S]{0,80}?높음[^0-9]{0,20}(\d{1,2})(?!\.\d)/, /내장지방\s*레벨[^0-9]{0,60}(\d{1,2})(?!\.\d)/, /Visceral Fat Level[^0-9]{0,60}(\d{1,2})(?!\.\d)/i, /내장지방[^0-9]{0,60}(\d{1,2})(?!\.\d)/]),
-      bmr: find([/기초대사량[^0-9]{0,16}(\d{3,4})/]),
-      leanMass: find([/제지방량[^0-9]{0,16}(\d{2}\.\d)/]),
-      height: find([/신장[^0-9]{0,8}(\d{3})/]),
+      weight: find([/체중\s*\(kg\)\s*(\d{2,3}\.\d)/, /체중[^0-9]{0,40}(\d{2,3}\.\d)/], 30, 250),
+      muscle: find([/골격근[량랑][\s\S]{0,160}?(\d{2}\.\d)/, /Skeletal Muscle Mass[\s\S]{0,160}?(\d{2}\.\d)/i], 20, 70),
+      fatMass: find([/체지방[량랑]\s*\(kg\)\s*(\d{1,2}\.\d)/, /체지방[량랑][^0-9]{0,40}(\d{1,2}\.\d)/], 2, 80),
+      bodyFat: find([/체지방[률율][\s\S]{0,200}?(\d{1,2}\.\d)/, /Percent Body Fat[\s\S]{0,200}?(\d{1,2}\.\d)/i], 3, 60, true),
+      bmi: find([/BM[I1l][\s\S]{0,240}?(\d{2}\.\d)/i], 14, 45, true),
+      score: find([/(\d{2,3})\s*\/\s*100/, /인바디\s*점수[\s\S]{0,60}?(\d{2,3})/, /InBody Score[\s\S]{0,60}?(\d{2,3})/i], 40, 110),
+      visceral: find([/내장지방\s*레벨[\s\S]{0,60}?(\d{1,2})(?!\.\d)(?!\s*높음)/, /Visceral Fat Level[\s\S]{0,60}?(\d{1,2})(?!\.\d)/i], 1, 20),
+      bmr: find([/기초대사량[^0-9]{0,16}(\d{3,4})/], 800, 3500),
+      leanMass: find([/제지방량[^0-9]{0,16}(\d{2}\.\d)/], 25, 120),
+      height: find([/신장[^0-9]{0,8}(\d{3})/], 120, 220),
       age: find([/나이[^0-9]{0,8}(\d{2})(?!\d)/]),
     };
     if (result.weight && result.leanMass && !result.fatMass) {
@@ -39,7 +42,7 @@
     if (result.weight && result.bodyFat && !result.fatMass) {
       result.fatMass = Math.round(result.weight * result.bodyFat) / 100;
     }
-    if (result.muscle && result.leanMass && result.muscle < result.leanMass * 0.4) result.muscle = null;
+    if (result.muscle && result.weight && (result.muscle < result.weight * 0.3 || result.muscle > result.weight * 0.65)) result.muscle = null;
     if (result.weight && result.height && !result.bmi) {
       result.bmi = Math.round(result.weight / Math.pow(result.height / 100, 2) * 10) / 10;
     }
