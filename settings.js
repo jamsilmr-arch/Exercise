@@ -33,9 +33,6 @@
       ? `${latestMetric.dateKey} · ${latestMetric.weight}kg${latestMetric.bodyFat ? ` · 체지방 ${latestMetric.bodyFat}%` : ''}`
       : '오늘 체중을 기록해요';
     $('#weekly-goal').value = String(settings.weeklySessionGoal || 3);
-    $('#toggle-reminder').classList.toggle('active', Boolean(settings.reminderEnabled));
-    $('#btn-reminder').setAttribute('aria-pressed', settings.reminderEnabled ? 'true' : 'false');
-    $('#reminder-time').value = settings.reminderTime || '18:00';
   }
 
   function fillInfoForm() {
@@ -165,18 +162,6 @@
     $('#weekly-goal').addEventListener('change', (event) => {
       window.JHP.saveSettings({ weeklySessionGoal: Number(event.target.value) });
       window.JHP.toast('운동 목표를 저장했어요.');
-    });
-    $('#btn-reminder').addEventListener('click', async () => {
-      const next = !window.JHP.getSettings().reminderEnabled;
-      window.JHP.saveSettings({ reminderEnabled: next });
-      renderSettings();
-      if (next && 'Notification' in window && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch (_) {}
-      }
-      window.JHP.toast(next ? '운동 리마인더를 켰어요.' : '운동 리마인더를 껐어요.');
-    });
-    $('#reminder-time').addEventListener('change', (event) => {
-      window.JHP.saveSettings({ reminderTime: event.target.value });
     });
 
     $('#btn-deleted-exercises').addEventListener('click', () => {

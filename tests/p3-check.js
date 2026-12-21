@@ -17,9 +17,9 @@ assert.ok(coaching.formCues({ name: '스쿼트', muscle: '대퇴사두' })[0].in
 
 for (const [file, tokens] of Object.entries({
   'app.js': ['getBodyMetrics', 'saveBodyMetric', 'deleteSession', 'updateSession', 'applyTheme', 'offline-banner'],
-  'home.js': ['suggestNextSet', 'exercisePattern', 'checkReminder', 'suggestionReason'],
+  'home.js': ['suggestNextSet', 'exercisePattern', 'suggestionReason'],
   'analysis.js': ['data-delete-session', 'data-edit-session', 'weeklySessionGoal', 'getBodyMetrics'],
-  'settings.js': ['btn-body-metric', 'weekly-goal', 'btn-reminder'],
+  'settings.js': ['btn-body-metric', 'weekly-goal'],
   'style.css': ['prefers-reduced-motion', 'light-theme', ':focus-visible'],
 })) {
   const content = read(file);
