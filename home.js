@@ -157,6 +157,8 @@
     $('#btn-cardio-setting').textContent = settings.cardioEnabled ? '유산소 시간 바꾸기' : '유산소 설정하기';
 
     const reportReady = plan.week >= 4 || plan.completed >= plan.frequency * 3;
+    // 운동 데이터가 쌓이기 전에는 성과 보고서 카드를 보여주지 않는다.
+    $('#report-card').hidden = !reportReady;
     $('#report-title').textContent = reportReady ? '성과 보고서를 확인할 수 있어요' : '성과 보고서를 준비 중이에요';
     $('#report-desc').textContent = reportReady
       ? '분석 화면에서 종목별 변화와 부위별 볼륨을 확인하세요'
