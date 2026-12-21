@@ -1427,3 +1427,11 @@ body{padding-bottom:0!important;min-height:0}
 .view-container{min-height:0}
 .view-container.active.flex-center{min-height:100dvh}
 .content-area{padding-bottom:calc(81px + env(safe-area-inset-bottom))}
+
+/* 종목 교체 칩·범위 선택 */
+.replace-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.replace-chip{padding:8px 14px;border:1px solid #3a3a3a;border-radius:999px;background:#222;color:#ddd;font-weight:700;cursor:pointer}
+.replace-chip.active{background:linear-gradient(180deg,#f6121d,#bd0d16);border-color:transparent;color:#fff}
+.replace-scope{display:flex;gap:18px;margin:12px 2px}
+.replace-scope label{display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer}
+.replace-scope input{width:20px;height:20px;accent-color:#e50914}

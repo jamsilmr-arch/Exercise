@@ -211,7 +211,10 @@
   function plannedExercisesForDay(day, isDeload = false, routineId = null) {
     const settings = getSettings();
     const adjustments = routineId ? getCoachingAdjustments(routineId) : [];
-    return (day?.exercises || []).map((exercise) => {
+    const replacements = readState('exerciseReplacements', {});
+    return (day?.exercises || []).map((plannedExercise) => {
+      const saved = routineId ? replacements[`${routineId}|${day?.label}|${plannedExercise.name}`] : null;
+      const exercise = saved ? { ...plannedExercise, name: saved.name, muscle: saved.muscle } : plannedExercise;
       const adjustment = adjustments.find((item) => item.muscle === exercise.muscle);
       const baseSets = isDeload ? Math.max(1, exercise.sets - 1) : exercise.sets;
       return {
