@@ -1263,25 +1263,22 @@ body.light-theme .sheet-panel{background:#fff;color:#171717}
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  padding: 0 18px;
-  font-size: min(26vw, 145px);
+  padding: 0 34px 0 44px;
+  font-size: min(21vw, 125px);
   line-height: 1.15;
   white-space: nowrap;
   overflow: visible;
   text-align: center;
-  background: linear-gradient(180deg, #ff2a33, #c11119);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #e50914;
   transform: rotate(-2deg);
-  filter: drop-shadow(0 0 26px rgba(229,9,20,.45));
+  text-shadow: 0 0 34px rgba(229,9,20,.45);
   user-select: none;
 }
-.login-logo-text { font-size: min(22vw, 125px); }
+.login-logo-text { font-size: min(18vw, 105px); }
 .splash-tagline { min-height: 1.6em; }
 @media (max-height: 680px) {
-  .jhp-logo-text { font-size: min(22vw, 120px); }
-  .login-logo-text { font-size: min(19vw, 105px); }
+  .jhp-logo-text { font-size: min(18vw, 105px); }
+  .login-logo-text { font-size: min(16vw, 92px); }
 }
 
 #view-splash, #view-login {
@@ -1445,3 +1442,5 @@ body{padding-bottom:0!important;min-height:0}
 #analysis-insights .analysis-row,#analysis-insights .pr-row,.growth-row,.preview-row{flex-wrap:nowrap}
 #analysis-insights span,#analysis-insights strong,.growth-row span{white-space:nowrap}
 .bottom-nav .nav-item{flex:1}
+
+.logo.font-pinyon{padding-left:.18em;overflow:visible}
