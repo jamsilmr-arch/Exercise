@@ -23,7 +23,7 @@
       fatMass: find([/체지방[량랑][^0-9]{0,40}(\d{1,2}\.\d)/, /Body Fat Mass[^0-9]{0,40}(\d{1,2}\.\d)/i]),
       bodyFat: find([/체지방[률율][^0-9]{0,40}(\d{1,2}\.\d)/, /Percent Body Fat[^0-9]{0,40}(\d{1,2}\.\d)/i]),
       bmi: find([/BM[I1l][^0-9]{0,40}(\d{2}\.\d)/i, /비만분석[^0-9]{0,60}(\d{2}\.\d)/]),
-      score: find([/(\d{2,3})\s*\/\s*100/, /인바디\s*점수[^0-9]{0,40}(\d{2,3})/, /InBody Score[^0-9]{0,40}(\d{2,3})/i]),
+      score: find([/(\d{2,3})\s*\/\s*100/, /점수[^0-9]{0,30}(\d{2,3})/, /인바디\s*점수[^0-9]{0,40}(\d{2,3})/, /InBody Score[^0-9]{0,40}(\d{2,3})/i]),
       visceral: find([/내장지방\s*레벨[\s\S]{0,80}?높음[^0-9]{0,20}(\d{1,2})(?!\.\d)/, /내장지방\s*레벨[^0-9]{0,60}(\d{1,2})(?!\.\d)/, /Visceral Fat Level[^0-9]{0,60}(\d{1,2})(?!\.\d)/i, /내장지방[^0-9]{0,60}(\d{1,2})(?!\.\d)/]),
       bmr: find([/기초대사량[^0-9]{0,16}(\d{3,4})/]),
       leanMass: find([/제지방량[^0-9]{0,16}(\d{2}\.\d)/]),
@@ -39,6 +39,7 @@
     if (result.weight && result.bodyFat && !result.fatMass) {
       result.fatMass = Math.round(result.weight * result.bodyFat) / 100;
     }
+    if (result.muscle && result.leanMass && result.muscle < result.leanMass * 0.4) result.muscle = null;
     if (result.weight && result.height && !result.bmi) {
       result.bmi = Math.round(result.weight / Math.pow(result.height / 100, 2) * 10) / 10;
     }
@@ -158,6 +159,7 @@
       });
       if (parsed.weight && parsed.leanMass && !parsed.fatMass) parsed.fatMass = Math.round((parsed.weight - parsed.leanMass) * 10) / 10;
       if (parsed.weight && parsed.fatMass && !parsed.bodyFat) parsed.bodyFat = Math.round(parsed.fatMass / parsed.weight * 1000) / 10;
+      window.__inbodyOcrText = texts.join('\n---\n');
       const found = FIELDS.filter(([key]) => parsed[key]).length;
       status.textContent = found
         ? `${found}개 항목을 읽었어요. 값이 맞는지 확인하고 저장하세요.`
@@ -187,6 +189,11 @@
       if (showButton) showButton.hidden = !interpret(parsed).length;
     });
     $('#inbody-show-result')?.addEventListener('click', showResult);
+    $('#inbody-ocr-text-btn')?.addEventListener('click', () => {
+      const box = $('#inbody-ocr-text');
+      box.hidden = !box.hidden;
+      box.textContent = window.__inbodyOcrText || '아직 분석한 이미지가 없어요.';
+    });
     $('#inbody-analyze')?.addEventListener('click', () => {
       if (selectedFile) runOcr(selectedFile);
       else { renderFields(); window.JHP.toast('먼저 이미지를 첨부하거나 값을 입력해 주세요'); }
