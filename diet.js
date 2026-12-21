@@ -10,13 +10,14 @@
   };
   const meals = () => window.JHP.readState('meals', []) || [];
   const favorites = () => window.JHP.readState('favoriteFoods', []) || [];
+  let dietDataLoaded = false;
   const mode = () => MODES[window.JHP.readState('dietMode', 'lean')] ? window.JHP.readState('dietMode', 'lean') : 'lean';
 
   function targets() {
     const p = window.JHP.getProfile();
     const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
     const profileBtn = $('#btn-diet-profile-open');
-    if (profileBtn) profileBtn.hidden = profileComplete;
+    if (profileBtn) profileBtn.hidden = profileComplete || !dietDataLoaded;
     const weight = num(p.weight) || 70;
     const height = num(p.height) || 175;
     const age = num(p.age) || 30;
@@ -51,7 +52,7 @@
     const p = window.JHP.getProfile();
     const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
     const profileBtn = $('#btn-diet-profile-open');
-    if (profileBtn) profileBtn.hidden = profileComplete;
+    if (profileBtn) profileBtn.hidden = profileComplete || !dietDataLoaded;
     if ($('#diet-gender')) $('#diet-gender').value = p.gender || '남성';
     if ($('#diet-age')) $('#diet-age').value = p.age || '';
     if ($('#diet-height')) $('#diet-height').value = p.height || '';
@@ -103,6 +104,7 @@
     });
   }
   bind(); render();
-  window.JHP.authReady.then(render);
+  window.JHP.authReady.then(() => { dietDataLoaded = true; render(); });
+  document.addEventListener('jhp:data-synced', () => { dietDataLoaded = true; render(); });
   document.addEventListener('jhp:auth-changed', render);
 })();
