@@ -209,14 +209,21 @@
       return `<div class="wb-item ${state} ${slot.workout ? '' : 'rest'}"><span class="wb-label">Day</span><span class="wb-num">${index + 1}</span>${slot.workout ? '' : '<span class="day-rest-text">휴식</span>'}</div>`;
     }).join('');
 
+    const cycleWeeks = window.JHP.getRoutineSettings().cycleWeeks;
+    const cycleText = cycleWeeks ? `${cycleWeeks}주 운동 · 1주 디로딩` : '연속 운동 · 디로딩 없음';
+    $('#home-cycle-sub').textContent = cycleText;
+    $('#bpc-cycle-text').textContent = `${plan.progress.blockNumber || 1}블록 · ${cycleText}`;
     $('#bpc-week-badge').textContent = plan.isDeload ? '디로딩 진행 중' : `${plan.week}주차 진행 중`;
-    $('#bpc-percent').textContent = `${plan.percent}%`;
-    $('#bpc-progress-fill').style.width = `${plan.percent}%`;
-    $('#bpc-completed-sessions').textContent = `${plan.completed}회`;
-    $('#bpc-remaining-days').textContent = plan.isDeload ? '진행 중' : `${Math.max(0, plan.totalPlanned - plan.completed)}회`;
-    $('#bpc-ticks').innerHTML = [1, 2, 3, 4, 5].map((week) =>
-      `<span class="tick ${week <= plan.week && !plan.isDeload ? 'active' : ''}">${week}주</span>`).join('')
-      + `<span class="tick deload ${plan.isDeload ? 'active' : ''}">☾ 디로딩</span>`;
+    $('#bpc-percent').textContent = cycleWeeks ? `${plan.percent}%` : '';
+    $('#bpc-progress-fill').style.width = cycleWeeks ? `${plan.percent}%` : '0%';
+    $('#bpc-completed-sessions').textContent = `${plan.progress.completedSessions}회`;
+    $('#bpc-remaining-days').textContent = !cycleWeeks ? '없음'
+      : plan.isDeload ? '진행 중' : `${Math.max(0, plan.totalPlanned - plan.completed)}회`;
+    $('#bpc-ticks').innerHTML = cycleWeeks
+      ? Array.from({ length: cycleWeeks }, (_, i) => i + 1).map((week) =>
+        `<span class="tick ${week <= plan.week && !plan.isDeload ? 'active' : ''}">${week}주</span>`).join('')
+        + `<span class="tick deload ${plan.isDeload ? 'active' : ''}">☾ 디로딩</span>`
+      : `<span class="tick active">${plan.week}주차 진행 중</span>`;
   }
 
   function renderPreview() {
