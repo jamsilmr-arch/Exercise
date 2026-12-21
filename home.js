@@ -517,26 +517,45 @@
 
   function openReplaceSheet() {
     const exercise = draft.exercises[currentExerciseIndex];
+    const originalName = exercise.name;
+    const catalogAll = window.JHP.getExerciseCatalog().filter((item) => item.name !== exercise.name);
+    const muscles = ['전체', ...new Set(catalogAll.map((item) => item.muscle))];
+    let selectedMuscle = exercise.muscle;
+    const todayBox = $('#replace-scope-today');
+    const alwaysBox = $('#replace-scope-always');
+    todayBox.checked = true; alwaysBox.checked = false;
+    todayBox.onchange = () => { if (todayBox.checked) alwaysBox.checked = false; else if (!alwaysBox.checked) todayBox.checked = true; };
+    alwaysBox.onchange = () => { if (alwaysBox.checked) todayBox.checked = false; else if (!todayBox.checked) alwaysBox.checked = true; };
     const render = (query = '') => {
-      const catalog = window.JHP.getExerciseCatalog()
-        .filter((item) => item.name !== exercise.name)
-        .filter((item) => !query || item.name.includes(query) || item.muscle.includes(query))
-        .sort((a, b) => Number(b.muscle === exercise.muscle) - Number(a.muscle === exercise.muscle));
+      $('#replace-muscle-chips').innerHTML = muscles.map((muscle) =>
+        `<button type="button" class="replace-chip ${muscle === selectedMuscle ? 'active' : ''}" data-replace-muscle="${escapeHtml(muscle)}">${escapeHtml(muscle)}</button>`).join('');
+      $$('#replace-muscle-chips [data-replace-muscle]').forEach((button) => button.addEventListener('click', () => {
+        selectedMuscle = button.dataset.replaceMuscle;
+        render($('#replace-search').value.trim());
+      }));
+      const catalog = catalogAll
+        .filter((item) => selectedMuscle === '전체' || item.muscle === selectedMuscle)
+        .filter((item) => !query || item.name.includes(query));
       $('#replace-list').innerHTML = catalog.length ? catalog.map((item) => `
         <button type="button" class="replace-row" data-replace-name="${escapeHtml(item.name)}">
-          <span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.muscle)}${item.muscle === exercise.muscle ? ' · 같은 부위' : ''}</small>
-        </button>`).join('') : '<p class="set-empty">검색 결과가 없습니다.</p>';
+          <span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.muscle)}</small>
+        </button>`).join('') : '<p class="set-empty">해당 부위 종목이 없습니다.</p>';
       $$('#replace-list [data-replace-name]').forEach((button) => button.addEventListener('click', () => {
-        const next = window.JHP.getExerciseCatalog().find((item) => item.name === button.dataset.replaceName);
+        const next = catalogAll.find((item) => item.name === button.dataset.replaceName);
         if (!next) return;
         exercise.name = next.name;
         exercise.muscle = next.muscle;
         exercise.sets = exercise.sets.map((set) => ({ ...set, weight: '', reps: '', done: false }));
         delete exercise.coachingAdjusted;
+        if (alwaysBox.checked) {
+          const replacements = window.JHP.readState('exerciseReplacements', {});
+          replacements[`${draft.routineId}|${draft.dayLabel}|${originalName}`] = { name: next.name, muscle: next.muscle };
+          window.JHP.writeState('exerciseReplacements', replacements);
+        }
         saveDraft();
         window.JHP.closeBottomSheet('sheet-replace');
         renderExerciseDetail();
-        window.JHP.toast(`${next.name}(으)로 교체했어요.`);
+        window.JHP.toast(alwaysBox.checked ? `${next.name}(으)로 앞으로 계속 교체해요.` : `${next.name}(으)로 오늘만 교체했어요.`);
       }));
     };
     $('#replace-search').value = '';

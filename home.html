@@ -237,7 +237,12 @@
         <h2 id="replace-title">종목 교체</h2>
         <button class="sheet-close" data-close-sheet="sheet-replace" type="button" aria-label="종목 교체 닫기">×</button>
       </div>
-      <input class="form-input" id="replace-search" type="search" placeholder="종목명 또는 부위 검색">
+      <div id="replace-muscle-chips" class="replace-chips"></div>
+      <input class="form-input" id="replace-search" type="search" placeholder="종목명 검색">
+      <div class="replace-scope">
+        <label><input type="checkbox" id="replace-scope-today" checked> 오늘만 변경</label>
+        <label><input type="checkbox" id="replace-scope-always"> 앞으로 계속 변경</label>
+      </div>
       <div id="replace-list" class="replace-list"></div>
     </div>
   </div>
