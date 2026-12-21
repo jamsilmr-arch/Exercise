@@ -1,5 +1,5 @@
 // JHP 공통 기반
-// 저장 정책: 로그인한 계정의 Firestore에 저장합니다. 기기에는 앱 데이터를 JSON으로 저장하지 않습니다.
+// 저장 정책: 로그인 시 계정의 Firestore에, 미로그인(게스트) 시 이 기기에 저장합니다.
 (function () {
   let currentUid = null;
   let accountState = {};
@@ -29,14 +29,27 @@
     return Object.prototype.hasOwnProperty.call(accountState, name) && accountState[name] !== undefined
       ? cloneValue(accountState[name]) : fallback;
   }
+  const GUEST_STATE_KEY = 'jhp-guest-state';
+  const GUEST_MODE_KEY = 'jhp-guest-mode';
+  function isGuestMode() { try { return localStorage.getItem(GUEST_MODE_KEY) === '1'; } catch { return false; } }
+  function persistGuestState() {
+    if (currentUid) return;
+    try { localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(accountState)); } catch { /* 저장 공간 부족 시 무시 */ }
+  }
+  function loadGuestState() {
+    try { accountState = JSON.parse(localStorage.getItem(GUEST_STATE_KEY) || '{}') || {}; }
+    catch { accountState = {}; }
+  }
   function writeState(name, value) {
     accountState[name] = cloneValue(value);
     if (ACCOUNT_FIELDS.includes(name)) scheduleCloudSave({ [name]: cloneValue(value) });
+    persistGuestState();
     return value;
   }
   function removeState(name) {
     delete accountState[name];
     if (ACCOUNT_FIELDS.includes(name)) scheduleCloudSave({ [name]: null });
+    persistGuestState();
   }
   function scheduleCloudSave(patch) {
     pendingCloudPatch = { ...pendingCloudPatch, ...patch };
@@ -460,6 +473,22 @@
       ACCOUNT_FIELDS.forEach((name) => {
         if (data[name] !== undefined && data[name] !== null) nextState[name] = data[name];
       });
+      if (!data.onboardingCompleted && isGuestMode()) {
+        let guest = {};
+        try { guest = JSON.parse(localStorage.getItem(GUEST_STATE_KEY) || '{}') || {}; } catch { guest = {}; }
+        const guestPatch = {};
+        ACCOUNT_FIELDS.forEach((name) => {
+          if (guest[name] !== undefined && nextState[name] === undefined) {
+            nextState[name] = guest[name];
+            guestPatch[name] = guest[name];
+          }
+        });
+        if (Object.keys(guestPatch).length) await userRef.set(guestPatch, { merge: true });
+        for (const session of (guest.sessions || [])) {
+          if (session?.id) await userRef.collection('sessions').doc(session.id).set(session, { merge: true }).catch(() => {});
+        }
+        try { localStorage.removeItem(GUEST_MODE_KEY); localStorage.removeItem(GUEST_STATE_KEY); } catch { /* 무시 */ }
+      }
       if (!nextState.activeRoutine && data.activeRoutineId) {
         const routine = getRoutine(data.activeRoutineId);
         if (routine) nextState.activeRoutine = { id: routine.id, title: routine.title, chips: routine.chips, frequency: routine.frequency };
@@ -590,6 +619,9 @@
     currentUid = user?.uid || null;
     if (user) {
       await syncFromCloud();
+    } else if (isGuestMode()) {
+      loadGuestState();
+      document.dispatchEvent(new CustomEvent('jhp:data-synced'));
     } else {
       accountState = {};
       const page = location.pathname.split('/').pop() || 'index.html';
@@ -610,7 +642,7 @@
 
   window.JHP = {
     $, $$, escapeHtml, todayKey, authReady,
-    get uid() { return currentUid; },
+    get uid() { return currentUid; }, isGuestMode,
     readState, writeState, removeState, flushCloudSave,
     getActiveRoutine, setActiveRoutine, clearActiveRoutine, getRoutineSettings, saveRoutineSettings, effectiveWorkoutDays, getRoutine, getAllRoutines,
     getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,

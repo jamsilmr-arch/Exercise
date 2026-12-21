@@ -9,8 +9,12 @@
     if (user) {
       $('#set-profile-name').textContent = user.displayName ? `${user.displayName} 님` : '사용자 님';
       $('#set-profile-email').textContent = user.email || '';
+    } else if (window.JHP.isGuestMode()) {
+      $('#set-profile-name').textContent = '게스트 모드';
+      $('#set-profile-email').textContent = '기록은 이 기기에만 저장돼요';
     }
-    $('#account-card').hidden = !user;
+    $('#account-card').hidden = false;
+    $('#btn-logout').querySelector('.st-left').textContent = user ? '로그아웃' : 'Google 로그인하고 기록 옮기기';
 
     const infoParts = [];
     if (profile.weight) infoParts.push(`${profile.weight}kg`);
@@ -150,9 +154,9 @@
     });
 
     $('#btn-logout').addEventListener('click', async () => {
-      if (!window.auth) return;
-      await window.auth.signOut();
+      if (!window.auth?.currentUser) { location.replace('index.html'); return; }
       await window.JHP.flushCloudSave();
+      await window.auth.signOut();
       location.replace('index.html');
     });
 
@@ -177,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* 버전 확인 / 업데이트 */
 /* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 59;
+const APP_VERSION = 60;
 async function currentAppVersion() {
   return APP_VERSION;
 }
