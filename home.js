@@ -408,10 +408,9 @@
     $('#exercise-render-area').innerHTML = `
       <section class="exercise-detail-head">
         <div class="exercise-visual pattern-${exercisePattern(exercise)}">
-          <span class="exercise-visual-brand">JHP</span>
+          <strong class="exercise-visual-name">${escapeHtml(exercise.name)}</strong>
           <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 ${escapeHtml(exercise.name)} 영상 보기</a>
         </div>
-        <h2>${escapeHtml(exercise.name)}</h2>
         <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
         ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
         <div class="exercise-actions">
