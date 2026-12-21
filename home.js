@@ -712,7 +712,7 @@
 
   function startRestTimer() {
     const exercise = draft?.exercises?.[currentExerciseIndex];
-    const seconds = exercise ? recommendedRestSeconds(exercise) : (Number(window.JHP.getSettings().restSeconds) || 90);
+    const seconds = exercise ? recommendedRestSeconds(exercise) : 90;
     restEndsAt = Date.now() + seconds * 1000;
     $('#rest-banner').hidden = false;
     const detailBanner = $('#exercise-rest-banner');

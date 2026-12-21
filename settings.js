@@ -21,7 +21,6 @@
     const toggle = $('#toggle-rest');
     toggle.classList.toggle('active', Boolean(settings.restNotification));
     $('#btn-rest-notification').setAttribute('aria-pressed', settings.restNotification ? 'true' : 'false');
-    $('#rest-seconds').value = String(settings.restSeconds || 90);
     $('#warmup-default').value = settings.warmupEnabled === false
       ? '0'
       : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined ? 'routine' : String(settings.warmupSetsDefault));
@@ -116,10 +115,6 @@
       window.JHP.toast(next ? '휴식 완료 알림을 켰어요.' : '휴식 완료 알림을 껐어요.');
     });
 
-    $('#rest-seconds').addEventListener('change', (event) => {
-      window.JHP.saveSettings({ restSeconds: Number(event.target.value) });
-      window.JHP.toast('기본 휴식 시간을 저장했어요.');
-    });
 
     $('#warmup-default').addEventListener('change', (event) => {
       const value = event.target.value;
@@ -182,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* 버전 확인 / 업데이트 */
 /* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 54;
+const APP_VERSION = 55;
 async function currentAppVersion() {
   return APP_VERSION;
 }
