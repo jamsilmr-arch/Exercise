@@ -1421,3 +1421,9 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .workout-header{position:sticky;top:0;z-index:100;background:#000}
 .header-logo{position:absolute;left:50%;transform:translateX(-50%);color:#e50914;font-size:1.7rem;line-height:1;pointer-events:none}
 .exercise-visual-name{display:block;margin-bottom:14px;font-size:1.6rem;color:#fff}
+
+/* 하단 공란 축소: 전 화면 공통 */
+body{padding-bottom:0!important;min-height:0}
+.view-container{min-height:0}
+.view-container.active.flex-center{min-height:100dvh}
+.content-area{padding-bottom:calc(81px + env(safe-area-inset-bottom))}
