@@ -237,9 +237,13 @@
       window.JHP.toast('새 블록을 시작했어요.');
       return;
     }
-    if (draft) {
-      $('#cond-slider').value = draft.conditionScore || 3;
+    if (draft?.conditionScore) {
+      // 이미 컨디션을 입력한 운동은 이어하기에서 다시 묻지 않는다.
       selectedPain = [...(draft.soreness || [])];
+      renderWorkoutList();
+      window.JHP.switchView('view-workout');
+      startTimerLoop();
+      return;
     }
     updateCondition();
     renderPainGroups();
