@@ -6,6 +6,7 @@
     ['visceral', '내장지방레벨'], ['bmr', '기초대사량 (kcal)'], ['leanMass', '제지방량 (kg)'],
   ];
   let parsed = {};
+  let selectedFile = null;
 
   function parseInBody(text) {
     const clean = text.replace(/,/g, '').replace(/\s+/g, ' ');
@@ -17,18 +18,21 @@
       return null;
     };
     const result = {
-      weight: find([/체중[^0-9]{0,12}(\d{2,3}\.\d)/, /Weight[^0-9]{0,12}(\d{2,3}\.\d)/i]),
-      muscle: find([/골격근량[^0-9]{0,16}(\d{2}\.\d)/, /Skeletal Muscle Mass[^0-9]{0,16}(\d{2}\.\d)/i]),
-      fatMass: find([/체지방량[^0-9]{0,16}(\d{1,2}\.\d)/, /Body Fat Mass[^0-9]{0,16}(\d{1,2}\.\d)/i]),
-      bodyFat: find([/체지방률[^0-9]{0,16}(\d{1,2}\.\d)/, /Percent Body Fat[^0-9]{0,16}(\d{1,2}\.\d)/i]),
-      bmi: find([/BMI[^0-9]{0,16}(\d{2}\.\d)/i]),
-      score: find([/(\d{2,3})\s*\/\s*100/, /인바디점수[^0-9]{0,16}(\d{2,3})/]),
-      visceral: find([/내장지방레벨[^0-9]{0,16}(\d{1,2})(?!\.\d)/, /Visceral Fat Level[^0-9]{0,16}(\d{1,2})(?!\.\d)/i]),
+      weight: find([/체중[^0-9]{0,40}(\d{2,3}\.\d)/, /Weight[^0-9]{0,40}(\d{2,3}\.\d)/i]),
+      muscle: find([/골격근[량랑][^0-9]{0,40}(\d{2}\.\d)/, /Skeletal Muscle Mass[^0-9]{0,40}(\d{2}\.\d)/i]),
+      fatMass: find([/체지방[량랑][^0-9]{0,40}(\d{1,2}\.\d)/, /Body Fat Mass[^0-9]{0,40}(\d{1,2}\.\d)/i]),
+      bodyFat: find([/체지방[률율][^0-9]{0,40}(\d{1,2}\.\d)/, /Percent Body Fat[^0-9]{0,40}(\d{1,2}\.\d)/i]),
+      bmi: find([/BM[I1l][^0-9]{0,40}(\d{2}\.\d)/i, /비만분석[^0-9]{0,60}(\d{2}\.\d)/]),
+      score: find([/(\d{2,3})\s*\/\s*100/, /인바디\s*점수[^0-9]{0,40}(\d{2,3})/, /InBody Score[^0-9]{0,40}(\d{2,3})/i]),
+      visceral: find([/내장지방\s*레벨[\s\S]{0,80}?높음[^0-9]{0,20}(\d{1,2})(?!\.\d)/, /내장지방\s*레벨[^0-9]{0,60}(\d{1,2})(?!\.\d)/, /Visceral Fat Level[^0-9]{0,60}(\d{1,2})(?!\.\d)/i, /내장지방[^0-9]{0,60}(\d{1,2})(?!\.\d)/]),
       bmr: find([/기초대사량[^0-9]{0,16}(\d{3,4})/]),
       leanMass: find([/제지방량[^0-9]{0,16}(\d{2}\.\d)/]),
       height: find([/신장[^0-9]{0,8}(\d{3})/]),
       age: find([/나이[^0-9]{0,8}(\d{2})(?!\d)/]),
     };
+    if (result.weight && result.leanMass && !result.fatMass) {
+      result.fatMass = Math.round((result.weight - result.leanMass) * 10) / 10;
+    }
     if (result.weight && result.fatMass && !result.bodyFat) {
       result.bodyFat = Math.round(result.fatMass / result.weight * 1000) / 10;
     }
@@ -58,6 +62,13 @@
     if (v.visceral) lines.push(`내장지방레벨 ${v.visceral}은 ${v.visceral <= 9 ? '정상 범위(9 이하)' : '높은 편이라 관리가 필요합니다'}.`);
     if (v.score) lines.push(`인바디 점수 ${v.score}점은 ${v.score >= 90 ? '매우 우수' : v.score >= 80 ? '우수' : v.score >= 70 ? '양호' : '개선 여지가 있는'} 수준입니다.`);
     if (v.bmr) lines.push(`기초대사량 ${v.bmr}kcal 기준, 주 3회 운동이면 유지 칼로리는 약 ${Math.round(v.bmr * 1.55)}kcal로 추정됩니다.`);
+    if (v.weight && v.muscle && v.bodyFat) {
+      const direction = v.bodyFat >= 20 ? '다이어트' : v.bodyFat >= 12 ? '린매스업' : '벌크업';
+      lines.push(`추천 식단 방향은 ${direction}입니다. 식단 화면에서 방향을 선택하면 단백질·탄수화물·지방 목표가 계산돼요.`);
+      const targetFat = Math.round(v.weight * 0.12 * 10) / 10;
+      if (v.fatMass && v.fatMass > targetFat) lines.push(`체지방률 12%까지는 체지방 약 ${Math.round((v.fatMass - targetFat) * 10) / 10}kg 감량이 필요합니다.`);
+      lines.push(`단백질은 하루 약 ${Math.round(v.weight * 2)}g(체중×2g) 섭취를 권장합니다.`);
+    }
     const previous = window.JHP.getBodyMetrics().filter((m) => m.muscle).slice(-1)[0];
     if (previous && v.muscle) {
       const diff = Math.round((v.muscle - previous.muscle) * 10) / 10;
@@ -76,6 +87,23 @@
       : '';
   }
 
+  function preprocessImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(2, 2400 / img.width) || 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.filter = 'grayscale(1) contrast(1.4)';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('preprocess failed')), 'image/png');
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
   async function runOcr(file) {
     const status = $('#inbody-status');
     status.textContent = '이미지에서 수치를 읽는 중이에요… (처음에는 시간이 걸릴 수 있어요)';
@@ -88,8 +116,18 @@
           document.head.appendChild(script);
         });
       }
-      const { data } = await window.Tesseract.recognize(file, 'kor+eng');
-      parsed = parseInBody(data.text || '');
+      const processed = await preprocessImage(file).catch(() => null);
+      const texts = [];
+      for (const source of [file, processed].filter(Boolean)) {
+        const { data } = await window.Tesseract.recognize(source, 'kor+eng');
+        texts.push(data.text || '');
+      }
+      parsed = {};
+      texts.map(parseInBody).forEach((result) => {
+        Object.entries(result).forEach(([key, value]) => { if (value && !parsed[key]) parsed[key] = value; });
+      });
+      if (parsed.weight && parsed.leanMass && !parsed.fatMass) parsed.fatMass = Math.round((parsed.weight - parsed.leanMass) * 10) / 10;
+      if (parsed.weight && parsed.fatMass && !parsed.bodyFat) parsed.bodyFat = Math.round(parsed.fatMass / parsed.weight * 1000) / 10;
       const found = FIELDS.filter(([key]) => parsed[key]).length;
       status.textContent = found
         ? `${found}개 항목을 읽었어요. 값이 맞는지 확인하고 저장하세요.`
@@ -108,7 +146,8 @@
       const preview = $('#inbody-preview');
       preview.src = URL.createObjectURL(file);
       preview.hidden = false;
-      runOcr(file);
+      selectedFile = file;
+      $('#inbody-status').textContent = '이미지가 첨부됐어요. 분석하기 버튼을 눌러주세요.';
     });
     $('#inbody-fields')?.addEventListener('input', () => {
       document.querySelectorAll('[data-inbody]').forEach((input) => {
@@ -117,6 +156,10 @@
       const lines = interpret(parsed);
       $('#inbody-result').innerHTML = lines.length
         ? `<h3 class="diet-list-title">분석 결과</h3>${lines.map((line) => `<p class="inbody-line">· ${line}</p>`).join('')}` : '';
+    });
+    $('#inbody-analyze')?.addEventListener('click', () => {
+      if (selectedFile) runOcr(selectedFile);
+      else { renderFields(); window.JHP.toast('먼저 이미지를 첨부하거나 값을 입력해 주세요'); }
     });
     $('#inbody-save')?.addEventListener('click', () => {
       if (!parsed.weight) { window.JHP.toast('체중을 입력해 주세요'); return; }
