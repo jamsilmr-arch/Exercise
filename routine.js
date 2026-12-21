@@ -517,6 +517,7 @@ function renderPurposeEdit() {
   body.innerHTML = `
     <h3 class="re-question">근비대와 스트렝스,<br>어느쪽을 더 중요하게 생각하시나요?</h3>
     <div class="re-purpose-label" id="re-purpose-label">${label(settings.purpose)}</div>
+    <p class="re-desc center">추천은 스트렝스 50 : 근비대 50 [추천]</p>
     <p class="re-desc center" id="re-purpose-ratio">스트렝스 ${settings.purpose} : 근비대 ${100 - settings.purpose}</p>
     <input type="range" id="re-purpose-range" min="0" max="100" step="25" value="${settings.purpose}">
     <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
@@ -546,7 +547,7 @@ function renderWeightEdit() {
     </div>
     <h3 class="re-question">중량 선호도를 선택해 주세요</h3>
     <div class="re-list">${options.map(([value, text]) =>
-      `<button type="button" data-re-weight="${value}" class="${settings.weightPref === value ? 'active' : ''}">${text}${value === 'medium' ? ' <em class="re-badge red">추천</em>' : ''}</button>`).join('')}</div>
+      `<button type="button" data-re-weight="${value}" class="${settings.weightPref === value ? 'active' : ''}">${text}${value === 'medium' ? ' [추천]' : ''}</button>`).join('')}</div>
     <p class="re-desc center">잦은 변경은 퍼포먼스 가늠과 정확한 코칭을 방해해요</p>
     <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
   body.querySelectorAll('[data-re-gender]').forEach((button) => button.addEventListener('click', () => {
@@ -566,7 +567,7 @@ function renderCycleEdit() {
   body.innerHTML = `
     <h3 class="re-question">원하는 훈련 주기를 선택하세요</h3>
     <div class="re-list">${options.map(([value, text]) =>
-      `<button type="button" data-re-cycle="${value}" class="${settings.cycleWeeks === value ? 'active' : ''}">${text}${value === 5 ? ' <em class="re-badge red">추천</em>' : ''}</button>`).join('')}</div>
+      `<button type="button" data-re-cycle="${value}" class="${settings.cycleWeeks === value ? 'active' : ''}">${text}${value === 5 ? ' [추천]' : ''}</button>`).join('')}</div>
     <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
   body.querySelectorAll('[data-re-cycle]').forEach((button) => button.addEventListener('click', () => {
     window.JHP.saveRoutineSettings({ cycleWeeks: Number(button.dataset.reCycle) }); renderCycleEdit();
