@@ -278,7 +278,7 @@
       return `
         <div class="workout-exercise-card">
           <button class="exercise-main" type="button" data-exercise-index="${index}">
-            <span class="exercise-thumb" aria-hidden="true">${escapeHtml(exercise.name.slice(0, 1))}</span>
+            <span class="exercise-thumb" aria-hidden="true">${escapeHtml(exercise.name)}</span>
             <span class="exercise-card-text">
               <strong>${escapeHtml(exercise.name)}</strong>
               <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
@@ -334,6 +334,26 @@
     const unit = window.JHP.getSettings().weightUnit || 'kg'; return best ? `지난 기록 ${window.JHP.weightToDisplay(best.weight, unit)}${unit} × ${best.reps}회` : '이전 기록 없음';
   }
 
+
+  function exercisePattern(exercise) {
+    const n = exercise.name;
+    if (/스쿼트|레그 프레스|핵/.test(n)) return 'squat';
+    if (/데드리프트|힙 쓰러스트|킥백|어브덕션|어덕션|런지/.test(n)) return 'hinge';
+    if (/컬/.test(n) && !/레그|햄스트링/.test(n)) return 'curl';
+    if (/레그 컬|햄스트링 컬|레그 익스텐션|이너 타이/.test(n)) return 'leg';
+    if (/익스텐션|푸시다운/.test(n)) return 'extension';
+    if (/레이즈|플라이|펙덱|페이스 풀/.test(n)) return 'raise';
+    if (/풀업|풀다운|로우/.test(n)) return 'pull';
+    if (/프레스|딥스|푸시업/.test(n)) return 'press';
+    if (/카프/.test(n)) return 'calf';
+    if (/슬라이스|크런치|싯업/.test(n)) return 'core';
+    return 'press';
+  }
+  function exerciseEquipment(exercise) {
+    const n = exercise.name;
+    const found = ['스미스 머신','해머 스트렝스','체스트 서포티드','바벨','덤벨','케이블','머신','펙덱','풀업'].find((k) => n.includes(k));
+    return found ? `${found} 사용` : '기구 확인';
+  }
   function renderExerciseDetail() {
     if (!draft) return;
     const exercise = draft.exercises[currentExerciseIndex];
@@ -343,7 +363,7 @@
 
     const unit = window.JHP.getSettings().weightUnit || 'kg';
     const setRow = ({ set, index }) => `
-      <div class="set-row ${set.done ? 'done' : ''} ${set.subtype === 'drop' ? 'drop-set' : ''}" data-set-index="${index}">
+      <div class="set-row ${set.type === 'top' ? 'top-row' : 'warmup-row'} ${set.done ? 'done' : ''} ${set.subtype === 'drop' ? 'drop-set' : ''}" data-set-index="${index}">
         <span class="set-rir">${set.subtype === 'drop' ? '드롭' : `${set.targetRir} RIR`}</span>
         <label><span>중량 (${unit})</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(window.JHP.weightToDisplay(set.weight, unit))}" placeholder="0" data-field="weight"></label>
         <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.suggestedReps || set.repRange)}" data-field="reps"></label>
@@ -354,11 +374,16 @@
 
     $('#exercise-render-area').innerHTML = `
       <section class="exercise-detail-head">
-        <div class="exercise-visual" aria-hidden="true"><span>JHP</span><strong>${escapeHtml(exercise.name.slice(0, 1))}</strong></div>
+        <div class="exercise-visual pattern-${exercisePattern(exercise)}">
+          <span class="exercise-visual-brand">JHP</span>
+          <div class="demo-figure" aria-hidden="true"><i class="demo-head"></i><i class="demo-body"></i><i class="demo-arm"></i><i class="demo-leg"></i><i class="demo-bar"></i></div>
+          <strong>${escapeHtml(exercise.name)}</strong>
+          <small>${escapeHtml(exerciseEquipment(exercise))} · 동작 반복 재생</small>
+          <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 ${escapeHtml(exercise.name)} 영상 보기</a>
+        </div>
         <h2>${escapeHtml(exercise.name)}</h2>
         <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
         ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
-        <ul class="form-cues">${window.JHPCoaching.formCues(exercise).map((cue) => `<li>${escapeHtml(cue)}</li>`).join('')}</ul>
         <div class="exercise-actions">
           <button type="button" data-exercise-action="analysis">분석</button>
           <button type="button" data-exercise-action="replace">종목 교체</button>
