@@ -13,7 +13,7 @@
   };
 
   function exercisePerformance(exercise) {
-    const topSets = (exercise?.sets || []).filter((set) => set.type === 'top' && set.done);
+    const topSets = (exercise?.sets || []).filter((set) => (set.type === 'top' || set.type === 'main') && set.done);
     if (!topSets.length) return null;
     const bestEstimated = Math.max(...topSets.map((set) => estimateOneRepMax(set.weight, set.reps)));
     const volume = topSets.reduce((sum, set) => sum + Number(set.weight || 0) * Number(set.reps || 0), 0);

@@ -44,7 +44,7 @@
   function topSets(session) {
     return (session.exercises || []).flatMap((exercise) =>
       (exercise.sets || [])
-        .filter((set) => set.type === 'top' && set.done)
+        .filter((set) => (set.type === 'top' || set.type === 'main') && set.done)
         .map((set) => ({ ...set, exerciseName: exercise.name, muscle: exercise.muscle })));
   }
 
@@ -176,7 +176,7 @@
       .map((session) => {
         const exercise = (session.exercises || []).find((item) => item.name === name);
         if (!exercise) return null;
-        const sets = (exercise.sets || []).filter((set) => set.type === 'top' && set.done);
+        const sets = (exercise.sets || []).filter((set) => (set.type === 'top' || set.type === 'main') && set.done);
         if (!sets.length) return null;
         const best = sets.reduce((winner, set) =>
           calculate1RM(Number(set.weight), Number(set.reps)) > calculate1RM(Number(winner.weight), Number(winner.reps)) ? set : winner, sets[0]);
@@ -310,7 +310,7 @@
     }
     const prMap = new Map();
     sessions.forEach((session) => (session.exercises || []).forEach((exercise) => {
-      (exercise.sets || []).filter((set) => set.type === 'top' && set.done).forEach((set) => {
+      (exercise.sets || []).filter((set) => (set.type === 'top' || set.type === 'main') && set.done).forEach((set) => {
         const estimated = calculate1RM(Number(set.weight), Number(set.reps));
         const current = prMap.get(exercise.name);
         if (!current || estimated > current.estimated) prMap.set(exercise.name, { estimated, weight: set.weight, reps: set.reps, dateKey: session.dateKey });

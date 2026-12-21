@@ -29,6 +29,13 @@
     const saved = window.JHP.readState('workoutDraft', null);
     if (!saved || !routine || saved.routineId !== routine.id) return null;
     if (saved.dayLabel !== plan.today.label || saved.week !== plan.week) return null;
+    (saved.exercises || []).forEach((exercise) => {
+      let topSeen = false;
+      (exercise.sets || []).forEach((set) => {
+        if (set.type !== 'top' || set.subtype === 'drop') return;
+        if (topSeen) set.type = 'main'; else topSeen = true;
+      });
+    });
     return saved;
   }
 
@@ -56,7 +63,7 @@
       }
       for (let i = 0; i < planned.sets; i += 1) {
         sets.push({
-          type: 'top',
+          type: i === 0 ? 'top' : 'main',
           targetRir: planned.targetRir,
           repRange: planned.repRange,
           weight: suggestion?.weight ?? previousTop?.weight ?? '',
@@ -79,10 +86,10 @@
     const readiness = window.JHPCoaching.readinessAdjustments(conditionScore, selectedPain, exercises);
     readiness.forEach((adjustment) => {
       exercises.filter((exercise) => exercise.muscle === adjustment.muscle).forEach((exercise) => {
-        const topIndexes = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'top');
+        const topIndexes = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'main' || set.type === 'top');
         if (topIndexes.length > 1) exercise.sets.splice(topIndexes.at(-1).index, 1);
         exercise.sets.forEach((set) => {
-          if (set.type === 'top') set.targetRir = Math.min(5, Number(set.targetRir || 0) + adjustment.rirDelta);
+          if (set.type === 'top' || set.type === 'main') set.targetRir = Math.min(5, Number(set.targetRir || 0) + adjustment.rirDelta);
         });
         exercise.readinessAdjusted = adjustment.reason;
       });
@@ -339,7 +346,7 @@
   function previousTopText(name) {
     const previous = previousExerciseRecord(name);
     if (!previous) return '이전 기록 없음';
-    const topSets = previous.exercise.sets.filter((set) => set.type === 'top' && set.done);
+    const topSets = previous.exercise.sets.filter((set) => (set.type === 'top' || set.type === 'main') && set.done);
     const best = topSets.sort((a, b) => (Number(b.weight) * Number(b.reps)) - (Number(a.weight) * Number(a.reps)))[0];
     const unit = window.JHP.getSettings().weightUnit || 'kg'; return best ? `지난 기록 ${window.JHP.weightToDisplay(best.weight, unit)}${unit} × ${best.reps}회` : '이전 기록 없음';
   }
@@ -370,14 +377,15 @@
     $('#exercise-day-title').textContent = draft.dayLabel;
     const warmupSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'warmup');
     const topSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'top');
+    const mainSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'main');
 
     const unit = window.JHP.getSettings().weightUnit || 'kg';
     const setRow = ({ set, index }) => `
-      <div class="set-row ${set.type === 'top' ? 'top-row' : 'warmup-row'} ${set.done ? 'done' : ''} ${set.subtype === 'drop' ? 'drop-set' : ''}" data-set-index="${index}">
+      <div class="set-row ${set.type === 'warmup' ? 'warmup-row' : 'top-row'} ${set.done ? 'done' : ''} ${set.subtype === 'drop' ? 'drop-set' : ''}" data-set-index="${index}">
         <span class="set-rir">${set.subtype === 'drop' ? '드롭' : `${set.targetRir} RIR`}</span>
         <label><span>중량 (${unit})</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(window.JHP.weightToDisplay(set.weight, unit))}" placeholder="0" data-field="weight"></label>
         <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.suggestedReps || set.repRange)}" data-field="reps"></label>
-        ${set.type === 'top' ? `<label><span>실제 RIR</span><input type="number" inputmode="numeric" min="0" max="10" step="1" value="${escapeHtml(set.actualRir ?? '')}" placeholder="${set.targetRir}" data-field="actualRir"></label>` : ''}
+        ${set.type !== 'warmup' ? `<label><span>실제 RIR</span><input type="number" inputmode="numeric" min="0" max="10" step="1" value="${escapeHtml(set.actualRir ?? '')}" placeholder="${set.targetRir}" data-field="actualRir"></label>` : ''}
         <button class="set-check" type="button" data-action="toggle" aria-label="세트 완료">${set.done ? '✓' : ''}</button>
         <button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">×</button>
       </div>`;
@@ -414,6 +422,10 @@
       <section class="set-section">
         <div class="set-section-head"><h3>탑 세트</h3><button type="button" data-add-set="top">+ 추가</button></div>
         ${topSets.length ? topSets.map(setRow).join('') : '<p class="set-empty">탑 세트가 없습니다.</p>'}
+      </section>
+      <section class="set-section">
+        <div class="set-section-head"><h3>본 세트</h3><button type="button" data-add-set="main">+ 추가</button></div>
+        ${mainSets.length ? mainSets.map(setRow).join('') : '<p class="set-empty">본 세트가 없습니다.</p>'}
       </section>`;
 
     $$('#exercise-render-area .set-row').forEach((row) => {
@@ -679,7 +691,7 @@
 
     pauseTimer();
     const totalVolume = draft.exercises.reduce((sum, exercise) => sum + exercise.sets
-      .filter((set) => set.done && set.type === 'top')
+      .filter((set) => set.done && (set.type === 'top' || set.type === 'main'))
       .reduce((setSum, set) => setSum + Number(set.weight) * Number(set.reps), 0), 0);
     const session = {
       id: `${draft.dateKey}-${draft.routineId}-${draft.week}-${draft.dayIndex}-${Date.now()}`,
