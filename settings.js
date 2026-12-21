@@ -44,6 +44,7 @@
     const profile = window.JHP.getProfile();
     $('#info-weight').value = profile.weight || '';
     $('#info-age').value = profile.age || '';
+    $('#info-height').value = profile.height || '';
     $('#info-gender').value = profile.gender || '';
     $('#info-bodyfat').value = profile.bodyFat || '';
     $('#info-frequency').value = profile.frequency || '';
@@ -72,12 +73,15 @@
       const bodyFat = $('#info-bodyfat').value;
       if (!validateRange(weight, 30, 250, '체중')) return;
       if (!validateRange(age, 10, 100, '나이')) return;
+      const height = $('#info-height').value;
+      if (!validateRange(height, 100, 230, '키')) return;
       if (!validateRange(bodyFat, 3, 60, '체지방')) return;
 
       const strengthRatio = Number($('#info-strength').value);
       window.JHP.saveProfile({
         weight: weight ? Number(weight) : null,
         age: age ? Number(age) : null,
+        height: height ? Number(height) : null,
         gender: $('#info-gender').value || null,
         bodyFat: bodyFat ? Number(bodyFat) : null,
         frequency: $('#info-frequency').value ? Number($('#info-frequency').value) : null,
