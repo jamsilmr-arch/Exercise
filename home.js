@@ -196,6 +196,14 @@
       else for (let i = 0; i < (item.days || 1); i += 1) weekSlots.push({ workout: false });
     });
     while (weekSlots.length < 7) weekSlots.push({ workout: false });
+    const dayEnabled = window.JHP.getRoutineSettings().dayEnabled;
+    if (Array.isArray(dayEnabled)) {
+      let order = 0;
+      weekSlots.forEach((slot, index) => {
+        slot.workout = Boolean(dayEnabled[index]);
+        if (slot.workout) slot.order = order++;
+      });
+    }
     $('#home-week-blocks').innerHTML = weekSlots.slice(0, 7).map((slot, index) => {
       const state = slot.workout && slot.order < plan.dayIndex ? 'done' : slot.workout && slot.order === plan.dayIndex ? 'active' : '';
       return `<div class="wb-item ${state} ${slot.workout ? '' : 'rest'}"><span class="wb-label">Day</span><span class="wb-num">${index + 1}</span>${slot.workout ? '' : '<span class="day-rest-text">휴식</span>'}</div>`;

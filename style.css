@@ -1444,3 +1444,42 @@ body{padding-bottom:0!important;min-height:0}
 .bottom-nav .nav-item{flex:1}
 
 .logo.font-pinyon{padding-left:.18em;overflow:visible}
+
+/* 루틴 수정 */
+.re-title{font-size:1.5rem;margin:6px 0 18px}
+.re-title button{background:none;border:0;color:#aaa;font-size:1.2rem;cursor:pointer}
+.re-notice{border:1px solid #6b5a2a;background:#241f10;border-radius:14px;padding:14px;margin-bottom:20px;color:#d8c690;line-height:1.5}
+.re-notice a{color:#8ab4ff}
+.re-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:22px}
+.re-day-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.re-check input{width:20px;height:20px;accent-color:#e50914}
+.re-day{width:100%;min-height:110px;border-radius:12px;background:#222;color:#999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:.85rem}
+.re-day.on{background:linear-gradient(180deg,#f6121d,#a50d15);color:#fff}
+.re-day strong{font-size:1.1rem}
+.re-edit-btn{width:100%;padding:9px 0;border:0;border-radius:9px;background:#3a1114;color:#ff8f96;font-weight:700;cursor:pointer}
+.re-edit-spacer{height:35px}
+.re-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;text-align:left;background:#1b1b1b;border:1px solid #2c2c2c;border-radius:16px;padding:18px;margin-bottom:14px;color:#fff;cursor:pointer}
+.re-card span{color:#bbb}
+.re-line{display:flex;align-items:center;gap:10px}
+.re-badge{font-style:normal;padding:3px 10px;border-radius:7px;color:#fff;font-size:.8rem;font-weight:800}
+.re-badge.red{background:#e50914}.re-badge.teal{background:#0d9488}
+.re-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.re-footer{display:flex;gap:12px;margin-top:26px}
+.re-footer .primary-btn{flex:1}
+.re-footer>button:first-child:not(.primary-btn){width:58px;border-radius:14px;border:1px solid #333;background:#1b1b1b;color:#fff;font-size:1.2rem;cursor:pointer}
+.re-tabs{display:flex;background:#262626;border-radius:13px;padding:4px;margin-bottom:26px}
+.re-tabs button{flex:1;padding:14px;border:0;border-radius:10px;background:transparent;color:#ccc;font-weight:800;cursor:pointer}
+.re-tabs button.active{background:#3a1114;color:#fff;outline:1px solid #e50914}
+.re-question{font-size:1.25rem;margin:22px 0 8px}
+.re-desc{color:#999;margin-bottom:18px}.re-desc.center{text-align:center}
+.re-muscles{display:flex;flex-wrap:wrap;gap:9px}
+.re-muscles button{padding:13px 16px;border:1px solid #3a3a3a;border-radius:11px;background:#1d1d1d;color:#eee;cursor:pointer}
+.re-muscles button.active{background:#3a1114;border-color:#e50914;color:#fff}
+.re-options{display:flex;gap:10px}
+.re-options button{padding:14px 24px;border:1px solid #3a3a3a;border-radius:11px;background:#262626;color:#eee;font-weight:700;cursor:pointer}
+.re-options button.active{background:#3a1114;border-color:#e50914;color:#fff}
+.re-list{display:flex;flex-direction:column;gap:10px}
+.re-list button{padding:19px;border:1px solid #333;border-radius:13px;background:#262626;color:#eee;text-align:left;font-size:1rem;cursor:pointer}
+.re-list button.active{background:#3a1114;border-color:#e50914;color:#fff}
+.re-purpose-label{text-align:center;font-size:1.6rem;font-weight:800;margin-top:44px}
+#re-purpose-range{width:100%;accent-color:#e50914;height:36px}

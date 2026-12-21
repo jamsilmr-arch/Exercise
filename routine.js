@@ -125,7 +125,7 @@ window.openDetail = function (rtId) {
 };
 
 function showRoutineView(viewId) {
-  ['view-list', 'view-detail', 'view-editor'].forEach((id) => {
+  ['view-list', 'view-detail', 'view-editor', 'view-routine-edit'].forEach((id) => {
     const element = document.getElementById(id);
     element.classList.toggle('active', id === viewId);
     element.style.display = id === viewId ? 'block' : 'none';
@@ -392,3 +392,225 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 document.addEventListener('jhp:auth-changed', loadActiveRoutineUI);
 document.addEventListener('jhp:data-synced', () => { routineDataLoaded = true; loadActiveRoutineUI(); });
+
+/* 루틴 수정 화면 */
+const EDIT_MUSCLES = ['가슴','어깨(전/측면)','어깨(후면)','등 중/상부','광배근','이두근','삼두근','전완','대퇴사두','햄스트링','둔근','복근','목','기립근','종아리','내전근'];
+let editTab = 'emphasis';
+
+function weekSlotsOf(routine) {
+  const slots = [];
+  routine.timeline.forEach((item) => {
+    if (item.type === 'workout') slots.push(item);
+    else for (let i = 0; i < (item.days || 1); i += 1) slots.push(null);
+  });
+  while (slots.length < 7) slots.push(null);
+  return slots.slice(0, 7);
+}
+
+function renderRoutineEdit() {
+  const routine = window.JHP.getActiveRoutine();
+  const body = document.getElementById('routine-edit-body');
+  document.getElementById('routine-edit-header').textContent = '루틴 수정';
+  if (!routine) { body.innerHTML = '<p class="set-empty">사용 중인 루틴이 없습니다.</p>'; return; }
+  const settings = window.JHP.getRoutineSettings();
+  const slots = weekSlotsOf(routine);
+  const enabled = Array.isArray(settings.dayEnabled) ? settings.dayEnabled : slots.map(Boolean);
+  const draft = window.JHP.readState('workoutDraft', null);
+  const title = settings.title || routine.title;
+  body.innerHTML = `
+    <h2 class="re-title">${esc(title)} <button type="button" id="re-rename" aria-label="이름 수정">✎</button></h2>
+    ${draft ? `<div class="re-notice">진행 중인 운동(${esc(draft.dayLabel || '')})이 있어요. 완료한 뒤 순서와 요일 구성을 바꿀 수 있어요.<br><a href="home.html">운동 이어하기</a></div>` : ''}
+    <div class="re-days">${slots.map((slot, index) => `
+      <div class="re-day-col">
+        <label class="re-check"><input type="checkbox" data-re-day="${index}" ${enabled[index] ? 'checked' : ''}></label>
+        <div class="re-day ${enabled[index] ? 'on' : ''}"><span>${slot ? 'Day' : '휴식'}</span><strong>${slot ? esc(slot.label.replace('Day ', '')) : ''}</strong></div>
+        ${slot ? `<button type="button" class="re-edit-btn" data-re-edit-day="${esc(slot.label)}">편집</button>` : '<span class="re-edit-spacer"></span>'}
+      </div>`).join('')}</div>
+    <button type="button" class="re-card" id="re-open-emphasis">
+      <strong>신체 부위 강조</strong>
+      <span class="re-line"><em class="re-badge red">강조</em> ${settings.emphasis.length ? esc(settings.emphasis.join(', ')) : '없음'}</span>
+      <span class="re-line"><em class="re-badge teal">유지</em> ${settings.maintain.length ? esc(settings.maintain.join(', ')) : '없음'}</span>
+    </button>
+    <button type="button" class="re-card" id="re-open-purpose">
+      <strong>운동 목적</strong><span>스트렝스 ${settings.purpose} : 근비대 ${100 - settings.purpose}</span>
+    </button>
+    <div class="re-grid">
+      <button type="button" class="re-card" id="re-open-weight"><strong>중량 선호도</strong><span>${{xheavy:'초고중량',heavy:'고중량',medium:'중간 중량',light:'저중량',xlight:'초저중량'}[settings.weightPref] || '중간 중량'}</span></button>
+      <button type="button" class="re-card" id="re-open-cycle"><strong>훈련 주기</strong><span>${settings.cycleWeeks ? `${settings.cycleWeeks}주 운동 + 1주 디로딩` : '연속 운동 + 디로딩 없음'}</span></button>
+    </div>
+    <div class="re-footer">
+      <button type="button" id="re-delete" aria-label="루틴 삭제">🗑</button>
+      <button type="button" class="primary-btn" id="re-release">루틴 해제</button>
+    </div>`;
+  document.getElementById('re-rename').addEventListener('click', () => {
+    const next = prompt('루틴 이름', title);
+    if (next?.trim()) { window.JHP.saveRoutineSettings({ title: next.trim() }); renderRoutineEdit(); loadActiveRoutineUI(); }
+  });
+  body.querySelectorAll('[data-re-day]').forEach((box) => box.addEventListener('change', () => {
+    const next = [...enabled]; next[Number(box.dataset.reDay)] = box.checked;
+    if (!next.some(Boolean)) { box.checked = true; window.JHP.toast('최소 하루는 운동일로 남겨야 해요.'); return; }
+    window.JHP.saveRoutineSettings({ dayEnabled: next }); renderRoutineEdit();
+  }));
+  body.querySelectorAll('[data-re-edit-day]').forEach((button) => button.addEventListener('click', () => openEditor(routine)));
+  document.getElementById('re-open-emphasis').addEventListener('click', renderEmphasisEdit);
+  document.getElementById('re-open-purpose').addEventListener('click', renderPurposeEdit);
+  document.getElementById('re-open-weight').addEventListener('click', renderWeightEdit);
+  document.getElementById('re-open-cycle').addEventListener('click', renderCycleEdit);
+  document.getElementById('re-release').addEventListener('click', stopActiveRoutine);
+  document.getElementById('re-delete').addEventListener('click', deleteActiveRoutine);
+}
+
+function editSubHeader(title) {
+  document.getElementById('routine-edit-header').textContent = title;
+}
+function backToRoutineEdit() { renderRoutineEdit(); }
+
+function renderEmphasisEdit() {
+  editSubHeader('신체 부위 강조');
+  const settings = window.JHP.getRoutineSettings();
+  const selected = settings[editTab];
+  const body = document.getElementById('routine-edit-body');
+  body.innerHTML = `
+    <div class="re-tabs">
+      <button type="button" data-re-tab="emphasis" class="${editTab === 'emphasis' ? 'active' : ''}">강조</button>
+      <button type="button" data-re-tab="maintain" class="${editTab === 'maintain' ? 'active' : ''}">유지</button>
+    </div>
+    <h3 class="re-question">어떤 근육을 ${editTab === 'emphasis' ? '강조' : '유지'}할까요?</h3>
+    <p class="re-desc">${editTab === 'emphasis' ? '루틴에서 더 많은 볼륨과 자극을 받아요(최대 3개 선택)' : '균형있는 볼륨을 위해 유지 부위도 필요해요(최대 3개 선택)'}</p>
+    <div class="re-muscles">${EDIT_MUSCLES.map((muscle) =>
+      `<button type="button" data-re-muscle="${esc(muscle)}" class="${selected.includes(muscle) ? 'active' : ''}">${esc(muscle)}</button>`).join('')}</div>
+    ${editTab === 'emphasis' ? `<h3 class="re-question">집중 강도를 선택해 주세요</h3>
+    <div class="re-options">
+      <button type="button" data-re-intensity="moderate" class="${settings.intensity === 'moderate' ? 'active' : ''}">적당히</button>
+      <button type="button" data-re-intensity="strong" class="${settings.intensity === 'strong' ? 'active' : ''}">강하게</button>
+    </div>` : ''}
+    <div class="re-footer">
+      <button type="button" id="re-reset" aria-label="초기화">↺</button>
+      <button type="button" class="primary-btn" id="re-done">완료</button>
+    </div>`;
+  body.querySelectorAll('[data-re-tab]').forEach((button) => button.addEventListener('click', () => { editTab = button.dataset.reTab; renderEmphasisEdit(); }));
+  body.querySelectorAll('[data-re-muscle]').forEach((button) => button.addEventListener('click', () => {
+    const muscle = button.dataset.reMuscle;
+    const current = window.JHP.getRoutineSettings();
+    let next = current[editTab].includes(muscle)
+      ? current[editTab].filter((item) => item !== muscle)
+      : [...current[editTab], muscle];
+    if (next.length > 3) { window.JHP.toast('최대 3개까지 선택할 수 있어요.'); return; }
+    const other = editTab === 'emphasis' ? 'maintain' : 'emphasis';
+    window.JHP.saveRoutineSettings({ [editTab]: next, [other]: current[other].filter((item) => item !== muscle) });
+    renderEmphasisEdit();
+  }));
+  body.querySelectorAll('[data-re-intensity]').forEach((button) => button.addEventListener('click', () => {
+    window.JHP.saveRoutineSettings({ intensity: button.dataset.reIntensity }); renderEmphasisEdit();
+  }));
+  document.getElementById('re-reset').addEventListener('click', () => {
+    window.JHP.saveRoutineSettings({ emphasis: [], maintain: [] }); renderEmphasisEdit();
+  });
+  document.getElementById('re-done').addEventListener('click', backToRoutineEdit);
+}
+
+function renderPurposeEdit() {
+  editSubHeader('운동 목적');
+  const settings = window.JHP.getRoutineSettings();
+  const body = document.getElementById('routine-edit-body');
+  const label = (value) => value <= 25 ? '근비대 중심' : value >= 75 ? '스트렝스 중심' : '균형 잡힌 훈련';
+  body.innerHTML = `
+    <h3 class="re-question">근비대와 스트렝스,<br>어느쪽을 더 중요하게 생각하시나요?</h3>
+    <div class="re-purpose-label" id="re-purpose-label">${label(settings.purpose)}</div>
+    <p class="re-desc center" id="re-purpose-ratio">스트렝스 ${settings.purpose} : 근비대 ${100 - settings.purpose}</p>
+    <input type="range" id="re-purpose-range" min="0" max="100" step="25" value="${settings.purpose}">
+    <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
+  const range = document.getElementById('re-purpose-range');
+  range.addEventListener('input', () => {
+    document.getElementById('re-purpose-label').textContent = label(Number(range.value));
+    document.getElementById('re-purpose-ratio').textContent = `스트렝스 ${range.value} : 근비대 ${100 - range.value}`;
+  });
+  document.getElementById('re-done').addEventListener('click', () => {
+    window.JHP.saveRoutineSettings({ purpose: Number(range.value) });
+    window.JHP.saveProfile({ strengthRatio: Number(range.value) });
+    backToRoutineEdit();
+  });
+}
+
+function renderWeightEdit() {
+  editSubHeader('중량 선호도');
+  const settings = window.JHP.getRoutineSettings();
+  const profile = window.JHP.getProfile();
+  const options = [['xheavy','초고중량'],['heavy','고중량'],['medium','중간 중량'],['light','저중량'],['xlight','초저중량']];
+  const body = document.getElementById('routine-edit-body');
+  body.innerHTML = `
+    <h3 class="re-question">성별을 선택해 주세요</h3>
+    <div class="re-options">
+      <button type="button" data-re-gender="male" class="${profile.gender !== 'female' ? 'active' : ''}">남성</button>
+      <button type="button" data-re-gender="female" class="${profile.gender === 'female' ? 'active' : ''}">여성</button>
+    </div>
+    <h3 class="re-question">중량 선호도를 선택해 주세요</h3>
+    <div class="re-list">${options.map(([value, text]) =>
+      `<button type="button" data-re-weight="${value}" class="${settings.weightPref === value ? 'active' : ''}">${text}${value === 'medium' ? ' <em class="re-badge red">추천</em>' : ''}</button>`).join('')}</div>
+    <p class="re-desc center">잦은 변경은 퍼포먼스 가늠과 정확한 코칭을 방해해요</p>
+    <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
+  body.querySelectorAll('[data-re-gender]').forEach((button) => button.addEventListener('click', () => {
+    window.JHP.saveProfile({ gender: button.dataset.reGender }); renderWeightEdit();
+  }));
+  body.querySelectorAll('[data-re-weight]').forEach((button) => button.addEventListener('click', () => {
+    window.JHP.saveRoutineSettings({ weightPref: button.dataset.reWeight }); renderWeightEdit();
+  }));
+  document.getElementById('re-done').addEventListener('click', backToRoutineEdit);
+}
+
+function renderCycleEdit() {
+  editSubHeader('훈련 주기');
+  const settings = window.JHP.getRoutineSettings();
+  const options = [[0,'연속 운동 + 디로딩 없음'],[4,'4주 운동 + 1주 디로딩'],[5,'5주 운동 + 1주 디로딩'],[6,'6주 운동 + 1주 디로딩']];
+  const body = document.getElementById('routine-edit-body');
+  body.innerHTML = `
+    <h3 class="re-question">원하는 훈련 주기를 선택하세요</h3>
+    <div class="re-list">${options.map(([value, text]) =>
+      `<button type="button" data-re-cycle="${value}" class="${settings.cycleWeeks === value ? 'active' : ''}">${text}${value === 5 ? ' <em class="re-badge red">추천</em>' : ''}</button>`).join('')}</div>
+    <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
+  body.querySelectorAll('[data-re-cycle]').forEach((button) => button.addEventListener('click', () => {
+    window.JHP.saveRoutineSettings({ cycleWeeks: Number(button.dataset.reCycle) }); renderCycleEdit();
+  }));
+  document.getElementById('re-done').addEventListener('click', backToRoutineEdit);
+}
+
+function stopActiveRoutine() {
+  if (!confirm('루틴 사용을 중지할까요? 진행 중인 운동 기록도 함께 정리됩니다.')) return;
+  window.JHP.clearActiveRoutine();
+  showRoutineView('view-list');
+  loadActiveRoutineUI();
+  window.JHP.toast('루틴 사용을 중지했어요.');
+}
+function deleteActiveRoutine() {
+  const routine = window.JHP.getActiveRoutine();
+  if (!routine) return;
+  if (!confirm(routine.custom ? '커스텀 루틴을 삭제할까요?' : '내 루틴에서 삭제하고 사용을 중지할까요?')) return;
+  if (routine.custom) window.JHP.deleteCustomRoutine(routine.id);
+  else window.JHP.removeFromMyRoutines(routine.id);
+  window.JHP.clearActiveRoutine();
+  showRoutineView('view-list');
+  loadActiveRoutineUI();
+  window.JHP.toast('루틴을 삭제했어요.');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btn-routine-menu')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!window.JHP.getActiveRoutine()) { window.JHP.toast('사용 중인 루틴이 없습니다.'); return; }
+    window.JHP.openBottomSheet('sheet-routine-menu');
+  });
+  document.getElementById('menu-routine-stop')?.addEventListener('click', () => {
+    window.JHP.closeBottomSheet('sheet-routine-menu'); stopActiveRoutine();
+  });
+  document.getElementById('menu-routine-edit')?.addEventListener('click', () => {
+    window.JHP.closeBottomSheet('sheet-routine-menu');
+    renderRoutineEdit(); showRoutineView('view-routine-edit');
+  });
+  document.getElementById('menu-routine-delete')?.addEventListener('click', () => {
+    window.JHP.closeBottomSheet('sheet-routine-menu'); deleteActiveRoutine();
+  });
+  document.getElementById('btn-routine-edit-back')?.addEventListener('click', () => {
+    if (document.getElementById('routine-edit-header').textContent !== '루틴 수정') renderRoutineEdit();
+    else showRoutineView('view-list');
+  });
+});

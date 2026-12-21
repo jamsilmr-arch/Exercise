@@ -21,7 +21,7 @@
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   };
-  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics','meals','favoriteFoods','dietGoals','dietMode','onboardingCompleted','lastReminderDate'];
+  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics','meals','favoriteFoods','dietGoals','dietMode','onboardingCompleted','lastReminderDate','routineSettings','exerciseReplacements'];
   function cloneValue(value) {
     return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   }
@@ -181,15 +181,49 @@
   }
   function saveProgress(progress) { return writeState('progress', progress); }
 
+  function getRoutineSettings() {
+    return { emphasis: [], maintain: [], intensity: 'moderate', purpose: 50, weightPref: 'medium', cycleWeeks: 5, dayEnabled: null, title: null, ...readState('routineSettings', {}) };
+  }
+  function saveRoutineSettings(patch) {
+    const next = { ...getRoutineSettings(), ...patch };
+    writeState('routineSettings', next);
+    backupUserPatch({ routineSettings: next });
+    return next;
+  }
+  function clearActiveRoutine() {
+    removeState('activeRoutine');
+    removeState('workoutDraft');
+    backupUserPatch({ activeRoutine: null, activeRoutineId: null });
+  }
+  function effectiveWorkoutDays(routine) {
+    const slots = [];
+    routine.timeline.forEach((item) => {
+      if (item.type === 'workout') slots.push(item);
+      else for (let i = 0; i < (item.days || 1); i += 1) slots.push(null);
+    });
+    const enabled = getRoutineSettings().dayEnabled;
+    if (!Array.isArray(enabled)) return slots.filter(Boolean);
+    const days = [];
+    let last = null;
+    slots.slice(0, 7).forEach((slot, index) => {
+      if (slot) last = slot;
+      if (!enabled[index]) return;
+      if (slot) days.push(slot);
+      else if (last) days.push({ ...last, label: `Day ${index + 1}` });
+    });
+    return days.length ? days : slots.filter(Boolean);
+  }
+
   function getPlanState(routine) {
-    const workoutDays = routine.timeline.filter((item) => item.type === 'workout');
+    const workoutDays = effectiveWorkoutDays(routine);
     const frequency = Math.max(1, workoutDays.length);
     const progress = getProgress(routine.id);
-    const totalPlanned = frequency * 5;
+    const cycleWeeks = getRoutineSettings().cycleWeeks;
+    const totalPlanned = cycleWeeks ? frequency * cycleWeeks : Number.MAX_SAFE_INTEGER;
     const completed = Math.min(progress.completedSessions, totalPlanned);
-    const isDeload = progress.completedSessions >= totalPlanned;
-    const isBlockComplete = progress.completedSessions >= totalPlanned + frequency;
-    const week = isDeload ? 6 : Math.floor(completed / frequency) + 1;
+    const isDeload = Boolean(cycleWeeks) && progress.completedSessions >= totalPlanned;
+    const isBlockComplete = Boolean(cycleWeeks) && progress.completedSessions >= totalPlanned + frequency;
+    const week = isDeload ? cycleWeeks + 1 : Math.floor(completed / frequency) + 1;
     const dayIndex = completed % frequency;
     const today = workoutDays[dayIndex] || workoutDays[0];
     const percent = totalPlanned ? Math.round((completed / totalPlanned) * 100) : 0;
@@ -217,9 +251,13 @@
       const exercise = saved ? { ...plannedExercise, name: saved.name, muscle: saved.muscle } : plannedExercise;
       const adjustment = adjustments.find((item) => item.muscle === exercise.muscle);
       const baseSets = isDeload ? Math.max(1, exercise.sets - 1) : exercise.sets;
+      const routineSettings = getRoutineSettings();
+      const emphasisDelta = routineSettings.emphasis.includes(exercise.muscle)
+        ? (routineSettings.intensity === 'strong' ? 2 : 1)
+        : (routineSettings.maintain.includes(exercise.muscle) ? -1 : 0);
       return {
         ...exercise,
-        sets: Math.max(1, baseSets + Number(adjustment?.setDelta || 0)),
+        sets: Math.max(1, baseSets + Number(adjustment?.setDelta || 0) + emphasisDelta),
         targetRir: Math.max(0, Number(exercise.targetRir || 0) + Number(adjustment?.rirDelta || 0)),
         warmupSets: settings.warmupEnabled === false
           ? 0
@@ -569,7 +607,7 @@
     $, $$, escapeHtml, todayKey, authReady,
     get uid() { return currentUid; },
     readState, writeState, removeState, flushCloudSave,
-    getActiveRoutine, setActiveRoutine, getRoutine, getAllRoutines,
+    getActiveRoutine, setActiveRoutine, clearActiveRoutine, getRoutineSettings, saveRoutineSettings, effectiveWorkoutDays, getRoutine, getAllRoutines,
     getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,
     getMyRoutineIds, saveToMyRoutines, removeFromMyRoutines, getExerciseCatalog,
     getCoachingAdjustments, saveCoachingAdjustments, weightToDisplay, weightFromDisplay,

@@ -31,7 +31,7 @@
             <div class="rt-c-top">
                 <span class="rt-c-badge" id="rl-current-badge">사용중</span>
                 <span class="rt-c-title" id="rl-current-title">루틴을 불러오는 중</span>
-                <span style="margin-left:auto;">⋮</span>
+                <button type="button" id="btn-routine-menu" aria-label="루틴 메뉴" style="margin-left:auto;background:none;border:0;color:#fff;font-size:1.3rem;padding:6px 10px;cursor:pointer;">⋮</button>
             </div>
 <div class="rt-c-chips" id="rl-current-chips"></div>
         </div>
@@ -75,6 +75,25 @@
             <div id="section-custom" class="rt-section-title" style="margin-top:20px; border-top:1px solid #333; padding-top:20px;">커스텀 루틴</div>
             <div id="custom-routine-list"></div>
         </div>
+    </div>
+
+    <div class="view-container" id="view-routine-edit" style="display: none;">
+        <header class="top-nav-bar">
+            <button class="icon-btn" id="btn-routine-edit-back" type="button">‹</button>
+            <span class="tn-title" id="routine-edit-header">루틴 수정</span>
+            <div style="width:30px;"></div>
+        </header>
+        <main class="content-area" style="padding:20px;" id="routine-edit-body"></main>
+    </div>
+
+    <div class="bottom-sheet" id="sheet-routine-menu" role="dialog" aria-modal="true" aria-label="루틴 메뉴">
+      <div class="sheet-panel">
+        <div class="sheet-head"><h2>루틴 메뉴</h2>
+        <button class="sheet-close" type="button" data-close-sheet="sheet-routine-menu" aria-label="닫기">×</button></div>
+        <button class="secondary-btn full-btn" id="menu-routine-stop" type="button">사용중지</button>
+        <button class="secondary-btn full-btn" id="menu-routine-edit" type="button" style="margin-top:10px;">수정</button>
+        <button class="secondary-btn full-btn" id="menu-routine-delete" type="button" style="margin-top:10px;color:#ff6b72;">삭제</button>
+      </div>
     </div>
 
     <div class="view-container" id="view-editor" style="display: none;">
