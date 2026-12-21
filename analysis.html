@@ -27,6 +27,11 @@
         <main class="content-area" style="padding:20px; padding-bottom:100px;">
             <section id="analysis-calendar"></section>
             <section id="analysis-block"></section>
+            <section class="analysis-card">
+              <h2>인바디 분석</h2>
+              <p class="analysis-muted">인바디 결과지 이미지를 첨부하면 체중·골격근량·체지방률 등을 읽어 분석하고 기록으로 저장해요.</p>
+              <button class="secondary-btn full-btn" id="btn-inbody-open" type="button" style="margin-top:12px;">인바디 이미지 첨부하기</button>
+            </section>
             <section id="analysis-insights"></section>
             <div style="font-size:0.9rem; color:#888; margin-bottom:5px;">블록 진행 상황</div>
             <h2 style="color:#fff; font-size:1.4rem; margin-bottom:5px; font-weight:bold;">부위별 누적 세트</h2>
@@ -253,10 +258,24 @@
         <main class="content-area" style="padding-top:20px;" id="ad-render"></main>
     </div>
 
+    <div class="bottom-sheet" id="sheet-inbody" role="dialog" aria-modal="true" aria-label="인바디 분석">
+      <div class="sheet-panel">
+        <div class="sheet-head"><div><small>분석</small><h2>인바디 분석</h2></div>
+        <button class="sheet-close" type="button" data-close-sheet="sheet-inbody" aria-label="닫기">×</button></div>
+        <label class="secondary-btn full-btn" for="inbody-file" style="display:block;text-align:center;cursor:pointer;">이미지 선택하기</label>
+        <input id="inbody-file" type="file" accept="image/*" hidden>
+        <img id="inbody-preview" alt="첨부한 인바디 이미지" hidden style="width:100%;border-radius:12px;margin-top:14px;">
+        <p class="analysis-muted" id="inbody-status" style="margin-top:12px;">결과지 이미지를 선택하면 기기 안에서 수치를 읽어 분석해요. 이미지는 서버로 전송되지 않습니다.</p>
+        <div class="form-grid" id="inbody-fields" style="margin-top:14px;"></div>
+        <div id="inbody-result"></div>
+        <button class="primary-btn full-btn" id="inbody-save" type="button" style="margin-top:16px;">기록으로 저장하기</button>
+      </div>
+    </div>
     <script src="firebase-init.js"></script>
     <script src="data.js"></script>
     <script src="coaching.js"></script>
   <script src="app.js"></script>
     <script src="analysis.js"></script>
+    <script src="inbody.js"></script>
 </body>
 </html>

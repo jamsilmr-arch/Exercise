@@ -1493,3 +1493,5 @@ body{padding-bottom:0!important;min-height:0}
 .diet-mode-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0 6px}
 .diet-mode-chips button{padding:11px 2px;border:1px solid #3a3a3a;border-radius:10px;background:#222;color:#ccc;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap}
 .diet-mode-chips button.active{background:#3a1114;border-color:#e50914;color:#fff}
+
+.inbody-line{color:#ccc;line-height:1.6;margin:6px 0}

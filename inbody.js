@@ -1,0 +1,142 @@
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const FIELDS = [
+    ['weight', '체중 (kg)'], ['muscle', '골격근량 (kg)'], ['fatMass', '체지방량 (kg)'],
+    ['bodyFat', '체지방률 (%)'], ['bmi', 'BMI'], ['score', '인바디 점수'],
+    ['visceral', '내장지방레벨'], ['bmr', '기초대사량 (kcal)'], ['leanMass', '제지방량 (kg)'],
+  ];
+  let parsed = {};
+
+  function parseInBody(text) {
+    const clean = text.replace(/,/g, '').replace(/\s+/g, ' ');
+    const find = (patterns) => {
+      for (const pattern of patterns) {
+        const match = clean.match(pattern);
+        if (match) return Number(match[1]);
+      }
+      return null;
+    };
+    const result = {
+      weight: find([/체중[^0-9]{0,12}(\d{2,3}\.\d)/, /Weight[^0-9]{0,12}(\d{2,3}\.\d)/i]),
+      muscle: find([/골격근량[^0-9]{0,16}(\d{2}\.\d)/, /Skeletal Muscle Mass[^0-9]{0,16}(\d{2}\.\d)/i]),
+      fatMass: find([/체지방량[^0-9]{0,16}(\d{1,2}\.\d)/, /Body Fat Mass[^0-9]{0,16}(\d{1,2}\.\d)/i]),
+      bodyFat: find([/체지방률[^0-9]{0,16}(\d{1,2}\.\d)/, /Percent Body Fat[^0-9]{0,16}(\d{1,2}\.\d)/i]),
+      bmi: find([/BMI[^0-9]{0,16}(\d{2}\.\d)/i]),
+      score: find([/(\d{2,3})\s*\/\s*100/, /인바디점수[^0-9]{0,16}(\d{2,3})/]),
+      visceral: find([/내장지방레벨[^0-9]{0,16}(\d{1,2})(?!\.\d)/, /Visceral Fat Level[^0-9]{0,16}(\d{1,2})(?!\.\d)/i]),
+      bmr: find([/기초대사량[^0-9]{0,16}(\d{3,4})/]),
+      leanMass: find([/제지방량[^0-9]{0,16}(\d{2}\.\d)/]),
+      height: find([/신장[^0-9]{0,8}(\d{3})/]),
+      age: find([/나이[^0-9]{0,8}(\d{2})(?!\d)/]),
+    };
+    if (result.weight && result.fatMass && !result.bodyFat) {
+      result.bodyFat = Math.round(result.fatMass / result.weight * 1000) / 10;
+    }
+    if (result.weight && result.bodyFat && !result.fatMass) {
+      result.fatMass = Math.round(result.weight * result.bodyFat) / 100;
+    }
+    if (result.weight && result.height && !result.bmi) {
+      result.bmi = Math.round(result.weight / Math.pow(result.height / 100, 2) * 10) / 10;
+    }
+    return result;
+  }
+
+  function interpret(v) {
+    const lines = [];
+    if (v.bodyFat) {
+      const level = v.bodyFat < 10 ? '매우 낮은 편이라 벌크업 여유가 큽니다'
+        : v.bodyFat < 15 ? '선명한 편으로 린매스업에 유리합니다'
+        : v.bodyFat < 20 ? '표준 범위입니다. 근육을 늘리며 체지방률을 낮추는 린매스업이 잘 맞는 구간이에요'
+        : v.bodyFat < 25 ? '다소 높은 편이라 유지 칼로리에서 재구성이 유리합니다'
+        : '높은 편이라 다이어트를 먼저 고려할 구간입니다';
+      lines.push(`체지방률 ${v.bodyFat}%는 ${level}.`);
+    }
+    if (v.weight && v.muscle) {
+      const ratio = Math.round(v.muscle / v.weight * 1000) / 10;
+      lines.push(`골격근량은 체중의 ${ratio}%입니다${ratio >= 45 ? ' (높은 편)' : ratio >= 40 ? ' (표준 이상)' : ''}.`);
+    }
+    if (v.visceral) lines.push(`내장지방레벨 ${v.visceral}은 ${v.visceral <= 9 ? '정상 범위(9 이하)' : '높은 편이라 관리가 필요합니다'}.`);
+    if (v.score) lines.push(`인바디 점수 ${v.score}점은 ${v.score >= 90 ? '매우 우수' : v.score >= 80 ? '우수' : v.score >= 70 ? '양호' : '개선 여지가 있는'} 수준입니다.`);
+    if (v.bmr) lines.push(`기초대사량 ${v.bmr}kcal 기준, 주 3회 운동이면 유지 칼로리는 약 ${Math.round(v.bmr * 1.55)}kcal로 추정됩니다.`);
+    const previous = window.JHP.getBodyMetrics().filter((m) => m.muscle).slice(-1)[0];
+    if (previous && v.muscle) {
+      const diff = Math.round((v.muscle - previous.muscle) * 10) / 10;
+      lines.push(`지난 기록 대비 골격근량 ${diff > 0 ? '+' : ''}${diff}kg 변화입니다.`);
+    }
+    return lines;
+  }
+
+  function renderFields() {
+    $('#inbody-fields').innerHTML = FIELDS.map(([key, label]) => `
+      <div><label class="form-label">${label}</label>
+      <input class="form-input" type="number" inputmode="decimal" step="0.1" data-inbody="${key}" value="${parsed[key] ?? ''}"></div>`).join('');
+    const lines = interpret(parsed);
+    $('#inbody-result').innerHTML = lines.length
+      ? `<h3 class="diet-list-title">분석 결과</h3>${lines.map((line) => `<p class="inbody-line">· ${line}</p>`).join('')}`
+      : '';
+  }
+
+  async function runOcr(file) {
+    const status = $('#inbody-status');
+    status.textContent = '이미지에서 수치를 읽는 중이에요… (처음에는 시간이 걸릴 수 있어요)';
+    try {
+      if (!window.Tesseract) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          script.onload = resolve; script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+      const { data } = await window.Tesseract.recognize(file, 'kor+eng');
+      parsed = parseInBody(data.text || '');
+      const found = FIELDS.filter(([key]) => parsed[key]).length;
+      status.textContent = found
+        ? `${found}개 항목을 읽었어요. 값이 맞는지 확인하고 저장하세요.`
+        : '수치를 자동으로 읽지 못했어요. 아래에 직접 입력해 주세요.';
+    } catch {
+      status.textContent = '이미지 분석에 실패했어요. 네트워크를 확인하거나 아래에 직접 입력해 주세요.';
+    }
+    renderFields();
+  }
+
+  function bind() {
+    $('#btn-inbody-open')?.addEventListener('click', () => window.JHP.openBottomSheet('sheet-inbody'));
+    $('#inbody-file')?.addEventListener('change', (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const preview = $('#inbody-preview');
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+      runOcr(file);
+    });
+    $('#inbody-fields')?.addEventListener('input', () => {
+      document.querySelectorAll('[data-inbody]').forEach((input) => {
+        parsed[input.dataset.inbody] = input.value === '' ? null : Number(input.value);
+      });
+      const lines = interpret(parsed);
+      $('#inbody-result').innerHTML = lines.length
+        ? `<h3 class="diet-list-title">분석 결과</h3>${lines.map((line) => `<p class="inbody-line">· ${line}</p>`).join('')}` : '';
+    });
+    $('#inbody-save')?.addEventListener('click', () => {
+      if (!parsed.weight) { window.JHP.toast('체중을 입력해 주세요'); return; }
+      window.JHP.saveBodyMetric({
+        dateKey: window.JHP.todayKey(),
+        weight: parsed.weight, bodyFat: parsed.bodyFat || null,
+        muscle: parsed.muscle || null, fatMass: parsed.fatMass || null,
+        bmi: parsed.bmi || null, score: parsed.score || null,
+        visceral: parsed.visceral || null, bmr: parsed.bmr || null, leanMass: parsed.leanMass || null,
+      });
+      const profilePatch = { weight: parsed.weight };
+      if (parsed.bodyFat) profilePatch.bodyFat = parsed.bodyFat;
+      if (parsed.height) profilePatch.height = parsed.height;
+      if (parsed.age) profilePatch.age = parsed.age;
+      window.JHP.saveProfile(profilePatch);
+      window.JHP.closeBottomSheet('sheet-inbody');
+      window.JHP.toast('인바디 기록을 저장했어요');
+    });
+    renderFields();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
