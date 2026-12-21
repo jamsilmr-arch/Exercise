@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* 버전 확인 / 업데이트 */
 /* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 67;
+const APP_VERSION = 68;
 async function currentAppVersion() {
   return APP_VERSION;
 }
