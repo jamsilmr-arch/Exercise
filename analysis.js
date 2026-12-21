@@ -290,7 +290,7 @@
     const container = $('#analysis-insights');
     if (!container) return;
     if (!sessions.length) {
-      container.innerHTML = '<section class="analysis-card"><h2>인사이트</h2><p class="analysis-muted">기록이 쌓이면 주간 볼륨, 개인 기록, 연속 운동을 보여드려요.</p></section>';
+      container.innerHTML = '<section class="analysis-card"><h2>인사이트</h2><p class="analysis-muted">기록이 쌓이면 주간 볼륨과 연속 운동을 보여드려요.</p></section>';
       return;
     }
     const weeks = weeklyVolume(sessions);
@@ -326,8 +326,8 @@
     const metricsHtml = metrics.length ? `
       <h3>체중 변화</h3>
       <div class="history-list">${metrics.slice().reverse().map((item) => `
-        <div><span>${escapeHtml(item.dateKey)}</span><strong>${item.weight}kg</strong><small>${item.bodyFat ? `체지방 ${item.bodyFat}%` : ''}</small></div>`).join('')}
-      </div>` : '<p class="analysis-muted">설정에서 체중을 기록하면 변화 추이를 보여드려요.</p>';
+        <div><span>${escapeHtml(item.dateKey)}</span><strong>${item.weight}kg</strong><small>${[item.muscle ? `골격근 ${item.muscle}kg` : '', item.bodyFat ? `체지방 ${item.bodyFat}%` : ''].filter(Boolean).join(' · ')}</small></div>`).join('')}
+      </div>` : '<p class="analysis-muted">인바디 분석으로 기록하면 체중·골격근량 변화 추이를 보여드려요.</p>';
     container.innerHTML = `
       <section class="analysis-card">
         <div class="analysis-card-head"><h2>최근 8주 볼륨</h2><strong>${streak}일 연속</strong></div>
@@ -338,12 +338,7 @@
         ${goalHtml}
         ${metricsHtml}
       </section>
-      <section class="analysis-card">
-        <h2>개인 기록</h2>
-        <div class="history-list">${prs.map(([name, pr]) => `
-          <div><span>${escapeHtml(name)}</span><strong>${window.JHP.weightToDisplay(pr.weight)}${window.JHP.getSettings().weightUnit} × ${pr.reps}회</strong><small>${escapeHtml(pr.dateKey)} · 추정 1RM ${window.JHP.weightToDisplay(pr.estimated)}${window.JHP.getSettings().weightUnit}</small></div>`).join('')}
-        </div>
-      </section>`;
+`;
   }
 
   function exportCsv() {
