@@ -1495,3 +1495,6 @@ body{padding-bottom:0!important;min-height:0}
 .diet-mode-chips button.active{background:#3a1114;border-color:#e50914;color:#fff}
 
 .inbody-line{color:#ccc;line-height:1.6;margin:6px 0}
+
+.inbody-guide{margin:12px 0 4px;padding-left:20px;color:#bbb;line-height:1.7;font-size:.9rem}
+.inbody-guide strong{color:#fff}
