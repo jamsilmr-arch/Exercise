@@ -1324,3 +1324,46 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .diet-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .diet-modes button{border:1px solid #444;border-radius:12px;background:#222;color:#fff;padding:14px 8px;font-weight:800;cursor:pointer}
 .diet-modes button.active{border-color:#e50914;background:rgba(229,9,20,.18);color:#ffb3b8}
+
+/* 운동 상세: 정확한 명칭 + 동작 데모, 세트 행 줄바꿈 방지 */
+.exercise-visual{height:auto;min-height:230px;padding:34px 16px 18px;align-content:center;gap:8px}
+.exercise-visual-brand{position:absolute;top:12px;left:0;right:0;color:var(--primary);font-family:'Edwardian Script ITC','Pinyon Script',cursive;font-size:1.7rem}
+.exercise-visual strong{font-size:clamp(1.6rem,7vw,2.4rem);line-height:1.15;word-break:keep-all}
+.exercise-visual small{color:var(--text-sub)}
+.exercise-video-link{justify-self:center;margin-top:6px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-weight:800;text-decoration:none}
+.demo-figure{position:relative;width:90px;height:96px;margin:6px auto 2px}
+.demo-figure i{position:absolute;display:block;background:#f5f5f5;border-radius:999px}
+.demo-head{width:20px;height:20px;left:35px;top:2px}
+.demo-body{width:10px;height:42px;left:40px;top:24px;transform-origin:top center}
+.demo-arm{width:8px;height:38px;left:41px;top:28px;transform-origin:top center;background:#ffb3b8}
+.demo-leg{width:9px;height:42px;left:40px;top:62px;transform-origin:top center}
+.demo-bar{width:74px;height:6px;left:8px;top:30px;background:#e50914}
+.pattern-squat .demo-figure{animation:demoSquat 1.6s ease-in-out infinite}
+.pattern-press .demo-arm,.pattern-extension .demo-arm{animation:demoPress 1.4s ease-in-out infinite}
+.pattern-pull .demo-arm,.pattern-curl .demo-arm{animation:demoPull 1.4s ease-in-out infinite}
+.pattern-raise .demo-arm{animation:demoRaise 1.6s ease-in-out infinite}
+.pattern-hinge .demo-body{animation:demoHinge 1.8s ease-in-out infinite}
+.pattern-leg .demo-leg{animation:demoLeg 1.5s ease-in-out infinite}
+.pattern-calf .demo-figure{animation:demoCalf 1.2s ease-in-out infinite}
+.pattern-core .demo-body{animation:demoCore 1.6s ease-in-out infinite}
+@keyframes demoSquat{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+@keyframes demoPress{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-75deg)}}
+@keyframes demoPull{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(20deg)}}
+@keyframes demoRaise{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-85deg)}}
+@keyframes demoHinge{0%,100%{transform:rotate(0)}50%{transform:rotate(48deg)}}
+@keyframes demoLeg{0%,100%{transform:rotate(0)}50%{transform:rotate(-55deg)}}
+@keyframes demoCalf{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes demoCore{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(28deg)}}
+.set-row{box-sizing:border-box;width:100%;max-width:100%}
+.set-row label{min-width:0}
+.set-row input{box-sizing:border-box;min-width:0}
+.set-row.top-row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 54px 38px 24px;gap:6px;padding:12px 8px}
+.set-row.warmup-row{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 38px 24px;gap:6px;padding:12px 8px}
+.set-check{width:38px;height:38px;flex:none}
+.set-delete{height:38px;padding:0}
+@media (max-width:420px){
+  .set-row.top-row{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 48px 34px 20px;gap:5px;padding:10px 6px}
+  .set-row.warmup-row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 34px 20px;gap:5px;padding:10px 6px}
+  .set-rir{font-size:.74rem}
+  .set-check{width:34px;height:34px}
+}
