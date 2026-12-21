@@ -1367,3 +1367,10 @@ body.sheet-open .bottom-nav { visibility: hidden; }
   .set-rir{font-size:.74rem}
   .set-check{width:34px;height:34px}
 }
+
+/* 종목 카드: 상하 버튼을 X 왼쪽에 가로 정렬 */
+.workout-exercise-card{display:flex;align-items:center;gap:8px}
+.exercise-main{flex:1;min-width:0}
+.exercise-order-actions{display:flex;flex-direction:row;align-items:center;gap:6px;flex:none}
+.exercise-order-actions button{width:40px;height:40px}
+.exercise-visual{min-height:0}

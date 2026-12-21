@@ -289,7 +289,6 @@
       return `
         <div class="workout-exercise-card">
           <button class="exercise-main" type="button" data-exercise-index="${index}">
-            <span class="exercise-thumb" aria-hidden="true">${escapeHtml(exercise.name)}</span>
             <span class="exercise-card-text">
               <strong>${escapeHtml(exercise.name)}</strong>
               <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
@@ -387,9 +386,8 @@
       <section class="exercise-detail-head">
         <div class="exercise-visual pattern-${exercisePattern(exercise)}">
           <span class="exercise-visual-brand">JHP</span>
-          <div class="demo-figure" aria-hidden="true"><i class="demo-head"></i><i class="demo-body"></i><i class="demo-arm"></i><i class="demo-leg"></i><i class="demo-bar"></i></div>
           <strong>${escapeHtml(exercise.name)}</strong>
-          <small>${escapeHtml(exerciseEquipment(exercise))} · 동작 반복 재생</small>
+          <small>${escapeHtml(exerciseEquipment(exercise))}</small>
           <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 ${escapeHtml(exercise.name)} 영상 보기</a>
         </div>
         <h2>${escapeHtml(exercise.name)}</h2>
