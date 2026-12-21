@@ -977,26 +977,10 @@
   window.startCardioWizard = () => $('#btn-cardio-setting')?.click();
   window.forceExitWorkout = () => $('#btn-workout-back')?.click();
 
-  function checkReminder() {
-    const settings = window.JHP.getSettings();
-    if (!settings.reminderEnabled) return;
-    const today = window.JHP.todayKey();
-    if (window.JHP.readState('lastReminderDate', null) === today) return;
-    if (window.JHP.getSessions().some((session) => session.dateKey === today)) return;
-    const [hour, minute] = String(settings.reminderTime || '18:00').split(':').map(Number);
-    const now = new Date();
-    if (now.getHours() * 60 + now.getMinutes() < hour * 60 + minute) return;
-    window.JHP.writeState('lastReminderDate', today);
-    window.JHP.toast('오늘 운동 목표를 확인해보세요.');
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('JHP', { body: '오늘 운동 목표를 확인해보세요.' });
-    }
-  }
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     renderHome();
-    checkReminder();
     await window.JHP.authReady;
     homeDataLoaded = true;
     renderHome();
