@@ -536,10 +536,24 @@
       const catalog = catalogAll
         .filter((item) => selectedMuscle === '전체' || item.muscle === selectedMuscle)
         .filter((item) => !query || item.name.includes(query));
-      $('#replace-list').innerHTML = catalog.length ? catalog.map((item) => `
+      const keywords = ['프레스', '로우', '컬', '레이즈', '풀다운', '풀업', '스쿼트', '데드리프트', '익스텐션', '플라이', '푸시다운', '쓰러스트'];
+      const score = (item) => keywords.filter((word) => exercise.name.includes(word) && item.name.includes(word)).length * 2
+        + (exercise.name.split(' ')[0] === item.name.split(' ')[0] ? 1 : 0);
+      const recommended = catalogAll
+        .filter((item) => item.muscle === exercise.muscle && (!query || item.name.includes(query)))
+        .sort((a, b) => score(b) - score(a))
+        .slice(0, 3);
+      const row = (item, badge = '') => `
         <button type="button" class="replace-row" data-replace-name="${escapeHtml(item.name)}">
-          <span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.muscle)}</small>
-        </button>`).join('') : '<p class="set-empty">해당 부위 종목이 없습니다.</p>';
+          <span>${escapeHtml(item.name)}${badge}</span><small>${escapeHtml(item.muscle)} · 같은 부위</small>
+        </button>`;
+      const showRecommended = recommended.length && (selectedMuscle === '전체' || selectedMuscle === exercise.muscle);
+      $('#replace-list').innerHTML = (showRecommended
+        ? `<p class="replace-recommend-title">추천 종목 · ${escapeHtml(exercise.muscle)} 같은 부위</p>`
+          + recommended.map((item) => row(item, ' <span class="replace-badge">추천</span>')).join('')
+          + '<p class="replace-recommend-title">전체 종목</p>'
+        : '')
+        + (catalog.length ? catalog.map((item) => row(item)).join('') : '<p class="set-empty">해당 부위 종목이 없습니다.</p>');
       $$('#replace-list [data-replace-name]').forEach((button) => button.addEventListener('click', () => {
         const next = catalogAll.find((item) => item.name === button.dataset.replaceName);
         if (!next) return;

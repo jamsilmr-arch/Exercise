@@ -1435,3 +1435,6 @@ body{padding-bottom:0!important;min-height:0}
 .replace-scope{display:flex;gap:18px;margin:12px 2px}
 .replace-scope label{display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer}
 .replace-scope input{width:20px;height:20px;accent-color:#e50914}
+
+.replace-recommend-title{margin:14px 2px 8px;color:#ffb3b8;font-weight:800;font-size:.9rem}
+.replace-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e50914;color:#fff;font-size:.72rem;font-weight:800;vertical-align:middle}
