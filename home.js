@@ -297,8 +297,7 @@
         <div class="workout-exercise-card">
           <button class="exercise-main" type="button" data-exercise-index="${index}">
             <span class="exercise-card-text">
-              <strong>${escapeHtml(exercise.name)}</strong>
-              <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
+                  <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
             </span>
             <span class="exercise-card-arrow">›</span>
           </button>
@@ -401,8 +400,6 @@
       <section class="exercise-detail-head">
         <div class="exercise-visual pattern-${exercisePattern(exercise)}">
           <span class="exercise-visual-brand">JHP</span>
-          <strong>${escapeHtml(exercise.name)}</strong>
-          <small>${escapeHtml(exerciseEquipment(exercise))}</small>
           <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 ${escapeHtml(exercise.name)} 영상 보기</a>
         </div>
         <h2>${escapeHtml(exercise.name)}</h2>
@@ -412,9 +409,6 @@
           <button type="button" data-exercise-action="replace">종목 교체</button>
           <button type="button" data-exercise-action="superset" class="${exercise.supersetGroup ? 'active' : ''}">${exercise.supersetGroup ? '슈퍼세트 해제' : '슈퍼세트'}</button>
           <button type="button" data-exercise-action="drop">드롭 세트</button>
-          <button type="button" data-exercise-action="unit">${unit === 'kg' ? 'lbs로 보기' : 'kg로 보기'}</button>
-          <button type="button" data-exercise-action="routine">루틴 편집</button>
-          <button type="button" data-exercise-action="plate">플레이트 계산</button>
           <button type="button" data-exercise-action="delete">종목 삭제</button>
         </div>
       </section>
