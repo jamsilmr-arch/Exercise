@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jhp-v45';
+const CACHE_NAME = 'jhp-v46';
 const CORE_FILES = [
   './',
   'index.html',
@@ -16,6 +16,7 @@ const CORE_FILES = [
   'home.js','diet.js',
   'routine.js',
   'analysis.js',
+  'inbody.js',
   'settings.js',
   'manifest.webmanifest',
   'icon.svg'
