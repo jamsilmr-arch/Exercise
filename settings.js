@@ -213,3 +213,64 @@
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-faq')?.addEventListener('click', () => window.JHP.openBottomSheet('sheet-faq'));
 });
+
+/* 버전 확인 / 업데이트 */
+async function currentAppVersion() {
+  try {
+    const keys = await caches.keys();
+    const versions = keys.map((key) => Number((key.match(/jhp-v(\d+)/) || [])[1])).filter(Boolean);
+    return versions.length ? Math.max(...versions) : null;
+  } catch { return null; }
+}
+async function checkAppVersion(manual = false) {
+  const desc = document.getElementById('version-desc');
+  const current = await currentAppVersion();
+  if (desc && current) desc.textContent = `현재 버전 v${current}`;
+  try {
+    const response = await fetch(`service-worker.js?check=${Date.now()}`, { cache: 'no-store' });
+    const text = await response.text();
+    const latest = Number((text.match(/jhp-v(\d+)/) || [])[1]) || null;
+    if (!latest) throw new Error('version not found');
+    if (current && latest > current) {
+      if (desc) desc.textContent = `새 버전 v${latest} 사용 가능 · 눌러서 업데이트`;
+      return { current, latest, updateAvailable: true };
+    }
+    if (desc) desc.textContent = `현재 버전 v${latest} · 최신 버전입니다`;
+    if (manual) window.JHP.toast('최신 버전을 사용 중이에요.');
+    return { current: current || latest, latest, updateAvailable: false };
+  } catch {
+    if (desc) desc.textContent = current ? `현재 버전 v${current}` : '버전을 확인할 수 없어요';
+    if (manual) window.JHP.toast('버전 확인에 실패했어요. 네트워크를 확인해주세요.');
+    return { current, latest: null, updateAvailable: false };
+  }
+}
+async function applyAppUpdate() {
+  window.JHP.toast('업데이트를 적용하고 있어요…');
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration) {
+      await registration.update();
+      const worker = registration.installing || registration.waiting;
+      if (worker) {
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, 8000);
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'activated' || worker.state === 'redundant') { clearTimeout(timer); resolve(); }
+          });
+        });
+      }
+    }
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+  } catch { /* reload anyway */ }
+  location.reload();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  checkAppVersion(false);
+  document.getElementById('btn-version')?.addEventListener('click', async () => {
+    const result = await checkAppVersion(true);
+    if (result.updateAvailable && confirm(`새 버전 v${result.latest}이 있습니다. 지금 업데이트할까요?`)) {
+      applyAppUpdate();
+    }
+  });
+});
