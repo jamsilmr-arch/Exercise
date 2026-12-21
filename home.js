@@ -378,6 +378,15 @@
     if (/레터럴 레이즈|컬|익스텐션|푸시다운|플라이|펙덱|페이스 풀|카프|슬라이스|크런치|싯업|리스트/.test(n)) return 60;
     return 90;
   }
+  function canSuperset(exercise) {
+    // 다음 종목이 있어야 묶을 수 있고, 고중량 복합관절은 슈퍼세트에서 제외
+    if (currentExerciseIndex >= draft.exercises.length - 1 && !exercise.supersetGroup) return false;
+    return !/스쿼트|데드리프트|벤치 프레스|바벨 로우/.test(exercise.name);
+  }
+  function canDropSet(exercise) {
+    // 핀/덤벨로 빠르게 무게를 줄일 수 있는 머신·케이블·덤벨 고립 종목만
+    return /머신|케이블|덤벨|펙덱|레터럴|컬|익스텐션|푸시다운|플라이|레그 프레스|레그 컬|카프|페이스 풀|풀오버|크로스오버|킥백|어브덕션|어덕션/.test(exercise.name);
+  }
   function renderExerciseDetail() {
     if (!draft) return;
     const exercise = draft.exercises[currentExerciseIndex];
@@ -407,8 +416,8 @@
         ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
         <div class="exercise-actions">
           <button type="button" data-exercise-action="replace">종목 교체</button>
-          <button type="button" data-exercise-action="superset" class="${exercise.supersetGroup ? 'active' : ''}">${exercise.supersetGroup ? '슈퍼세트 해제' : '슈퍼세트'}</button>
-          <button type="button" data-exercise-action="drop">드롭 세트</button>
+          ${canSuperset(exercise) ? `<button type="button" data-exercise-action="superset" class="${exercise.supersetGroup ? 'active' : ''}">${exercise.supersetGroup ? '슈퍼세트 해제' : '슈퍼세트'}</button>` : ''}
+          ${canDropSet(exercise) ? '<button type="button" data-exercise-action="drop">드롭 세트</button>' : ''}
           <button type="button" data-exercise-action="delete">종목 삭제</button>
         </div>
       </section>
