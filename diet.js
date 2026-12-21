@@ -40,7 +40,7 @@
   function render() {
     const todayMeals = meals().filter((m) => m.dateKey === window.JHP.todayKey());
     const t = totals(todayMeals); const goal = targets();
-    $('#diet-mode-label').textContent = MODES[mode()].label;
+    $('#diet-mode-label').textContent = dietDataLoaded ? MODES[mode()].label : '';
     [['protein','단백질'],['carbs','탄수화물'],['fat','지방']].forEach(([key]) => {
       const remain = Math.round(goal[key] - t[key]);
       $(`#diet-remain-${key}`).textContent = remain >= 0 ? `${remain}g 남음` : `${Math.abs(remain)}g 초과`;
@@ -48,7 +48,7 @@
       $(`#diet-fill-${key}`).style.width = Math.min(100, goal[key] ? t[key] / goal[key] * 100 : 0) + '%';
     });
     document.querySelectorAll('[data-diet-mode]').forEach((b) =>
-      b.classList.toggle('active', b.dataset.dietMode === mode()));
+      b.classList.toggle('active', dietDataLoaded && b.dataset.dietMode === mode()));
     const p = window.JHP.getProfile();
     const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
     const profileBtn = $('#btn-diet-profile-open');
