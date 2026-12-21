@@ -757,29 +757,43 @@
     draft = null;
     stopRestTimer();
     renderSummary(session);
-    if (coaching.length) {
-      renderCoaching(session);
-      window.JHP.switchView('view-coaching');
-    } else {
-      window.JHP.switchView('view-summary');
-    }
+    renderFeedback(session);
+    window.JHP.switchView('view-summary');
     renderHome();
   }
 
   function renderSummary(session) {
-    const completedExercises = session.exercises.filter((exercise) => exercise.sets.some((set) => set.done)).length;
+    const done = session.exercises.map((exercise) => ({
+      exercise,
+      sets: exercise.sets.filter((set) => set.done && (set.type === 'top' || set.type === 'main'))
+    })).filter((item) => item.sets.length);
+    const totalSets = done.reduce((sum, item) => sum + item.sets.length, 0);
+    const [, month, day] = session.dateKey.split('-');
+    const banner = session.conditionScore >= 3
+      ? '무리없이 해냈고, 강도가 딱 알맞았어요!'
+      : '컨디션이 낮은 날에도 끝까지 해냈어요. 다음 운동은 강도를 조금 낮출게요.';
     $('#summary-render-area').innerHTML = `
-      <section class="summary-card">
-        <p>${escapeHtml(session.dateKey)} · ${escapeHtml(session.dayLabel)}</p>
-        <div class="summary-grid">
-          <div><strong>${session.totalSets}</strong><span>완료 세트</span></div>
-          <div><strong>${Math.round(session.totalVolume).toLocaleString()}</strong><span>총 볼륨 kg</span></div>
-          <div><strong>${formatTime(session.durationSeconds)}</strong><span>소요 시간</span></div>
-          <div><strong>${completedExercises}</strong><span>완료 종목</span></div>
-        </div>
-        <p class="summary-condition">컨디션 ${session.conditionScore}점${session.soreness?.length ? ` · 근육통 ${escapeHtml(session.soreness.join(', '))}` : ''}</p>
-        ${session.coaching?.length ? `<p class="summary-coaching">코칭 ${session.coaching.length}건 · 다음 세션 조정 ${session.coaching.filter((item) => item.action === 'reduce').length}건</p>` : ''}
-      </section>`;
+      <div class="summary-head"><strong>${Number(month)}월 ${Number(day)}일</strong><span>${done.length}개 운동 · ${totalSets}세트</span></div>
+      <p class="summary-banner">${banner}</p>
+      ${done.map(({ exercise, sets }) => `
+        <section class="summary-exercise">
+          <div class="summary-exercise-head"><strong>${escapeHtml(exercise.name)}</strong><span>${sets.length}세트</span></div>
+          <div class="summary-set-grid">
+            <span class="summary-set-label">중량 (kg)</span>${sets.map((set) => `<span>${escapeHtml(set.weight)}</span>`).join('')}
+            <span></span>${sets.map(() => '<span class="summary-dot">·</span>').join('')}
+            <span class="summary-set-label">횟수 (회)</span>${sets.map((set) => `<span>${escapeHtml(set.reps)}</span>`).join('')}
+          </div>
+        </section>`).join('')}`;
+  }
+
+  function renderFeedback(session) {
+    const muscles = [...new Set(session.exercises.filter((e) => e.sets.some((set) => set.done)).map((e) => e.muscle))];
+    const byMuscle = new Map((session.coaching || []).map((item) => [item.muscle, item]));
+    $('#feedback-render-area').innerHTML = muscles.map((muscle) => {
+      const item = byMuscle.get(muscle);
+      const state = !item ? ['유지', 'keep'] : item.changePercent >= 3 ? ['증가', 'up'] : item.changePercent <= -3 ? ['감소', 'down'] : ['유지', 'keep'];
+      return `<div class="feedback-row"><span>${escapeHtml(muscle)}</span><span class="feedback-badge ${state[1]}">${state[0]}</span></div>`;
+    }).join('') || '<p class="set-empty">비교할 부위가 없습니다.</p>';
   }
 
   let coachingQueue = [];
@@ -859,7 +873,8 @@
       coachingIndex += 1;
       renderCoachingCard();
     });
-    $('#btn-summary-home').addEventListener('click', () => {
+    $('#btn-summary-next').addEventListener('click', () => window.JHP.switchView('view-feedback'));
+    $('#btn-feedback-home').addEventListener('click', () => {
       renderHome();
       window.JHP.switchView('view-home');
     });
