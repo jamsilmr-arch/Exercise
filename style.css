@@ -1391,3 +1391,8 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .rest-card-main{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .rest-card-main>strong{font-size:2.6rem;color:#ff8b93;letter-spacing:.02em}
 .rest-card-main button{border:0;background:transparent;color:#ff8b93;font-size:1.5rem;font-weight:900;cursor:pointer;padding:6px 10px}
+
+/* 1주차 Day 1~7 일곱 칸 */
+#home-week-blocks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#home-week-blocks .wb-item{min-width:0;padding:10px 2px;text-align:center}
+#home-week-blocks .day-rest-text{display:block;font-size:.68rem}
