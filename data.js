@@ -238,7 +238,7 @@
       '패션근육 루틴',
       ['패션근육', '미니멀리스트', '남성'],
       '어깨, 가슴, 등, 팔의 시각적 균형을 우선하는 루틴입니다.',
-      [upperA('Day 1'), lowerA('Day 2'), upperB('Day 3'), rest()],
+      [upperA('Day 1'), rest(), lowerA('Day 2'), rest(), upperB('Day 3'), rest(2)],
       0
     ),
     rt_2_full: routine(
