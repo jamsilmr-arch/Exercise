@@ -141,11 +141,12 @@
       return;
     }
     const plan = window.JHP.getPlanState(routine);
+    const cycleWeeks = window.JHP.getRoutineSettings().cycleWeeks;
     container.innerHTML = `
       <section class="analysis-card">
-        <div class="analysis-card-head"><h2>블록 진행 상황</h2><strong>${plan.percent}%</strong></div>
-        <p class="analysis-muted">${escapeHtml(routine.title)} · ${plan.isDeload ? '디로딩 주' : `${plan.week}주차`} · 완료 ${plan.completed}/${plan.totalPlanned}회</p>
-        <div class="analysis-progress"><span style="width:${plan.percent}%"></span></div>
+        <div class="analysis-card-head"><h2>블록 진행 상황</h2><strong>${cycleWeeks ? `${plan.percent}%` : `${plan.week}주차`}</strong></div>
+        <p class="analysis-muted">${escapeHtml(routine.title)} · ${plan.isDeload ? '디로딩 주' : `${plan.week}주차`} · 완료 ${plan.progress.completedSessions}${cycleWeeks ? `/${plan.totalPlanned}` : ''}회${cycleWeeks ? ` · 디로딩까지 ${plan.isDeload ? '진행 중' : `${Math.max(0, plan.totalPlanned - plan.completed)}회`}` : ' · 디로딩 없음'}</p>
+        <div class="analysis-progress"><span style="width:${cycleWeeks ? plan.percent : 0}%"></span></div>
       </section>`;
   }
 
