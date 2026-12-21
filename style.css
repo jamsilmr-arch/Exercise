@@ -1374,3 +1374,20 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .exercise-order-actions{display:flex;flex-direction:row;align-items:center;gap:6px;flex:none}
 .exercise-order-actions button{width:40px;height:40px}
 .exercise-visual{min-height:0}
+
+/* 가이드형 세트 입력: RIR 고정, 중량·횟수만 입력 */
+.set-pill{display:inline-block;margin:0;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-size:.9rem}
+.set-pill.warmup-pill{background:#2f6fed}
+.set-pill.main-pill{background:#7c4dff}
+.previous-top-line{display:flex;justify-content:space-between;gap:12px;margin:10px 2px;color:var(--text-sub);font-size:.9rem}
+.previous-top-line span{color:#fff;font-weight:700}
+.set-row{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 42px 24px!important}
+.set-rir{color:#fff}
+.add-main-set{display:block;margin:14px auto 0;padding:14px 34px;border:0;border-radius:14px;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;font-weight:800;cursor:pointer}
+.rest-card{margin:18px 0;padding:16px;border:1px solid #2c2c2c;border-radius:16px;background:#151515;text-align:left}
+.rest-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rest-card-head button{border:0;background:#262626;color:#fff;border-radius:999px;padding:7px 11px;font-weight:700;cursor:pointer}
+.rest-card small{color:var(--text-sub)}
+.rest-card-main{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.rest-card-main>strong{font-size:2.6rem;color:#ff8b93;letter-spacing:.02em}
+.rest-card-main button{border:0;background:transparent;color:#ff8b93;font-size:1.5rem;font-weight:900;cursor:pointer;padding:6px 10px}
