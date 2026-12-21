@@ -1396,3 +1396,23 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 #home-week-blocks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 #home-week-blocks .wb-item{min-width:0;padding:10px 2px;text-align:center}
 #home-week-blocks .day-rest-text{display:block;font-size:.68rem}
+
+/* 운동 종료 요약·퍼포먼스 피드백 */
+.summary-head{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px}
+.summary-head strong{font-size:1.15rem}
+.summary-head span{color:var(--text-sub)}
+.summary-banner{margin:0 0 16px;padding:14px 16px;border-radius:12px;background:linear-gradient(90deg,#2f6fed,#7c4dff);color:#fff;font-weight:700}
+.summary-exercise{margin-bottom:12px;padding:16px;border:1px solid #2c2c2c;border-radius:16px;background:#1b1b1b}
+.summary-exercise-head{display:flex;justify-content:space-between;margin-bottom:14px}
+.summary-exercise-head span{color:var(--text-sub)}
+.summary-set-grid{display:grid;grid-template-columns:74px repeat(auto-fit,minmax(34px,1fr));gap:6px 10px;align-items:center;text-align:center}
+.summary-set-label{color:var(--text-sub);font-size:.85rem;text-align:left}
+.summary-dot{color:#666}
+.feedback-area{text-align:center}
+.feedback-eyebrow{color:#fff;font-weight:800}
+.feedback-title{margin:34px 0 8px;font-size:1.45rem}
+.feedback-sub,.feedback-note{color:var(--text-sub)}
+#feedback-render-area{margin:30px 0;text-align:left}
+.feedback-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:18px;border-radius:14px;background:#1f1f1f}
+.feedback-badge{padding:7px 14px;border-radius:9px;color:#fff;font-weight:800}
+.feedback-badge.up{background:#2f6fed}.feedback-badge.down{background:#e5484d}.feedback-badge.keep{background:#6b7280}
