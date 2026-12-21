@@ -6,8 +6,10 @@
     const profile = window.JHP.getProfile();
     const settings = window.JHP.getSettings();
 
-    $('#set-profile-name').textContent = user?.displayName ? `${user.displayName} 님` : '사용자 님';
-    $('#set-profile-email').textContent = user?.email || '로그인이 필요해요';
+    if (user) {
+      $('#set-profile-name').textContent = user.displayName ? `${user.displayName} 님` : '사용자 님';
+      $('#set-profile-email').textContent = user.email || '';
+    }
     $('#account-card').hidden = !user;
 
     const infoParts = [];
