@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jhp-v52';
+const CACHE_NAME = 'jhp-v53';
 const CORE_FILES = [
   './',
   'index.html',
@@ -37,6 +37,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).pathname.endsWith('service-worker.js')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -47,3 +48,5 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(event.request))
   );
 });
+
+self.addEventListener('message', (event) => { if (event.data?.type === 'SKIP_WAITING') self.skipWaiting(); });

@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* 버전 확인 / 업데이트 */
 /* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 52;
+const APP_VERSION = 53;
 async function currentAppVersion() {
   return APP_VERSION;
 }
@@ -208,33 +208,33 @@ async function checkAppVersion(manual = false) {
     return { current, latest: null, updateAvailable: false };
   }
 }
-async function applyAppUpdate() {
+async function applyAppUpdate(latest) {
   window.JHP.toast('업데이트를 적용하고 있어요…');
   try {
     const registration = await navigator.serviceWorker?.getRegistration();
     if (registration) {
+      const changed = new Promise((resolve) => {
+        const timer = setTimeout(resolve, 10000);
+        navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(timer); resolve(); }, { once: true });
+      });
       await registration.update();
       const worker = registration.installing || registration.waiting;
-      if (worker) {
-        await new Promise((resolve) => {
-          const timer = setTimeout(resolve, 8000);
-          worker.addEventListener('statechange', () => {
-            if (worker.state === 'activated' || worker.state === 'redundant') { clearTimeout(timer); resolve(); }
-          });
-        });
-      }
+      if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
+      await changed;
     }
     const keys = await caches.keys();
     await Promise.all(keys.map((key) => caches.delete(key)));
   } catch { /* reload anyway */ }
-  location.reload();
+  const url = new URL(location.href);
+  url.searchParams.set('v', latest || Date.now());
+  location.replace(url.toString());
 }
 document.addEventListener('DOMContentLoaded', () => {
   checkAppVersion(false);
   document.getElementById('btn-version')?.addEventListener('click', async () => {
     const result = await checkAppVersion(true);
     if (result.updateAvailable && confirm(`새 버전 v${result.latest}이 있습니다. 지금 업데이트할까요?`)) {
-      applyAppUpdate();
+      applyAppUpdate(result.latest);
     }
   });
 });
