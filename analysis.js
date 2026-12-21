@@ -258,11 +258,6 @@
   }
 
   function bindAnalysisFilters() {
-    $$('[data-period]').forEach((button) => button.addEventListener('click', () => {
-      periodDays = Number(button.dataset.period);
-      $$('[data-period]').forEach((item) => item.classList.toggle('active', item === button));
-      renderAll();
-    }));
     $$('.filter-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const muscle = chip.textContent.trim();

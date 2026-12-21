@@ -1,10 +1,11 @@
-const CACHE_NAME = 'jhp-v36';
+const CACHE_NAME = 'jhp-v37';
 const CORE_FILES = [
   './',
   'index.html',
   'home.html',
   'routine.html',
   'analysis.html',
+  'diet.html',
   'settings.html',
   'style.css',
   'data.js',

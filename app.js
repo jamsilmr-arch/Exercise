@@ -332,7 +332,7 @@
     return next;
   }
   function applyTheme(theme = getSettings().theme) {
-    document.body?.classList.toggle('light-theme', theme === 'light');
+    document.body?.classList.remove('light-theme');
   }
 
   function getBodyMetrics() {
@@ -501,6 +501,7 @@
       ['home', '홈', '⌂', 'home.html'],
       ['routine', '루틴', '▦', 'routine.html'],
       ['analysis', '분석', '▥', 'analysis.html'],
+      ['diet', '식단', '🍽', 'diet.html'],
       ['settings', '설정', '⚙', 'settings.html']
     ];
     const nav = document.createElement('nav');

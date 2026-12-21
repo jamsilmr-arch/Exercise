@@ -55,15 +55,6 @@
         </div>
 
 
-        <section class="diet-card" aria-label="오늘 식단">
-          <div class="diet-head"><strong>오늘 식단 · <span id="diet-mode-label">린매스업</span></strong><span><button id="btn-diet-profile-open" class="secondary-btn" type="button" hidden>내 정보 입력하기</button> <button id="btn-diet-open" class="secondary-btn" type="button">기록하기</button></span></div>
-          <div class="diet-macro"><div><span>단백질</span><strong id="diet-remain-protein">-</strong></div><small id="diet-target-protein"></small></div>
-          <div class="diet-bar protein"><span id="diet-fill-protein"></span></div>
-          <div class="diet-macro"><div><span>탄수화물</span><strong id="diet-remain-carbs">-</strong></div><small id="diet-target-carbs"></small></div>
-          <div class="diet-bar"><span id="diet-fill-carbs"></span></div>
-          <div class="diet-macro"><div><span>지방</span><strong id="diet-remain-fat">-</strong></div><small id="diet-target-fat"></small></div>
-          <div class="diet-bar fat"><span id="diet-fill-fat"></span></div>
-        </section>
 
         <div class="cardio-banner" id="cardio-banner-card" hidden>
           <button class="cb-close" id="btn-cardio-close" type="button" aria-label="유산소 안내 닫기">✕</button>
@@ -276,38 +267,10 @@
   </div>
 
 
-<div id="diet-profile-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="내 정보 입력">
-    <div class="sheet-panel">
-      <div class="sheet-head"><div><small>식단</small><h2>내 정보 입력하기</h2></div>
-      <button class="sheet-close" type="button" data-close-sheet="diet-profile-sheet" aria-label="닫기">×</button></div>
-      <p class="diet-empty">한 번 입력하면 이후 수정은 설정 &gt; 나의 정보에서 할 수 있어요.</p>
-    </div>
-  </div>
-
-    <div id="diet-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="식단 기록">
-    <div class="sheet-panel">
-      <div class="sheet-head"><div><small>식단</small><h2>먹은 음식 추가</h2></div>
-      <button class="sheet-close" type="button" data-close-sheet="diet-sheet" aria-label="닫기">×</button></div>
-      <h3 class="diet-list-title">먹은 음식 추가</h3>
-      <div id="diet-favorites" class="diet-chips"></div>
-      <label class="form-label">음식 이름 (선택)</label>
-      <input id="diet-name" class="form-input" type="text" placeholder="예: 닭가슴살 덮밥">
-      <div class="form-grid">
-        <div><label class="form-label">단백질 (g)</label><input id="diet-input-protein" class="form-input" type="number" inputmode="decimal" min="0"></div>
-        <div><label class="form-label">탄수화물 (g)</label><input id="diet-input-carbs" class="form-input" type="number" inputmode="decimal" min="0"></div>
-        <div><label class="form-label">지방 (g)</label><input id="diet-input-fat" class="form-input" type="number" inputmode="decimal" min="0"></div>
-      </div>
-      <label class="diet-check"><input id="diet-save-fav" type="checkbox"> 즐겨찾기에 저장</label>
-      <button id="diet-add" class="primary-btn full-btn" type="button">추가하기</button>
-      <h3 class="diet-list-title">오늘 기록</h3>
-      <div id="diet-list"></div>
-    </div>
-  </div>
-  <script src="firebase-init.js"></script>
+<script src="firebase-init.js"></script>
   <script src="data.js"></script>
   <script src="coaching.js"></script>
   <script src="app.js"></script>
   <script src="home.js"></script>
-  <script src="diet.js"></script>
 </body>
 </html>

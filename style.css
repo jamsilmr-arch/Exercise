@@ -1440,3 +1440,8 @@ body{padding-bottom:0!important;min-height:0}
 .replace-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e50914;color:#fff;font-size:.72rem;font-weight:800;vertical-align:middle}
 
 .exercise-video-link{white-space:nowrap}
+
+/* 분석 개인 기록 줄바꿈 방지 */
+#analysis-insights .analysis-row,#analysis-insights .pr-row,.growth-row,.preview-row{flex-wrap:nowrap}
+#analysis-insights span,#analysis-insights strong,.growth-row span{white-space:nowrap}
+.bottom-nav .nav-item{flex:1}
