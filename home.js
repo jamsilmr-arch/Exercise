@@ -421,7 +421,7 @@
       <section class="exercise-detail-head">
         <div class="exercise-visual pattern-${exercisePattern(exercise)}">
           <strong class="exercise-visual-name">${escapeHtml(exercise.name)}</strong>
-          <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 ${escapeHtml(exercise.name)} 영상 보기</a>
+          <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 영상 보기</a>
         </div>
         <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
         ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
