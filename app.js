@@ -364,7 +364,8 @@
       weightUnit: 'kg', warmupEnabled: true, warmupSetsDefault: null, coachingEnabled: true,
       theme: 'dark', weeklySessionGoal: 3, reminderEnabled: false, reminderTime: '18:00',
       ...readState('settings', {}),
-      weightUnit: 'kg', coachingEnabled: true, theme: 'dark'
+      weightUnit: 'kg', coachingEnabled: true, theme: 'dark',
+      weeklySessionGoal: Number(getProfile().frequency) || 3
     };
   }
   function saveSettings(settings) {
