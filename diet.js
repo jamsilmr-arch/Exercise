@@ -40,7 +40,6 @@
   function render() {
     const todayMeals = meals().filter((m) => m.dateKey === window.JHP.todayKey());
     const t = totals(todayMeals); const goal = targets();
-    $('#diet-mode-label').textContent = dietDataLoaded ? MODES[mode()].label : '';
     [['protein','단백질'],['carbs','탄수화물'],['fat','지방']].forEach(([key]) => {
       const remain = Math.round(goal[key] - t[key]);
       $(`#diet-remain-${key}`).textContent = remain >= 0 ? `${remain}g 남음` : `${Math.abs(remain)}g 초과`;
