@@ -14,6 +14,9 @@
 
   function targets() {
     const p = window.JHP.getProfile();
+    const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
+    const profileBtn = $('#btn-diet-profile-open');
+    if (profileBtn) profileBtn.hidden = profileComplete;
     const weight = num(p.weight) || 70;
     const height = num(p.height) || 175;
     const age = num(p.age) || 30;
@@ -46,6 +49,9 @@
     document.querySelectorAll('[data-diet-mode]').forEach((b) =>
       b.classList.toggle('active', b.dataset.dietMode === mode()));
     const p = window.JHP.getProfile();
+    const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
+    const profileBtn = $('#btn-diet-profile-open');
+    if (profileBtn) profileBtn.hidden = profileComplete;
     $('#diet-gender').value = p.gender || '남성';
     $('#diet-age').value = p.age || '';
     $('#diet-height').value = p.height || '';
@@ -66,6 +72,7 @@
   }
   function bind() {
     $('#btn-diet-open')?.addEventListener('click', () => { render(); window.JHP.openBottomSheet('diet-sheet'); });
+    $('#btn-diet-profile-open')?.addEventListener('click', () => { render(); window.JHP.openBottomSheet('diet-profile-sheet'); });
     document.querySelectorAll('[data-diet-mode]').forEach((b) => b.addEventListener('click', () => {
       window.JHP.writeState('dietMode', b.dataset.dietMode); render();
     }));
@@ -73,7 +80,7 @@
       const weight = num($('#diet-weight').value), height = num($('#diet-height').value), age = num($('#diet-age').value);
       if (!weight || !height || !age) { window.JHP.toast('성별·나이·키·몸무게를 모두 입력해주세요'); return; }
       window.JHP.saveProfile({ gender: $('#diet-gender').value, age, height, weight });
-      render(); window.JHP.toast('필요한 영양소를 다시 계산했어요');
+      render(); window.JHP.closeBottomSheet('diet-profile-sheet'); window.JHP.toast('필요한 영양소를 계산했어요. 수정은 설정에서 할 수 있어요');
     });
     $('#diet-add')?.addEventListener('click', () => {
       const meal = { name: $('#diet-name').value.trim() || '식사',
