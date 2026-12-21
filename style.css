@@ -1094,7 +1094,7 @@ body.sheet-open { overflow: hidden; }
 .deleted-exercises button{background:var(--primary);border:0;border-radius:999px;padding:6px 11px;font-weight:800}
 .weekly-chart{display:flex;align-items:end;gap:8px;height:150px;margin:18px 0}
 .weekly-chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:6px}
-.weekly-chart span{font-size:.68rem;color:#aaa;writing-mode:vertical-rl}
+.weekly-chart span{font-size:.72rem;color:#ccc;white-space:nowrap;font-weight:700}
 .weekly-chart i{display:block;width:100%;min-height:4px;background:var(--primary);border-radius:7px 7px 2px 2px}
 .weekly-chart small{color:#888;font-size:.68rem}
 .routine-import-label{display:block;text-align:center;cursor:pointer}
@@ -1509,7 +1509,7 @@ body{padding-bottom:0!important;min-height:0}
 .weekly-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
 .weekly-legend .upper{background:var(--primary)}
 .weekly-legend .lower{background:#3b82f6}
-.weekly-chart .weekly-stack{display:flex;flex-direction:column;width:100%;min-height:4px;border-radius:7px 7px 2px 2px;overflow:hidden}
+.weekly-chart .weekly-stack{display:flex;flex-direction:column;width:34px;max-width:60%;min-height:4px;border-radius:7px 7px 2px 2px;overflow:hidden}
 .weekly-chart .weekly-stack i{display:block;width:100%;min-height:0;border-radius:0}
 .weekly-chart .weekly-stack .upper{background:var(--primary)}
 .weekly-chart .weekly-stack .lower{background:#3b82f6}
