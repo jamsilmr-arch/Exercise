@@ -443,3 +443,17 @@ document.getElementById('btn-go-home').addEventListener('click', async () => {
         btn.disabled = false;
     }
 });
+
+document.getElementById('btn-login-guest')?.addEventListener('click', () => {
+    try {
+        if (!localStorage.getItem('jhp-guest-notice-seen')) {
+            alert('로그인 없이 사용하면 다음 항목을 이용할 수 없어요.\n\n· 계정에 기록 저장\n· 다른 기기와 동기화\n· 앱 삭제·기기 변경 시 기록 복구\n\n기록은 이 기기에만 저장됩니다. 나중에 설정에서 로그인하면 기록을 계정으로 옮길 수 있어요.');
+            localStorage.setItem('jhp-guest-notice-seen', '1');
+        }
+        localStorage.setItem('jhp-guest-mode', '1');
+        const guest = JSON.parse(localStorage.getItem('jhp-guest-state') || '{}');
+        if (guest.onboardingCompleted) { window.location.replace('home.html'); return; }
+    } catch { /* 저장 불가 환경에서도 진행 */ }
+    switchView('view-settings');
+    renderWizardStep();
+});
