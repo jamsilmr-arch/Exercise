@@ -3,6 +3,7 @@ window.activeTab = 'routine';
 const esc = (value) => window.JHP.escapeHtml(value);
 let editorState = null;
 let editorDayIndex = 0;
+let routineDataLoaded = false;
 
 function routineCard(routine, activeId) {
   return `
@@ -22,7 +23,12 @@ function loadActiveRoutineUI() {
   const badgeElem = document.getElementById('rl-current-badge');
   if (!titleElem || !chipsElem || !cardElem) return;
 
-  if (!routine) {
+  if (!routine && !routineDataLoaded) {
+    titleElem.textContent = '루틴을 불러오는 중';
+    chipsElem.innerHTML = '';
+    if (badgeElem) badgeElem.style.display = 'none';
+    cardElem.onclick = null;
+  } else if (!routine) {
     titleElem.textContent = '선택한 루틴이 없습니다';
     chipsElem.innerHTML = '<span class="rt-chip">아래에서 루틴을 선택해주세요</span>';
     if (badgeElem) badgeElem.style.display = 'none';
@@ -380,8 +386,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   loadActiveRoutineUI();
   await window.JHP.authReady;
+  routineDataLoaded = true;
   loadActiveRoutineUI();
   if (location.hash === '#custom') openEditor();
 });
 document.addEventListener('jhp:auth-changed', loadActiveRoutineUI);
-document.addEventListener('jhp:data-synced', loadActiveRoutineUI);
+document.addEventListener('jhp:data-synced', () => { routineDataLoaded = true; loadActiveRoutineUI(); });
