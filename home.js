@@ -385,7 +385,6 @@
         <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
         ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
         <div class="exercise-actions">
-          <button type="button" data-exercise-action="analysis">분석</button>
           <button type="button" data-exercise-action="replace">종목 교체</button>
           <button type="button" data-exercise-action="superset" class="${exercise.supersetGroup ? 'active' : ''}">${exercise.supersetGroup ? '슈퍼세트 해제' : '슈퍼세트'}</button>
           <button type="button" data-exercise-action="drop">드롭 세트</button>
@@ -394,7 +393,6 @@
           <button type="button" data-exercise-action="plate">플레이트 계산</button>
           <button type="button" data-exercise-action="delete">종목 삭제</button>
         </div>
-        <label class="exercise-memo"><span>메모</span><textarea id="exercise-memo" rows="2" placeholder="자세, 통증, 장비 세팅을 기록하세요">${escapeHtml(exercise.memo || '')}</textarea></label>
       </section>
       <div class="rest-banner inline-rest" id="exercise-rest-banner" ${restEndsAt ? '' : 'hidden'}>
         <span>휴식 중</span><strong id="exercise-rest-countdown">00:00</strong>
@@ -436,13 +434,8 @@
       saveDraft();
       renderExerciseDetail();
     }));
-    $('#exercise-memo')?.addEventListener('input', (event) => {
-      exercise.memo = event.target.value;
-      saveDraft();
-    });
     $$('#exercise-render-area [data-exercise-action]').forEach((button) => button.addEventListener('click', () => {
       const action = button.dataset.exerciseAction;
-      if (action === 'analysis') location.href = `analysis.html?exercise=${encodeURIComponent(exercise.name)}`;
       if (action === 'routine') location.href = 'routine.html#custom';
       if (action === 'unit') {
         window.JHP.saveSettings({ weightUnit: unit === 'kg' ? 'lbs' : 'kg' });

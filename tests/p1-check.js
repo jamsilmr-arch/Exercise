@@ -50,7 +50,7 @@ for (const token of [
 ]) assert.ok(app.includes(token), `app.js missing ${token}`);
 
 const home = read('home.js');
-for (const token of ['openReplaceSheet', 'toggleSuperset', 'addDropSet', 'renderCoaching', 'exercise-memo']) {
+for (const token of ['openReplaceSheet', 'toggleSuperset', 'addDropSet', 'renderCoaching']) {
   assert.ok(home.includes(token), `home.js missing ${token}`);
 }
 
