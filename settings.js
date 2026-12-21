@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* 버전 확인 / 업데이트 */
 /* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 65;
+const APP_VERSION = 66;
 async function currentAppVersion() {
   return APP_VERSION;
 }
@@ -215,6 +215,9 @@ async function applyAppUpdate(latest) {
     await Promise.all(registrations.map((registration) => registration.unregister()));
     const keys = await caches.keys();
     await Promise.all(keys.map((key) => caches.delete(key)));
+    // 브라우저 HTTP 캐시에 남은 옛 파일까지 최신으로 교체합니다.
+    const coreFiles = ['index.html','home.html','routine.html','analysis.html','diet.html','settings.html','style.css','app.js','data.js','coaching.js','onboarding.js','home.js','routine.js','analysis.js','diet.js','settings.js','inbody.js','firebase-init.js'];
+    await Promise.all(coreFiles.map((file) => fetch(`${file}?v=${latest || Date.now()}`, { cache: 'reload' }).catch(() => null)));
   } catch { /* reload anyway */ }
   const url = new URL(location.href);
   url.searchParams.set('v', latest || Date.now());
