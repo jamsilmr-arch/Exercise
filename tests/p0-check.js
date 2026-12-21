@@ -47,7 +47,7 @@ assert.equal(/\bRO\b/.test(combined), false, 'RO 표기가 남아 있습니다.'
 assert.ok(combined.includes('JHP'), 'JHP 문구가 필요합니다.');
 
 const settings = read('settings.html');
-['자주 묻는 질문', '문의하기', '약관 및 정책', '탈퇴하기', '구독'].forEach((label) => {
+['문의하기', '약관 및 정책', '탈퇴하기', '구독'].forEach((label) => {
   assert.equal(settings.includes(label), false, `설정에 제외 영역이 남아 있습니다: ${label}`);
 });
 

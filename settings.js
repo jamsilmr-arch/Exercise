@@ -209,3 +209,7 @@
     renderSettings();
   });
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btn-faq')?.addEventListener('click', () => window.JHP.openBottomSheet('sheet-faq'));
+});
