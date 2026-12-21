@@ -9,6 +9,7 @@
   let timerInterval = null;
   let restInterval = null;
   let restEndsAt = null;
+  let restPausedRemain = null;
 
   const formatTime = (seconds) => {
     const safe = Math.max(0, Math.floor(seconds || 0));
@@ -371,6 +372,14 @@
     const found = ['스미스 머신','해머 스트렝스','체스트 서포티드','바벨','덤벨','케이블','머신','펙덱','풀업'].find((k) => n.includes(k));
     return found ? `${found} 사용` : '기구 확인';
   }
+  function recommendedRestSeconds(exercise) {
+    if (Number(exercise.restSeconds) > 0) return Number(exercise.restSeconds);
+    const n = exercise.name;
+    if (/스쿼트|데드리프트|레그 프레스|핵 스쿼트/.test(n)) return 180;
+    if (/벤치 프레스|바벨 로우|풀업|숄더 프레스|인클라인 프레스|티바 로우/.test(n)) return 150;
+    if (/레터럴 레이즈|컬|익스텐션|푸시다운|플라이|펙덱|페이스 풀|카프|슬라이스|크런치|싯업|리스트/.test(n)) return 60;
+    return 90;
+  }
   function renderExerciseDetail() {
     if (!draft) return;
     const exercise = draft.exercises[currentExerciseIndex];
@@ -385,7 +394,6 @@
         <span class="set-rir">${set.subtype === 'drop' ? '드롭' : `${set.targetRir} RIR`}</span>
         <label><span>중량 (${unit})</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(window.JHP.weightToDisplay(set.weight, unit))}" placeholder="0" data-field="weight"></label>
         <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.suggestedReps || set.repRange)}" data-field="reps"></label>
-        ${set.type !== 'warmup' ? `<label><span>실제 RIR</span><input type="number" inputmode="numeric" min="0" max="10" step="1" value="${escapeHtml(set.actualRir ?? '')}" placeholder="${set.targetRir}" data-field="actualRir"></label>` : ''}
         <button class="set-check" type="button" data-action="toggle" aria-label="세트 완료">${set.done ? '✓' : ''}</button>
         <button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">×</button>
       </div>`;
@@ -411,21 +419,27 @@
           <button type="button" data-exercise-action="delete">종목 삭제</button>
         </div>
       </section>
-      <div class="rest-banner inline-rest" id="exercise-rest-banner" ${restEndsAt ? '' : 'hidden'}>
-        <span>휴식 중</span><strong id="exercise-rest-countdown">00:00</strong>
-        <button type="button" id="btn-exercise-rest-skip">건너뛰기</button>
+      <div class="rest-card" id="exercise-rest-banner">
+        <div class="rest-card-head"><strong>${escapeHtml(exercise.name)}</strong>
+          <span><button type="button" data-rest-adjust="-30">−30초</button><button type="button" data-rest-adjust="30">+30초</button></span></div>
+        <small>권장 휴식 시간 ${formatTime(recommendedRestSeconds(exercise))}</small>
+        <div class="rest-card-main"><strong id="exercise-rest-countdown">${restEndsAt ? '' : formatTime(recommendedRestSeconds(exercise))}</strong>
+          <span><button type="button" id="btn-rest-pause" aria-label="휴식 일시정지">Ⅱ</button>
+          <button type="button" id="btn-exercise-rest-skip" aria-label="휴식 건너뛰기">×</button></span></div>
       </div>
       <section class="set-section">
-        <div class="set-section-head"><h3>웜업 세트</h3><button type="button" data-add-set="warmup">+ 추가</button></div>
+        <div class="set-section-head"><h3 class="set-pill warmup-pill">웜업 세트</h3><button type="button" data-add-set="warmup">+ 추가</button></div>
         ${warmupSets.length ? warmupSets.map(setRow).join('') : '<p class="set-empty">웜업 세트가 없습니다.</p>'}
       </section>
       <section class="set-section">
-        <div class="set-section-head"><h3>탑 세트</h3><button type="button" data-add-set="top">+ 추가</button></div>
+        <div class="set-section-head"><h3 class="set-pill">탑 세트</h3><button type="button" data-add-set="top">+ 추가</button></div>
+        <p class="previous-top-line">지난주 탑 세트 <span>${escapeHtml(previousTopText(exercise.name))}</span></p>
         ${topSets.length ? topSets.map(setRow).join('') : '<p class="set-empty">탑 세트가 없습니다.</p>'}
       </section>
       <section class="set-section">
-        <div class="set-section-head"><h3>본 세트</h3><button type="button" data-add-set="main">+ 추가</button></div>
+        <div class="set-section-head"><h3 class="set-pill main-pill">본 세트</h3></div>
         ${mainSets.length ? mainSets.map(setRow).join('') : '<p class="set-empty">본 세트가 없습니다.</p>'}
+        <button class="add-main-set" type="button" data-add-set="main">+ 세트 추가</button>
       </section>`;
 
     $$('#exercise-render-area .set-row').forEach((row) => {
@@ -455,6 +469,15 @@
       saveDraft();
       renderExerciseDetail();
     }));
+    $$('#exercise-render-area [data-rest-adjust]').forEach((button) => button.addEventListener('click', () => {
+      exercise.restSeconds = Math.max(30, recommendedRestSeconds(exercise) + Number(button.dataset.restAdjust));
+      saveDraft(); renderExerciseDetail();
+    }));
+    $('#btn-rest-pause')?.addEventListener('click', () => {
+      if (restEndsAt) { restPausedRemain = Math.max(0, restEndsAt - Date.now()); restEndsAt = null; clearInterval(restInterval); }
+      else if (restPausedRemain) { restEndsAt = Date.now() + restPausedRemain; restPausedRemain = null; restInterval = setInterval(updateRestText, 500); updateRestText(); }
+    });
+    $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
     $$('#exercise-render-area [data-exercise-action]').forEach((button) => button.addEventListener('click', () => {
       const action = button.dataset.exerciseAction;
       if (action === 'routine') location.href = 'routine.html#custom';
@@ -567,13 +590,8 @@
         window.JHP.toast('횟수를 1~200회 범위로 입력해주세요.');
         return;
       }
-      if (set.actualRir !== '' && set.actualRir !== undefined && (!Number.isInteger(Number(set.actualRir)) || Number(set.actualRir) < 0 || Number(set.actualRir) > 10)) {
-        window.JHP.toast('실제 RIR은 0~10으로 입력해주세요.');
-        return;
-      }
       set.weight = weight;
       set.reps = reps;
-      if (set.actualRir !== '') set.actualRir = Number(set.actualRir);
       set.done = true;
       set.completedAt = new Date().toISOString();
       saveDraft();
@@ -633,8 +651,9 @@
   }
 
   function startRestTimer() {
-    const settings = window.JHP.getSettings();
-    restEndsAt = Date.now() + (Number(settings.restSeconds) || 90) * 1000;
+    const exercise = draft?.exercises?.[currentExerciseIndex];
+    const seconds = exercise ? recommendedRestSeconds(exercise) : (Number(window.JHP.getSettings().restSeconds) || 90);
+    restEndsAt = Date.now() + seconds * 1000;
     $('#rest-banner').hidden = false;
     const detailBanner = $('#exercise-rest-banner');
     if (detailBanner) detailBanner.hidden = false;
@@ -653,8 +672,9 @@
     restEndsAt = null;
     clearInterval(restInterval);
     $('#rest-banner').hidden = true;
-    const detailBanner = $('#exercise-rest-banner');
-    if (detailBanner) detailBanner.hidden = true;
+    const detail = $('#exercise-rest-countdown');
+    const exercise = draft?.exercises?.[currentExerciseIndex];
+    if (detail && exercise) detail.textContent = formatTime(recommendedRestSeconds(exercise));
   }
 
   function finishRestTimer() {
