@@ -321,7 +321,8 @@
       cardioEnabled: false, cardioMinutes: 20, cardioDismissed: false,
       weightUnit: 'kg', warmupEnabled: true, warmupSetsDefault: null, coachingEnabled: true,
       theme: 'dark', weeklySessionGoal: 3, reminderEnabled: false, reminderTime: '18:00',
-      ...readState('settings', {})
+      ...readState('settings', {}),
+      weightUnit: 'kg', coachingEnabled: true, theme: 'dark'
     };
   }
   function saveSettings(settings) {

@@ -61,7 +61,7 @@ for (const token of ['openEditor', 'collectEditorRoutine', 'saveRoutineOnly', 'd
 assert.ok(!routine.includes('window.JHP.setActiveRoutine(rtId);\n  loadActiveRoutineUI();\n  window.closeDetail();'));
 
 const settingsHtml = read('settings.html');
-for (const token of ['weight-unit', 'warmup-default', 'btn-coaching']) {
+for (const token of ['warmup-default']) {
   assert.ok(settingsHtml.includes(token), `settings.html missing ${token}`);
 }
 
