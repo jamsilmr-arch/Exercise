@@ -23,5 +23,5 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v23'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v24'"));
 console.log('P4 checks passed');

@@ -8,9 +8,7 @@ function routineCard(routine, activeId) {
   return `
     <div class="my-routine-row">
       <strong>${esc(routine.title)}<small>${routine.frequency}회 · ${routine.custom ? '커스텀' : '기본 루틴'}${routine.id === activeId ? ' · 사용중' : ''}</small></strong>
-      <button type="button" data-my-action="detail" data-id="${esc(routine.id)}">보기</button>
       ${routine.id !== activeId ? `<button type="button" data-my-action="use" data-id="${esc(routine.id)}">사용</button>` : ''}
-      <button type="button" data-my-action="duplicate" data-id="${esc(routine.id)}">복제</button>
       ${routine.custom ? `<button type="button" data-my-action="edit" data-id="${esc(routine.id)}">편집</button>` : ''}
       ${routine.id !== activeId ? `<button type="button" data-my-action="remove" data-id="${esc(routine.id)}">삭제</button>` : ''}
     </div>`;
@@ -37,12 +35,13 @@ function loadActiveRoutineUI() {
   }
 
   const activeId = routine?.id;
-  const myRoutines = window.JHP.getMyRoutineIds()
+  const myRoutines = [...new Set(window.JHP.getMyRoutineIds())]
+    .filter((id) => id !== activeId)
     .map((id) => window.JHP.getRoutine(id))
     .filter(Boolean);
   document.getElementById('my-routine-list').innerHTML = myRoutines.length
     ? myRoutines.map((item) => routineCard(item, activeId)).join('')
-    : '<p class="set-empty">저장한 루틴이 없습니다.</p>';
+    : '';
 
   const customRoutines = window.JHP.getCustomRoutines();
   document.getElementById('custom-routine-list').innerHTML = customRoutines.length
@@ -110,7 +109,6 @@ window.openDetail = function (rtId) {
   html += `</div>
     <div class="rd-footer"><div class="rd-footer-inner">
       <button class="secondary-btn" onclick="saveRoutineOnly()">내 루틴에 저장</button>
-      <button class="secondary-btn" onclick="duplicateViewedRoutine()">복제</button>
       ${data.custom ? '<button class="secondary-btn" onclick="editViewedRoutine()">편집</button>' : ''}
       <button class="primary-btn" onclick="useRoutineNow()">루틴 바로 사용</button>
     </div></div>`;
@@ -358,7 +356,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const muscleSelect = document.getElementById('editor-custom-muscle');
   muscleSelect.innerHTML = window.JHP_MUSCLE_GROUPS.flatMap((group) => group.items)
     .map((muscle) => `<option value="${esc(muscle)}">${esc(muscle)}</option>`).join('');
-  document.getElementById('btn-create-custom').addEventListener('click', () => openEditor());
+  document.getElementById('btn-create-custom')?.addEventListener('click', () => openEditor());
   document.getElementById('btn-editor-back').addEventListener('click', () => showRoutineView('view-list'));
   document.getElementById('editor-frequency').addEventListener('change', (event) => {
     const frequency = Number(event.target.value);
