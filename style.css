@@ -1517,4 +1517,6 @@ body{padding-bottom:0!important;min-height:0}
 
 .diet-mode-chips button{font-size:.76rem;padding:11px 0}
 
-.login-btn.guest{background:#222;color:#fff;border:1px solid #444;margin-top:12px}
+.login-btn.guest{margin-top:12px}
+.cb-close{width:32px;height:32px;border:0;border-radius:50%;background:#262626;color:#bbb;display:grid;place-items:center;font-size:.95rem;line-height:1;padding:0}
+.cb-close:active{background:#333;color:#fff}
