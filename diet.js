@@ -4,7 +4,7 @@
   const num = (v) => Math.max(0, Number(v) || 0);
   const MODES = {
     diet: { label: '다이어트', kcalRate: 0.8, proteinPerKg: 2.2 },
-    maintain: { label: '현재 상태 유지', kcalRate: 1, proteinPerKg: 1.8 },
+    maintain: { label: '현재 체중 유지', kcalRate: 1, proteinPerKg: 1.8 },
     lean: { label: '린매스업', kcalRate: 1.08, proteinPerKg: 2 },
     bulk: { label: '벌크업', kcalRate: 1.18, proteinPerKg: 1.8 },
   };
@@ -52,10 +52,10 @@
     const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
     const profileBtn = $('#btn-diet-profile-open');
     if (profileBtn) profileBtn.hidden = profileComplete;
-    $('#diet-gender').value = p.gender || '남성';
-    $('#diet-age').value = p.age || '';
-    $('#diet-height').value = p.height || '';
-    $('#diet-weight').value = p.weight || '';
+    if ($('#diet-gender')) $('#diet-gender').value = p.gender || '남성';
+    if ($('#diet-age')) $('#diet-age').value = p.age || '';
+    if ($('#diet-height')) $('#diet-height').value = p.height || '';
+    if ($('#diet-weight')) $('#diet-weight').value = p.weight || '';
     $('#diet-list').innerHTML = todayMeals.length ? todayMeals.map((m) => `
       <div class="diet-row"><span><strong>${esc(m.name || '식사')}</strong>
       <small>단백질 ${Math.round(num(m.protein))}g · 탄수화물 ${Math.round(num(m.carbs))}g · 지방 ${Math.round(num(m.fat))}g</small></span>
@@ -71,8 +71,8 @@
     render();
   }
   function bind() {
-    $('#btn-diet-open')?.addEventListener('click', () => { render(); window.JHP.openBottomSheet('diet-sheet'); });
-    $('#btn-diet-profile-open')?.addEventListener('click', () => { render(); window.JHP.openBottomSheet('diet-profile-sheet'); });
+    $('#btn-diet-open')?.addEventListener('click', () => { window.JHP.openBottomSheet('diet-sheet'); render(); });
+    $('#btn-diet-profile-open')?.addEventListener('click', () => { window.JHP.openBottomSheet('diet-profile-sheet'); render(); });
     document.querySelectorAll('[data-diet-mode]').forEach((b) => b.addEventListener('click', () => {
       window.JHP.writeState('dietMode', b.dataset.dietMode); render();
     }));
@@ -102,6 +102,7 @@
       if (fav) { const f = favorites()[Number(fav.dataset.dietFav)]; if (f) { addMeal({ ...f }); window.JHP.toast('즐겨찾기를 추가했어요'); } }
     });
   }
-  window.JHP.authReady.then(() => { bind(); render(); });
+  bind(); render();
+  window.JHP.authReady.then(render);
   document.addEventListener('jhp:auth-changed', render);
 })();
