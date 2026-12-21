@@ -43,7 +43,7 @@ for (const [file, tokens] of Object.entries({
 for (const file of ['index.html', 'home.html', 'routine.html', 'analysis.html', 'settings.html']) {
   assert.ok(read(file).includes('manifest.webmanifest'), `${file} missing manifest`);
 }
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v46'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v47'"));
 assert.equal(JSON.parse(read('manifest.webmanifest')).short_name, 'JHP');
 
 console.log('P2 checks passed');
