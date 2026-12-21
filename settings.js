@@ -36,7 +36,6 @@
       ? `${latestMetric.dateKey} · ${latestMetric.weight}kg${latestMetric.bodyFat ? ` · 체지방 ${latestMetric.bodyFat}%` : ''}`
       : '오늘 체중을 기록해요';
     $('#weekly-goal').value = String(settings.weeklySessionGoal || 3);
-    $('#theme-select').value = settings.theme || 'dark';
     $('#toggle-reminder').classList.toggle('active', Boolean(settings.reminderEnabled));
     $('#btn-reminder').setAttribute('aria-pressed', settings.reminderEnabled ? 'true' : 'false');
     $('#reminder-time').value = settings.reminderTime || '18:00';
@@ -183,10 +182,6 @@
     $('#weekly-goal').addEventListener('change', (event) => {
       window.JHP.saveSettings({ weeklySessionGoal: Number(event.target.value) });
       window.JHP.toast('운동 목표를 저장했어요.');
-    });
-    $('#theme-select').addEventListener('change', (event) => {
-      window.JHP.saveSettings({ theme: event.target.value });
-      window.JHP.toast('테마를 바꿨어요.');
     });
     $('#btn-reminder').addEventListener('click', async () => {
       const next = !window.JHP.getSettings().reminderEnabled;
