@@ -108,15 +108,18 @@
     };
   }
 
+  let homeDataLoaded = false;
+
   function renderHome() {
     routine = window.JHP.getActiveRoutine();
     const empty = $('#home-empty');
     const main = $('#home-main');
 
     if (!routine) {
-      $('#home-routine-title').textContent = '운동 루틴';
+      $('#home-routine-title').textContent = homeDataLoaded ? '운동 루틴' : '루틴을 불러오는 중';
       $('#home-ratio-wrap').hidden = true;
-      empty.hidden = false;
+      // 계정 데이터가 도착하기 전에는 빈 화면을 보여주지 않는다.
+      empty.hidden = !homeDataLoaded;
       main.hidden = true;
       return;
     }
@@ -862,7 +865,7 @@
     $('#btn-cardio-close').addEventListener('click', dismissCardio);
 
     document.addEventListener('jhp:auth-changed', renderHome);
-    document.addEventListener('jhp:data-synced', renderHome);
+    document.addEventListener('jhp:data-synced', () => { homeDataLoaded = true; renderHome(); });
   }
 
   window.renderWorkoutList = renderWorkoutList;
@@ -894,6 +897,7 @@
     renderHome();
     checkReminder();
     await window.JHP.authReady;
+    homeDataLoaded = true;
     renderHome();
     if (location.hash === '#condition' && routine) openCondition();
   });
