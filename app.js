@@ -571,11 +571,11 @@
     const activeTab = document.body.dataset.nav;
     if (!activeTab || $('#main-nav')) return;
     const items = [
-      ['home', '홈', '⌂', 'home.html'],
-      ['routine', '루틴', '▦', 'routine.html'],
-      ['analysis', '분석', '▥', 'analysis.html'],
-      ['diet', '식단', '🍽', 'diet.html'],
-      ['settings', '설정', '⚙', 'settings.html']
+      ['home', '홈', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>', 'home.html'],
+      ['routine', '루틴', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', 'routine.html'],
+      ['analysis', '분석', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>', 'analysis.html'],
+      ['diet', '식단', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 0-3 2.2-3 5 0 2.4 1.2 4 3 4v9M17 3v18"/></svg>', 'diet.html'],
+      ['settings', '설정', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>', 'settings.html'],
     ];
     const nav = document.createElement('nav');
     nav.id = 'main-nav';
