@@ -9,7 +9,7 @@
   let selectedFile = null;
 
   function parseInBody(text) {
-    const clean = text.replace(/,/g, '').replace(/\s+/g, ' ');
+    const clean = text.replace(/,/g, '').replace(/(\d)\s*\.\s*(\d)/g, '$1.$2').replace(/\s+/g, ' ');
     const find = (patterns) => {
       for (const pattern of patterns) {
         const match = clean.match(pattern);
@@ -81,12 +81,41 @@
     $('#inbody-fields').innerHTML = FIELDS.map(([key, label]) => `
       <div><label class="form-label">${label}</label>
       <input class="form-input" type="number" inputmode="decimal" step="0.1" data-inbody="${key}" value="${parsed[key] ?? ''}"></div>`).join('');
+    $('#inbody-result').innerHTML = '';
+    const showButton = $('#inbody-show-result');
+    if (showButton) showButton.hidden = !interpret(parsed).length;
+  }
+  function showResult() {
     const lines = interpret(parsed);
     $('#inbody-result').innerHTML = lines.length
       ? `<h3 class="diet-list-title">분석 결과</h3>${lines.map((line) => `<p class="inbody-line">· ${line}</p>`).join('')}`
-      : '';
+      : '<p class="inbody-line">분석할 수치가 부족해요. 값을 입력해 주세요.</p>';
+    $('#inbody-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  function binarizeImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(2, 2400 / img.width) || 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const value = gray > 160 ? 255 : 0;
+          data[i] = data[i + 1] = data[i + 2] = value;
+        }
+        ctx.putImageData(imageData, 0, 0);
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('binarize failed')), 'image/png');
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
   function preprocessImage(file) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -117,9 +146,10 @@
         });
       }
       const processed = await preprocessImage(file).catch(() => null);
+      const binarized = await binarizeImage(file).catch(() => null);
       const texts = [];
-      for (const source of [file, processed].filter(Boolean)) {
-        const { data } = await window.Tesseract.recognize(source, 'kor+eng');
+      for (const source of [file, processed, binarized].filter(Boolean)) {
+        const { data } = await window.Tesseract.recognize(source, 'kor+eng', { tessedit_pageseg_mode: '6' });
         texts.push(data.text || '');
       }
       parsed = {};
@@ -153,10 +183,10 @@
       document.querySelectorAll('[data-inbody]').forEach((input) => {
         parsed[input.dataset.inbody] = input.value === '' ? null : Number(input.value);
       });
-      const lines = interpret(parsed);
-      $('#inbody-result').innerHTML = lines.length
-        ? `<h3 class="diet-list-title">분석 결과</h3>${lines.map((line) => `<p class="inbody-line">· ${line}</p>`).join('')}` : '';
+      const showButton = $('#inbody-show-result');
+      if (showButton) showButton.hidden = !interpret(parsed).length;
     });
+    $('#inbody-show-result')?.addEventListener('click', showResult);
     $('#inbody-analyze')?.addEventListener('click', () => {
       if (selectedFile) runOcr(selectedFile);
       else { renderFields(); window.JHP.toast('먼저 이미지를 첨부하거나 값을 입력해 주세요'); }
