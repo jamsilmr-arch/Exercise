@@ -1416,3 +1416,8 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .feedback-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:18px;border-radius:14px;background:#1f1f1f}
 .feedback-badge{padding:7px 14px;border-radius:9px;color:#fff;font-weight:800}
 .feedback-badge.up{background:#2f6fed}.feedback-badge.down{background:#e5484d}.feedback-badge.keep{background:#6b7280}
+
+/* 상단 헤더 가운데 JHP 고정 */
+.workout-header{position:sticky;top:0;z-index:100;background:#000}
+.header-logo{position:absolute;left:50%;transform:translateX(-50%);color:#e50914;font-size:1.7rem;line-height:1;pointer-events:none}
+.exercise-visual-name{display:block;margin-bottom:14px;font-size:1.6rem;color:#fff}
