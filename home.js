@@ -120,6 +120,7 @@
       $('#home-ratio-wrap').hidden = true;
       // 계정 데이터가 도착하기 전에는 빈 화면을 보여주지 않는다.
       empty.hidden = !homeDataLoaded;
+      empty.classList.toggle('show-empty', homeDataLoaded);
       main.hidden = true;
       return;
     }
@@ -127,6 +128,7 @@
     plan = window.JHP.getPlanState(routine);
     draft = loadDraft();
     empty.hidden = true;
+    empty.classList.remove('show-empty');
     main.hidden = false;
     $('#home-ratio-wrap').hidden = false;
     $('#home-routine-title').textContent = routine.title;
