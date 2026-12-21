@@ -1504,3 +1504,13 @@ body{padding-bottom:0!important;min-height:0}
 #btn-diet-profile-open,#btn-diet-open{white-space:nowrap}
 .diet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
 .diet-head>span{display:flex;gap:8px;flex-shrink:0}
+
+.weekly-legend{display:flex;gap:16px;color:#bbb;font-size:.82rem;margin-top:10px}
+.weekly-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.weekly-legend .upper{background:var(--primary)}
+.weekly-legend .lower{background:#3b82f6}
+.weekly-chart .weekly-stack{display:flex;flex-direction:column;width:100%;min-height:4px;border-radius:7px 7px 2px 2px;overflow:hidden}
+.weekly-chart .weekly-stack i{display:block;width:100%;min-height:0;border-radius:0}
+.weekly-chart .weekly-stack .upper{background:var(--primary)}
+.weekly-chart .weekly-stack .lower{background:#3b82f6}
+.weekly-chart .weekly-split{white-space:nowrap}

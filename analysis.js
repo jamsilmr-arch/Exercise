@@ -269,20 +269,28 @@
     });
   }
 
+  const LOWER_MUSCLES = ['대퇴사두', '둔근', '햄스트링', '종아리', '내전근'];
   function weeklyVolume(sessions) {
     const weeks = [];
     const now = new Date();
-    for (let offset = 7; offset >= 0; offset -= 1) {
+    for (let offset = 3; offset >= 0; offset -= 1) {
       const start = new Date(now);
       start.setDate(now.getDate() - offset * 7 - 6);
       const end = new Date(now);
       end.setDate(now.getDate() - offset * 7);
       const startKey = window.JHP.todayKey(start);
       const endKey = window.JHP.todayKey(end);
-      const volume = sessions
+      let upper = 0; let lower = 0;
+      sessions
         .filter((session) => session.dateKey >= startKey && session.dateKey <= endKey)
-        .reduce((sum, session) => sum + Number(session.totalVolume || 0), 0);
-      weeks.push({ label: `${start.getMonth() + 1}/${start.getDate()}`, volume });
+        .forEach((session) => (session.exercises || []).forEach((exercise) => {
+          const volume = (exercise.sets || [])
+            .filter((set) => (set.type === 'top' || set.type === 'main') && set.done)
+            .reduce((sum, set) => sum + Number(set.weight || 0) * Number(set.reps || 0), 0);
+          if (LOWER_MUSCLES.includes(exercise.muscle)) lower += volume;
+          else upper += volume;
+        }));
+      weeks.push({ label: `${start.getMonth() + 1}/${start.getDate()}`, upper, lower, volume: upper + lower });
     }
     return weeks;
   }
@@ -331,9 +339,10 @@
       </div>` : '<p class="analysis-muted">인바디 분석으로 기록하면 체중·골격근량 변화 추이를 보여드려요.</p>';
     container.innerHTML = `
       <section class="analysis-card">
-        <div class="analysis-card-head"><h2>최근 8주 볼륨</h2><strong>${streak}일 연속</strong></div>
+        <div class="analysis-card-head"><h2>최근 4주 볼륨</h2><strong>${streak}일 연속</strong></div>
+        <div class="weekly-legend"><span><i class="upper"></i>상체</span><span><i class="lower"></i>하체</span></div>
         <div class="weekly-chart">${weeks.map((week) => `
-          <div><span>${Math.round(week.volume).toLocaleString()}</span><i style="height:${Math.max(4, week.volume / maxVolume * 100)}%"></i><small>${week.label}</small></div>`).join('')}
+          <div><span>${Math.round(week.volume).toLocaleString()}</span><div class="weekly-stack" style="height:${Math.max(4, week.volume / maxVolume * 100)}%"><i class="upper" style="flex:${week.upper || 0}"></i><i class="lower" style="flex:${week.lower || 0}"></i></div><small>${week.label}</small><small class="weekly-split">상 ${Math.round(week.upper).toLocaleString()} · 하 ${Math.round(week.lower).toLocaleString()}</small></div>`).join('')}
         </div>
         <p class="analysis-muted">${escapeHtml(balanceNote)}</p>
         ${goalHtml}
