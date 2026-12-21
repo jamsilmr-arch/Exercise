@@ -66,25 +66,10 @@
         </label>
       </div>
 
-      <div class="st-card">
-        <button class="st-item" id="btn-body-metric" type="button">
-          <span class="st-left">체중 기록<span class="st-desc" id="body-metric-summary">오늘 체중을 기록해요</span></span><span class="st-arrow">›</span>
-        </button>
-        <label class="st-item" for="weekly-goal">
-          <span class="st-left">최근 7일 운동 목표</span>
-          <span class="st-right"><select class="settings-select" id="weekly-goal">
-            <option value="2">2회</option><option value="3">3회</option><option value="4">4회</option>
-            <option value="5">5회</option><option value="6">6회</option>
-          </select></span>
-        </label>
-      </div>
 
       <div class="st-card">
         <button class="st-item" id="btn-deleted-exercises" type="button">
           <span class="st-left">삭제한 종목<span class="st-desc" id="deleted-summary">없음</span></span><span class="st-arrow">›</span>
-        </button>
-        <button class="st-item danger" id="btn-reset-data" type="button">
-          <span class="st-left">계정 데이터 초기화<span class="st-desc">계정에 저장된 JHP 기록과 설정을 지워요</span></span>
         </button>
       </div>
 
@@ -98,6 +83,9 @@
       </div>
 
       <div class="st-card" id="account-card" hidden>
+        <button class="st-item danger" id="btn-reset-data" type="button">
+          <span class="st-left">계정 데이터 초기화<span class="st-desc">계정에 저장된 JHP 기록과 설정을 지워요</span></span>
+        </button>
         <button class="st-item danger" id="btn-logout" type="button">
           <span class="st-left">로그아웃</span>
         </button>
@@ -111,7 +99,7 @@
         <h2 id="faq-title">자주 묻는 질문</h2>
         <button class="sheet-close" data-close-sheet="sheet-faq" type="button" aria-label="자주 묻는 질문 닫기">×</button>
       </div>
-      <h3 class="faq-group">시작하기</h3><details class="faq-item"><summary>처음 시작하면 무엇을 해야 하나요?</summary><p>Google 계정으로 로그인한 뒤 설문을 완료하면 횟수에 맞는 루틴이 자동으로 선택됩니다. 이후 홈에서 오늘 운동 시작을 누르면 됩니다.</p></details><details class="faq-item"><summary>기록은 어디에 저장되나요?</summary><p>로그인한 계정에 저장됩니다. 같은 계정으로 다른 기기에서 로그인하면 루틴, 운동 기록, 식단 기록을 이어서 볼 수 있어요.</p></details><details class="faq-item"><summary>앱을 홈 화면에 설치할 수 있나요?</summary><p>Android는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를, iPhone은 Safari 공유 버튼에서 홈 화면에 추가를 선택하세요.</p></details><h3 class="faq-group">운동 진행</h3><details class="faq-item"><summary>운동은 어떤 순서로 진행되나요?</summary><p>오늘 운동 시작 → 컨디션(1~4)과 근육통 부위 선택 → 종목 목록 → 종목별 세트 입력 → 운동 완료 순서입니다. 완료하면 오늘 운동 요약과 퍼포먼스 피드백이 나옵니다.</p></details><details class="faq-item"><summary>컨디션을 낮게 선택하면 무엇이 달라지나요?</summary><p>컨디션이 1이면 전체 부위, 2이면 근육통이 있는 부위의 세트가 1개 줄고 본 세트 목표 RIR이 1 늘어납니다. 무리하지 않도록 강도를 낮춰주는 조정이에요.</p></details><details class="faq-item"><summary>운동을 중간에 멈췄다가 이어할 수 있나요?</summary><p>네. 입력한 세트와 타이머가 저장되어 있어 홈에서 이어서 시작할 수 있고, 컨디션은 다시 묻지 않습니다.</p></details><details class="faq-item"><summary>웜업 세트, 탑 세트, 본 세트는 무엇인가요?</summary><p>웜업 세트는 가볍게 몸을 푸는 세트, 탑 세트는 그날 가장 무겁게 드는 1세트(RIR 0 고정), 본 세트는 탑 세트 뒤에 이어지는 작업 세트입니다. 중량과 횟수만 입력하면 됩니다.</p></details><details class="faq-item"><summary>RIR이 무엇인가요?</summary><p>Reps In Reserve, 실패까지 남은 횟수입니다. RIR 0은 더 들 수 없는 상태, RIR 2는 2회 더 들 수 있는 상태를 뜻해요. 왼쪽 숫자는 목표 RIR로 고정 표시됩니다.</p></details><details class="faq-item"><summary>휴식 타이머는 어떻게 동작하나요?</summary><p>세트를 완료하면 종목별 권장 휴식 시간으로 타이머가 시작됩니다. 스쿼트·데드리프트 같은 큰 운동은 3분, 고립 운동은 1분처럼 종목마다 다르고, ±30초로 조정할 수 있어요.</p></details><details class="faq-item"><summary>종목 자세를 모르겠어요.</summary><p>종목 상세의 유튜브에서 영상 보기 버튼을 누르면 해당 종목의 자세 영상을 검색해 보여줍니다.</p></details><h3 class="faq-group">종목 조정</h3><details class="faq-item"><summary>기구가 없거나 종목이 안 맞으면 어떻게 하나요?</summary><p>종목 상세에서 종목 교체를 누르면 부위 칩으로 종목을 고를 수 있고, 같은 부위 추천 종목이 먼저 나옵니다. 오늘만 변경과 앞으로 계속 변경 중 선택할 수 있어요.</p></details><details class="faq-item"><summary>슈퍼세트와 드롭 세트는 언제 나오나요?</summary><p>슈퍼세트는 다음 종목과 묶을 수 있을 때, 드롭 세트는 머신·케이블·덤벨 고립 종목에서만 버튼이 나옵니다. 스쿼트·데드리프트 같은 큰 운동에는 표시되지 않아요.</p></details><details class="faq-item"><summary>종목을 삭제하면 복원할 수 있나요?</summary><p>운동 중 삭제한 종목은 설정의 삭제한 종목에서 복원할 수 있습니다.</p></details><details class="faq-item"><summary>종목 순서를 바꿀 수 있나요?</summary><p>종목 목록 카드의 ↑ ↓ 버튼으로 순서를 바꿀 수 있습니다.</p></details><h3 class="faq-group">루틴</h3><details class="faq-item"><summary>루틴은 어떻게 바꾸나요?</summary><p>루틴 화면에서 원하는 루틴을 눌러 상세 확인 후 루틴 바로 사용을 선택하세요. 루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다.</p></details><details class="faq-item"><summary>사용 중인 루틴을 수정하려면?</summary><p>내 루틴 카드 오른쪽 ⋮ 버튼에서 수정을 누르면 요일 구성, 신체 부위 강조, 운동 목적, 중량 선호도, 훈련 주기를 바꿀 수 있습니다.</p></details><details class="faq-item"><summary>신체 부위 강조는 어떤 효과가 있나요?</summary><p>강조 부위는 세트가 1개(강하게 선택 시 2개) 늘고, 유지 부위는 1개 줄어듭니다. 최대 3개씩 선택할 수 있어요.</p></details><details class="faq-item"><summary>훈련 주기와 디로딩은 무엇인가요?</summary><p>기본은 5주 운동 + 1주 디로딩입니다. 디로딩 주에는 종목마다 세트가 1개씩 줄어 회복을 돕고, 이후 새 블록을 시작할 수 있어요.</p></details><details class="faq-item"><summary>주 2회 루틴은 왜 이틀 연속이 아닌가요?</summary><p>전신 운동은 같은 부위 회복 시간이 필요해 2~3일 간격으로 배치됩니다. 홈 주차 화면에서 운동일과 휴식일 배치를 확인할 수 있어요.</p></details><h3 class="faq-group">코칭과 분석</h3><details class="faq-item"><summary>다음 운동 중량은 어떻게 정해지나요?</summary><p>지난 기록을 기준으로 제안합니다. 목표 횟수 상단에 도달하면 약 2.5% 증량을, 하단에 못 미치면 약 5% 감량을 제안해요.</p></details><details class="faq-item"><summary>퍼포먼스 피드백의 증가·유지·감소는 무엇인가요?</summary><p>지난주 같은 부위 기록과 비교한 변화입니다. 3% 이상 좋아지면 증가, 3% 이상 떨어지면 감소로 표시되고, 감소한 부위는 다음 세션에서 세트와 RIR이 조정됩니다.</p></details><details class="faq-item"><summary>분석에서는 무엇을 볼 수 있나요?</summary><p>운동 캘린더, 블록 진행 상황, 부위별 누적 세트, 개인 기록, 연속 운동일, 운동별 퍼포먼스 변화를 확인할 수 있습니다. 날짜를 누르면 그날 기록을 보고 수정·삭제할 수 있어요.</p></details><h3 class="faq-group">식단</h3><details class="faq-item"><summary>식단 목표는 어떻게 계산되나요?</summary><p>성별·나이·키·몸무게·주당 운동 횟수로 기초대사량과 활동량을 계산한 뒤, 방향(다이어트/유지/린매스업/벌크업)에 따라 단백질·탄수화물·지방 목표를 정합니다.</p></details><details class="faq-item"><summary>먹은 음식은 어떻게 입력하나요?</summary><p>식단 화면에서 기록하기를 눌러 음식의 단백질·탄수화물·지방 그램수를 입력하면 남은 양이 바로 계산됩니다. 자주 먹는 음식은 즐겨찾기에 저장해 한 번에 추가할 수 있어요.</p></details><details class="faq-item"><summary>내 정보를 바꾸려면 어디서 하나요?</summary><p>최초 입력 후에는 설정의 나의 정보에서 수정합니다. 키·몸무게가 바뀌면 식단 목표도 다시 계산돼요.</p></details><h3 class="faq-group">설정과 계정</h3><details class="faq-item"><summary>웜업 세트 수를 바꿀 수 있나요?</summary><p>설정에서 종목마다 기본으로 만들 웜업 세트 수를 루틴 기본/없음/1세트/2세트로 정할 수 있습니다.</p></details><details class="faq-item"><summary>유산소 설정은 무엇인가요?</summary><p>켜두면 홈에 유산소 안내가 표시되고, 근력 운동 뒤 이어서 할 유산소 시간을 정할 수 있습니다.</p></details><details class="faq-item"><summary>체중 기록은 어디서 하나요?</summary><p>설정의 체중 기록에서 날짜·체중·체지방을 남길 수 있고, 분석 인사이트와 나의 정보에 반영됩니다.</p></details><details class="faq-item"><summary>데이터를 초기화하려면?</summary><p>설정의 계정 데이터 초기화를 누르면 계정에 저장된 기록과 설정이 삭제됩니다. 되돌릴 수 없으니 신중히 선택하세요.</p></details><details class="faq-item"><summary>화면이 예전 버전으로 보여요.</summary><p>앱을 완전히 닫았다가 다시 열면 새 버전이 적용됩니다. 아이콘이 바뀌지 않으면 앱을 삭제하고 다시 설치해 보세요.</p></details>
+      <h3 class="faq-group">시작하기</h3><details class="faq-item"><summary>처음 시작하면 무엇을 해야 하나요?</summary><p>Google 계정으로 로그인한 뒤 설문을 완료하면 횟수에 맞는 루틴이 자동으로 선택됩니다. 이후 홈에서 오늘 운동 시작을 누르면 됩니다.</p></details><details class="faq-item"><summary>기록은 어디에 저장되나요?</summary><p>로그인한 계정에 저장됩니다. 같은 계정으로 다른 기기에서 로그인하면 루틴, 운동 기록, 식단 기록을 이어서 볼 수 있어요.</p></details><details class="faq-item"><summary>앱을 홈 화면에 설치할 수 있나요?</summary><p>Android는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를, iPhone은 Safari 공유 버튼에서 홈 화면에 추가를 선택하세요.</p></details><h3 class="faq-group">운동 진행</h3><details class="faq-item"><summary>운동은 어떤 순서로 진행되나요?</summary><p>오늘 운동 시작 → 컨디션(1~4)과 근육통 부위 선택 → 종목 목록 → 종목별 세트 입력 → 운동 완료 순서입니다. 완료하면 오늘 운동 요약과 퍼포먼스 피드백이 나옵니다.</p></details><details class="faq-item"><summary>컨디션을 낮게 선택하면 무엇이 달라지나요?</summary><p>컨디션이 1이면 전체 부위, 2이면 근육통이 있는 부위의 세트가 1개 줄고 본 세트 목표 RIR이 1 늘어납니다. 무리하지 않도록 강도를 낮춰주는 조정이에요.</p></details><details class="faq-item"><summary>운동을 중간에 멈췄다가 이어할 수 있나요?</summary><p>네. 입력한 세트와 타이머가 저장되어 있어 홈에서 이어서 시작할 수 있고, 컨디션은 다시 묻지 않습니다.</p></details><details class="faq-item"><summary>웜업 세트, 탑 세트, 본 세트는 무엇인가요?</summary><p>웜업 세트는 가볍게 몸을 푸는 세트, 탑 세트는 그날 가장 무겁게 드는 1세트(RIR 0 고정), 본 세트는 탑 세트 뒤에 이어지는 작업 세트입니다. 중량과 횟수만 입력하면 됩니다.</p></details><details class="faq-item"><summary>RIR이 무엇인가요?</summary><p>Reps In Reserve, 실패까지 남은 횟수입니다. RIR 0은 더 들 수 없는 상태, RIR 2는 2회 더 들 수 있는 상태를 뜻해요. 왼쪽 숫자는 목표 RIR로 고정 표시됩니다.</p></details><details class="faq-item"><summary>휴식 타이머는 어떻게 동작하나요?</summary><p>세트를 완료하면 종목별 권장 휴식 시간으로 타이머가 시작됩니다. 스쿼트·데드리프트 같은 큰 운동은 3분, 고립 운동은 1분처럼 종목마다 다르고, ±30초로 조정할 수 있어요.</p></details><details class="faq-item"><summary>종목 자세를 모르겠어요.</summary><p>종목 상세의 유튜브에서 영상 보기 버튼을 누르면 해당 종목의 자세 영상을 검색해 보여줍니다.</p></details><h3 class="faq-group">종목 조정</h3><details class="faq-item"><summary>기구가 없거나 종목이 안 맞으면 어떻게 하나요?</summary><p>종목 상세에서 종목 교체를 누르면 부위 칩으로 종목을 고를 수 있고, 같은 부위 추천 종목이 먼저 나옵니다. 오늘만 변경과 앞으로 계속 변경 중 선택할 수 있어요.</p></details><details class="faq-item"><summary>슈퍼세트와 드롭 세트는 언제 나오나요?</summary><p>슈퍼세트는 다음 종목과 묶을 수 있을 때, 드롭 세트는 머신·케이블·덤벨 고립 종목에서만 버튼이 나옵니다. 스쿼트·데드리프트 같은 큰 운동에는 표시되지 않아요.</p></details><details class="faq-item"><summary>종목을 삭제하면 복원할 수 있나요?</summary><p>운동 중 삭제한 종목은 설정의 삭제한 종목에서 복원할 수 있습니다.</p></details><details class="faq-item"><summary>종목 순서를 바꿀 수 있나요?</summary><p>종목 목록 카드의 ↑ ↓ 버튼으로 순서를 바꿀 수 있습니다.</p></details><h3 class="faq-group">루틴</h3><details class="faq-item"><summary>루틴은 어떻게 바꾸나요?</summary><p>루틴 화면에서 원하는 루틴을 눌러 상세 확인 후 루틴 바로 사용을 선택하세요. 루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다.</p></details><details class="faq-item"><summary>사용 중인 루틴을 수정하려면?</summary><p>내 루틴 카드 오른쪽 ⋮ 버튼에서 수정을 누르면 요일 구성, 신체 부위 강조, 운동 목적, 중량 선호도, 훈련 주기를 바꿀 수 있습니다.</p></details><details class="faq-item"><summary>신체 부위 강조는 어떤 효과가 있나요?</summary><p>강조 부위는 세트가 1개(강하게 선택 시 2개) 늘고, 유지 부위는 1개 줄어듭니다. 최대 3개씩 선택할 수 있어요.</p></details><details class="faq-item"><summary>훈련 주기와 디로딩은 무엇인가요?</summary><p>기본은 5주 운동 + 1주 디로딩입니다. 디로딩 주에는 종목마다 세트가 1개씩 줄어 회복을 돕고, 이후 새 블록을 시작할 수 있어요.</p></details><details class="faq-item"><summary>주 2회 루틴은 왜 이틀 연속이 아닌가요?</summary><p>전신 운동은 같은 부위 회복 시간이 필요해 2~3일 간격으로 배치됩니다. 홈 주차 화면에서 운동일과 휴식일 배치를 확인할 수 있어요.</p></details><h3 class="faq-group">코칭과 분석</h3><details class="faq-item"><summary>다음 운동 중량은 어떻게 정해지나요?</summary><p>지난 기록을 기준으로 제안합니다. 목표 횟수 상단에 도달하면 약 2.5% 증량을, 하단에 못 미치면 약 5% 감량을 제안해요.</p></details><details class="faq-item"><summary>퍼포먼스 피드백의 증가·유지·감소는 무엇인가요?</summary><p>지난주 같은 부위 기록과 비교한 변화입니다. 3% 이상 좋아지면 증가, 3% 이상 떨어지면 감소로 표시되고, 감소한 부위는 다음 세션에서 세트와 RIR이 조정됩니다.</p></details><details class="faq-item"><summary>분석에서는 무엇을 볼 수 있나요?</summary><p>운동 캘린더, 블록 진행 상황, 부위별 누적 세트, 개인 기록, 연속 운동일, 운동별 퍼포먼스 변화를 확인할 수 있습니다. 날짜를 누르면 그날 기록을 보고 수정·삭제할 수 있어요.</p></details><h3 class="faq-group">식단</h3><details class="faq-item"><summary>식단 목표는 어떻게 계산되나요?</summary><p>성별·나이·키·몸무게·주당 운동 횟수로 기초대사량과 활동량을 계산한 뒤, 방향(다이어트/유지/린매스업/벌크업)에 따라 단백질·탄수화물·지방 목표를 정합니다.</p></details><details class="faq-item"><summary>먹은 음식은 어떻게 입력하나요?</summary><p>식단 화면에서 기록하기를 눌러 음식의 단백질·탄수화물·지방 그램수를 입력하면 남은 양이 바로 계산됩니다. 자주 먹는 음식은 즐겨찾기에 저장해 한 번에 추가할 수 있어요.</p></details><details class="faq-item"><summary>내 정보를 바꾸려면 어디서 하나요?</summary><p>최초 입력 후에는 설정의 나의 정보에서 수정합니다. 키·몸무게가 바뀌면 식단 목표도 다시 계산돼요.</p></details><h3 class="faq-group">설정과 계정</h3><details class="faq-item"><summary>웜업 세트 수를 바꿀 수 있나요?</summary><p>설정에서 종목마다 기본으로 만들 웜업 세트 수를 루틴 기본/없음/1세트/2세트로 정할 수 있습니다.</p></details><details class="faq-item"><summary>유산소 설정은 무엇인가요?</summary><p>켜두면 홈에 유산소 안내가 표시되고, 근력 운동 뒤 이어서 할 유산소 시간을 정할 수 있습니다.</p></details><details class="faq-item"><summary>체중과 체지방은 어디서 기록하나요?</summary><p>분석의 인바디 분석에서 결과지 이미지를 첨부하면 체중·골격근량·체지방률이 기록되고 나의 정보에도 반영됩니다.</p></details><details class="faq-item"><summary>데이터를 초기화하려면?</summary><p>설정의 계정 데이터 초기화를 누르면 계정에 저장된 기록과 설정이 삭제됩니다. 되돌릴 수 없으니 신중히 선택하세요.</p></details><details class="faq-item"><summary>화면이 예전 버전으로 보여요.</summary><p>앱을 완전히 닫았다가 다시 열면 새 버전이 적용됩니다. 아이콘이 바뀌지 않으면 앱을 삭제하고 다시 설치해 보세요.</p></details>
     </div>
   </div>
 
@@ -167,18 +155,6 @@
     </div>
   </div>
 
-  <div class="bottom-sheet" id="sheet-body-metric" role="dialog" aria-modal="true" aria-labelledby="body-metric-title">
-    <div class="sheet-panel">
-      <div class="sheet-head"><h2 id="body-metric-title">체중 기록</h2>
-      <button class="sheet-close" data-close-sheet="sheet-body-metric" type="button" aria-label="체중 기록 닫기">×</button></div>
-      <div class="form-grid">
-        <label>날짜<input class="form-input" id="metric-date" type="date"></label>
-        <label>체중 (kg)<input class="form-input" id="metric-weight" type="number" min="30" max="250" step="0.1"></label>
-        <label>체지방 (%)<input class="form-input" id="metric-bodyfat" type="number" min="3" max="60" step="0.1"></label>
-      </div>
-      <button class="primary-btn" id="btn-metric-save" type="button">기록 저장</button>
-    </div>
-  </div>
 
   <div class="bottom-sheet" id="sheet-deleted" role="dialog" aria-modal="true" aria-labelledby="deleted-title">
     <div class="sheet-panel">
