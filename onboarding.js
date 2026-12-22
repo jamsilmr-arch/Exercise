@@ -411,6 +411,13 @@ document.getElementById('btn-go-home').addEventListener('click', async () => {
         if (!recommendedRoutineId) generateRecommendedRoutine();
         window.JHP.saveProfile(profile);
         window.JHP.saveSettings({ cardioEnabled: profile.cardio === '네, 하고 싶어요', cardioDismissed: false });
+        const weightPrefMap = { '초고중량': 'xheavy', '고중량': 'heavy', '중간 중량': 'medium', '저중량': 'light', '초저중량': 'xlight' };
+        window.JHP.saveRoutineSettings({
+            purpose: strengthRatio,
+            emphasis: (profile.focusAreas || []).filter((item) => item.id === 'emph').map((item) => item.val),
+            maintain: (profile.focusAreas || []).filter((item) => item.id === 'maint').map((item) => item.val),
+            weightPref: weightPrefMap[profile.weightPreference] || 'medium'
+        });
         window.JHP.setActiveRoutine(recommendedRoutineId, { resetProgress: !isEditMode });
         window.JHP.writeState('onboardingCompleted', true);
 
