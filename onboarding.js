@@ -284,7 +284,7 @@ function renderExplainStep() {
         tapBtn.style.color = '#ffffff'; 
     } else {
         tapBtn.innerText = '탭하여 계속 >';
-        tapBtn.style.color = '#E50914';
+        tapBtn.style.color = '#ffffff';
     }
 }
 
