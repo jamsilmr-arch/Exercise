@@ -255,26 +255,42 @@
     return value;
   }
 
+
+  const BODYWEIGHT_SUBS = { '랫풀다운': '풀업 오버 그립', '레그 프레스': '스쿼트', '머신 핵 스쿼트': '스쿼트', '펙덱 플라이': '푸시업', '체스트 프레스 머신': '푸시업', '머신 숄더 프레스': '파이크 푸시업', '케이블 레터럴 레이즈': '덤벨 레터럴 레이즈', '케이블 크런치': '크런치', '트라이셉 푸시다운': '딥스', '레그 익스텐션': '런지', '시티드 햄스트링 컬': '루마니안 데드리프트', '레그 컬': '루마니안 데드리프트', '페이스 풀': '덤벨 레터럴 레이즈', '힙 쓰러스트': '글루트 브릿지', '체스트 서포티드 티바 로우': '풀업 오버 그립' };
+  const FREEWEIGHT_SUBS = { '체스트 프레스 머신': '덤벨 프레스', '머신 숄더 프레스': '덤벨 숄더 프레스', '케이블 레터럴 레이즈': '덤벨 레터럴 레이즈', '랫풀다운': '풀업 오버 그립', '레그 프레스': '스쿼트', '머신 핵 스쿼트': '스쿼트', '펙덱 플라이': '덤벨 플라이', '케이블 크런치': '크런치', '트라이셉 푸시다운': '오버헤드 트라이셉 익스텐션', '레그 익스텐션': '런지', '시티드 햄스트링 컬': '루마니안 데드리프트', '페이스 풀': '덤벨 레터럴 레이즈', '체스트 서포티드 티바 로우': '바벨 로우' };
+  const UNILATERAL_SUBS = { '바벨 로우': '원암 덤벨 로우', '벤치 프레스': '덤벨 프레스', '바벨 프리처 컬': '덤벨 컬', '스쿼트': '런지' };
+  function applyProfileRules(exercise) {
+    const profile = getProfile();
+    let name = exercise.name;
+    const equipment = profile.equipment || '';
+    if (equipment.includes('맨몸')) name = BODYWEIGHT_SUBS[name] || name;
+    else if (equipment.includes('프리웨이트만')) name = FREEWEIGHT_SUBS[name] || name;
+    if (profile.imbalance === '예, 있어요') name = UNILATERAL_SUBS[name] || name;
+    return name === exercise.name ? exercise : { ...exercise, name };
+  }
+
   function plannedExercisesForDay(day, isDeload = false, routineId = null) {
     const settings = getSettings();
     const adjustments = routineId ? getCoachingAdjustments(routineId) : [];
     const replacements = readState('exerciseReplacements', {});
     return (day?.exercises || []).map((plannedExercise) => {
       const saved = routineId ? replacements[`${routineId}|${day?.label}|${plannedExercise.name}`] : null;
-      const exercise = saved ? { ...plannedExercise, name: saved.name, muscle: saved.muscle } : plannedExercise;
+      const exercise = applyProfileRules(saved ? { ...plannedExercise, name: saved.name, muscle: saved.muscle } : plannedExercise);
       const adjustment = adjustments.find((item) => item.muscle === exercise.muscle);
       const baseSets = isDeload ? Math.max(1, exercise.sets - 1) : exercise.sets;
       const routineSettings = getRoutineSettings();
       const purpose = Number(routineSettings.purpose ?? getProfile().strengthRatio ?? 50);
       const repShift = purpose >= 100 ? -4 : purpose >= 75 ? -2 : purpose <= 0 ? 4 : purpose <= 25 ? 2 : 0;
       const shiftedRepRange = String(exercise.repRange || '').replace(/\d+/g, (n) => Math.max(3, Number(n) + repShift));
+      const experience = getProfile().experience || '';
+      const experienceDelta = experience === '초보자' ? -1 : experience === '상급자' ? 1 : 0;
       const emphasisDelta = routineSettings.emphasis.includes(exercise.muscle)
         ? (routineSettings.intensity === 'strong' ? 2 : 1)
         : (routineSettings.maintain.includes(exercise.muscle) ? -1 : 0);
       return {
         ...exercise,
         repRange: shiftedRepRange,
-        sets: Math.max(1, baseSets + Number(adjustment?.setDelta || 0) + emphasisDelta),
+        sets: Math.min(6, Math.max(experience === '초보자' ? 2 : 1, baseSets + Number(adjustment?.setDelta || 0) + emphasisDelta + experienceDelta)),
         targetRir: Math.max(0, Number(exercise.targetRir || 0) + Number(adjustment?.rirDelta || 0)),
         warmupSets: settings.warmupEnabled === false
           ? 0
