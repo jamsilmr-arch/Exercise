@@ -206,7 +206,9 @@
     }
     $('#home-week-blocks').innerHTML = weekSlots.slice(0, 7).map((slot, index) => {
       const state = slot.workout && slot.order < plan.dayIndex ? 'done' : slot.workout && slot.order === plan.dayIndex ? 'active' : '';
-      return `<div class="wb-item ${state} ${slot.workout ? '' : 'rest'}"><span class="wb-label">Day</span><span class="wb-num">${index + 1}</span>${slot.workout ? '<span class="day-rest-text" aria-hidden="true">&nbsp;</span>' : '<span class="day-rest-text">휴식</span>'}</div>`;
+      return slot.workout
+        ? `<div class="wb-item ${state}"><span class="wb-label">Day</span><span class="wb-num">${index + 1}</span></div>`
+        : `<div class="wb-item rest"><span class="wb-rest-only">휴식</span></div>`;
     }).join('');
 
     const cycleWeeks = window.JHP.getRoutineSettings().cycleWeeks;
