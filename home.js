@@ -26,10 +26,13 @@
     if (draft) window.JHP.writeState('workoutDraft', draft);
   }
 
+  function isBeginner() { return window.JHP.getProfile().experience === '초보자'; }
   function mainSetRir(name) {
+    if (isBeginner()) return /스쿼트|데드리프트/.test(name) ? 3 : 2;
     if (/스쿼트|데드리프트/.test(name)) return 2;
     return 1;
   }
+  function topSetRir() { return isBeginner() ? 2 : 0; }
   function hideWarmupRir(name) {
     return /레터럴|컬|익스텐션|플라이|펙덱|카프|슬라이스|크런치|싯업|페이스 풀|푸시다운|리스트|킥백|어브덕션|어덕션/.test(name);
   }
@@ -38,7 +41,7 @@
     (exercise.sets || []).forEach((set) => {
       if (set.type === 'warmup') { set.targetRir = Math.max(4, 6 - warmupIndex); warmupIndex += 1; }
       if (set.type === 'top' && set.subtype !== 'drop') {
-        if (topSeen) set.type = 'main'; else { topSeen = true; set.targetRir = 0; }
+        if (topSeen) set.type = 'main'; else { topSeen = true; set.targetRir = topSetRir(); }
       }
       if (set.type === 'main') set.targetRir = mainSetRir(exercise.name);
     });
@@ -77,7 +80,7 @@
       for (let i = 0; i < planned.sets; i += 1) {
         sets.push({
           type: i === 0 ? 'top' : 'main',
-          targetRir: i === 0 ? 0 : mainSetRir(planned.name),
+          targetRir: i === 0 ? topSetRir() : mainSetRir(planned.name),
           repRange: planned.repRange,
           weight: suggestion?.weight ?? previousTop?.weight ?? '',
           reps: '',
@@ -233,7 +236,13 @@
     const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id);
     const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
     $('#preview-title').textContent = plan.today.label;
-    $('#preview-summary').textContent = `${exercises.length}개 운동 · ${totalSets}세트`;
+    const muscleSets = {};
+    exercises.forEach((item) => { muscleSets[item.muscle] = (muscleSets[item.muscle] || 0) + item.sets; });
+    const over = Object.keys(muscleSets).filter((m) => muscleSets[m] > 11);
+    const hasArmPair = exercises.some((i) => i.muscle === '이두근') && exercises.some((i) => i.muscle === '삼두근');
+    $('#preview-summary').textContent = `${exercises.length}개 운동 · ${totalSets}세트`
+      + (over.length ? ` · ⚠ ${over.join(', ')} ${over.map((m) => muscleSets[m]).join('/')}세트로 세션 상한 11세트 초과` : '')
+      + (hasArmPair ? ' · 이두·삼두 슈퍼세트 추천' : '');
     $('#preview-list').innerHTML = exercises.map((item) => `
       <div class="preview-row">
         <span>${escapeHtml(item.name)}</span><strong>${item.sets}세트</strong>
@@ -559,8 +568,10 @@
         .filter((item) => selectedMuscle === '전체' || item.muscle === selectedMuscle)
         .filter((item) => !query || item.name.includes(query));
       const keywords = ['프레스', '로우', '컬', '레이즈', '풀다운', '풀업', '스쿼트', '데드리프트', '익스텐션', '플라이', '푸시다운', '쓰러스트'];
+      const STRETCH = ['오버헤드 트라이셉 익스텐션', '인클라인 덤벨 컬', '덤벨 플라이', '펙덱 플라이', '루마니안 데드리프트', '케이블 레터럴 레이즈', '시티드 햄스트링 컬', '레그 익스텐션', '인클라인 덤벨 프레스', '풀업 오버 그립'];
       const score = (item) => keywords.filter((word) => exercise.name.includes(word) && item.name.includes(word)).length * 2
-        + (exercise.name.split(' ')[0] === item.name.split(' ')[0] ? 1 : 0);
+        + (exercise.name.split(' ')[0] === item.name.split(' ')[0] ? 1 : 0)
+        + (STRETCH.includes(item.name) ? 3 : 0);
       const recommended = catalogAll
         .filter((item) => item.muscle === exercise.muscle && (!query || item.name.includes(query)))
         .sort((a, b) => score(b) - score(a))

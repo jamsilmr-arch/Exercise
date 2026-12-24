@@ -98,6 +98,7 @@ window.openDetail = function (rtId) {
       <div class="rd-chips">${data.chips.map((chip) => `<span class="rt-chip">${esc(chip)}</span>`).join('')}</div>
       <p class="rd-desc">${esc(data.desc || '')}</p>
     </div>
+    ${(() => { const freq = {}; data.timeline.filter((i) => i.type === 'workout').forEach((i) => [...new Set(i.exercises.map((e) => e.muscle))].forEach((m) => { freq[m] = (freq[m] || 0) + 1; })); const once = Object.keys(freq).filter((m) => freq[m] === 1); return once.length ? `<p class="rd-desc">주 1회 부위: ${once.map(esc).join(', ')} · 주 2회 이상이면 점진적 성장에 유리해요.</p>` : ''; })()}
     <div class="rd-preview-title">루틴 미리보기 (1주 기준)</div>
     <div class="rd-timeline">`;
 

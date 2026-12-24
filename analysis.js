@@ -280,17 +280,16 @@
       end.setDate(now.getDate() - offset * 7);
       const startKey = window.JHP.todayKey(start);
       const endKey = window.JHP.todayKey(end);
-      let upper = 0; let lower = 0;
+      let upper = 0; let lower = 0; let upperSets = 0; let lowerSets = 0;
       sessions
         .filter((session) => session.dateKey >= startKey && session.dateKey <= endKey)
         .forEach((session) => (session.exercises || []).forEach((exercise) => {
-          const volume = (exercise.sets || [])
-            .filter((set) => (set.type === 'top' || set.type === 'main') && set.done)
-            .reduce((sum, set) => sum + Number(set.weight || 0) * Number(set.reps || 0), 0);
-          if (LOWER_MUSCLES.includes(exercise.muscle)) lower += volume;
-          else upper += volume;
+          const doneSets = (exercise.sets || []).filter((set) => (set.type === 'top' || set.type === 'main') && set.done);
+          const volume = doneSets.reduce((sum, set) => sum + Number(set.weight || 0) * Number(set.reps || 0), 0);
+          if (LOWER_MUSCLES.includes(exercise.muscle)) { lower += volume; lowerSets += doneSets.length; }
+          else { upper += volume; upperSets += doneSets.length; }
         }));
-      weeks.push({ label: `${start.getMonth() + 1}/${start.getDate()}`, upper, lower, volume: upper + lower });
+      weeks.push({ label: `${start.getMonth() + 1}/${start.getDate()}`, upper, lower, volume: upper + lower, upperSets, lowerSets });
     }
     return weeks;
   }
@@ -339,10 +338,10 @@
       </div>` : '<p class="analysis-muted">인바디 분석으로 기록하면 체중·골격근량 변화 추이를 보여드려요.</p>';
     container.innerHTML = `
       <section class="analysis-card">
-        <div class="analysis-card-head"><h2>최근 4주 볼륨</h2><strong>${streak}일 연속</strong></div>
+        <div class="analysis-card-head"><h2>최근 4주 볼륨 · 한계 세트</h2><strong>${streak}일 연속</strong></div>
         <div class="weekly-legend"><span><i class="upper"></i>상체</span><span><i class="lower"></i>하체</span></div>
         <div class="weekly-chart">${weeks.map((week) => `
-          <div><span>${Math.round(week.volume).toLocaleString()}</span><div class="weekly-stack" style="height:${Math.max(4, week.volume / maxVolume * 100)}%"><i class="upper" style="flex:${week.upper || 0}"></i><i class="lower" style="flex:${week.lower || 0}"></i></div><small>${week.label}</small><small class="weekly-split">상 ${Math.round(week.upper).toLocaleString()} · 하 ${Math.round(week.lower).toLocaleString()}</small></div>`).join('')}
+          <div><span>${Math.round(week.volume).toLocaleString()}</span><div class="weekly-stack" style="height:${Math.max(4, week.volume / maxVolume * 100)}%"><i class="upper" style="flex:${week.upper || 0}"></i><i class="lower" style="flex:${week.lower || 0}"></i></div><small>${week.label}</small><small class="weekly-split">상 ${Math.round(week.upper).toLocaleString()} · 하 ${Math.round(week.lower).toLocaleString()}</small><small class="weekly-split">한계 세트 상 ${week.upperSets} · 하 ${week.lowerSets}</small></div>`).join('')}
         </div>
         <p class="analysis-muted">${escapeHtml(balanceNote)}</p>
         ${goalHtml}
