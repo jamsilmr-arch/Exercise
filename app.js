@@ -284,8 +284,9 @@
       const shiftedRepRange = String(exercise.repRange || '').replace(/\d+/g, (n) => Math.max(3, Number(n) + repShift));
       const experience = getProfile().experience || '';
       const experienceDelta = experience === '초보자' ? -1 : experience === '상급자' ? 1 : 0;
+      const WEAK_MUSCLES = ['어깨(후면)', '종아리', '복근'];
       const emphasisDelta = routineSettings.emphasis.includes(exercise.muscle)
-        ? (routineSettings.intensity === 'strong' ? 2 : 1)
+        ? (routineSettings.intensity === 'strong' || WEAK_MUSCLES.includes(exercise.muscle) ? 2 : 1)
         : (routineSettings.maintain.includes(exercise.muscle) ? -1 : 0);
       return {
         ...exercise,
@@ -295,7 +296,7 @@
         warmupSets: settings.warmupEnabled === false
           ? 0
           : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined
-            ? exercise.warmupSets
+            ? (/레터럴|컬|익스텐션|플라이|펙덱|카프|크런치|페이스 풀|푸시다운|킥백|어브덕션|어덕션/.test(exercise.name) ? 0 : exercise.warmupSets)
             : Number(settings.warmupSetsDefault)),
         coachingAdjusted: Boolean(adjustment)
       };
