@@ -26,6 +26,22 @@
     if (draft) window.JHP.writeState('workoutDraft', draft);
   }
 
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if (!('wakeLock' in navigator) || wakeLock) return;
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch { wakeLock = null; }
+  }
+  function releaseWakeLock() {
+    try { wakeLock?.release(); } catch { /* 무시 */ }
+    wakeLock = null;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && draft) requestWakeLock();
+  });
+
   function isBeginner() { return window.JHP.getProfile().experience === '초보자'; }
   function mainSetRir(name) {
     if (isBeginner()) return /스쿼트|데드리프트/.test(name) ? 3 : 2;
@@ -63,11 +79,18 @@
     return null;
   }
 
+  function exerciseHistory(name) {
+    return window.JHP.getSessions()
+      .map((session) => (session.exercises || []).find((item) => item.name === name))
+      .filter(Boolean);
+  }
+
   function createDraft(conditionScore) {
     const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id).map((planned) => {
-      const previous = previousExerciseRecord(planned.name)?.exercise;
+      const history = exerciseHistory(planned.name);
+      const previous = history[0];
       const previousTop = previous?.sets?.filter((set) => set.type === 'top' && set.done).at(-1);
-      const suggestion = window.JHPCoaching.suggestNextSet(previousTop, planned.repRange);
+      const suggestion = window.JHPCoaching.suggestNextSet(previous, planned.repRange, history);
       const sets = [];
       for (let i = 0; i < (planned.warmupSets || 0); i += 1) {
         const ratio = planned.warmupSets > 1 && i === 0 ? 0.5 : 0.7;
@@ -300,6 +323,7 @@
       renderWorkoutList();
       window.JHP.switchView('view-workout');
       startTimerLoop();
+      requestWakeLock();
       return;
     }
     updateCondition();
@@ -319,6 +343,7 @@
     renderWorkoutList();
     window.JHP.switchView('view-workout');
     startTimerLoop();
+    requestWakeLock();
   }
 
   function setCounts(exercise) {
@@ -581,7 +606,11 @@
           <span>${escapeHtml(item.name)}${badge}</span><small>${escapeHtml(item.muscle)} · 같은 부위</small>
         </button>`;
       const showRecommended = recommended.length && (selectedMuscle === '전체' || selectedMuscle === exercise.muscle);
-      $('#replace-list').innerHTML = (showRecommended
+      const quick = recommended[0];
+      $('#replace-list').innerHTML = (quick && !query
+        ? `<button type="button" class="replace-quick" data-replace-name="${escapeHtml(quick.name)}">기구 사용 중이면 이걸로 · ${escapeHtml(quick.name)}<small>세트·반복 유지하고 한 번에 교체</small></button>`
+        : '')
+        + (showRecommended
         ? `<p class="replace-recommend-title">추천 종목 · ${escapeHtml(exercise.muscle)} 같은 부위</p>`
           + recommended.map((item) => row(item, ' <span class="replace-badge">추천</span>')).join('')
           + '<p class="replace-recommend-title">전체 종목</p>'
@@ -677,11 +706,29 @@
       saveDraft();
       renderExerciseDetail();
       startRestTimer();
+      checkPersonalRecord(draft.exercises[currentExerciseIndex], set);
     } else {
       set.done = false;
       delete set.completedAt;
       saveDraft();
       renderExerciseDetail();
+    }
+  }
+
+  function checkPersonalRecord(exercise, set) {
+    if (set.type !== 'top' && set.type !== 'main') return;
+    const estimate = window.JHPCoaching.estimateOneRepMax(set.weight, set.reps);
+    if (!estimate) return;
+    let best = 0;
+    for (const record of exerciseHistory(exercise.name)) {
+      for (const item of record.sets || []) {
+        if ((item.type === 'top' || item.type === 'main') && item.done) {
+          best = Math.max(best, window.JHPCoaching.estimateOneRepMax(item.weight, item.reps));
+        }
+      }
+    }
+    if (best > 0 && estimate > best) {
+      window.JHP.toast(`🏆 ${exercise.name} 기록 경신! 추정 1RM ${Math.round(estimate * 10) / 10}kg`);
     }
   }
 
@@ -760,6 +807,8 @@
   function finishRestTimer() {
     const settings = window.JHP.getSettings();
     stopRestTimer();
+    document.body.classList.add('rest-flash');
+    setTimeout(() => document.body.classList.remove('rest-flash'), 900);
     if (!settings.restNotification) return;
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     window.JHP.toast('휴식이 끝났어요. 다음 세트를 시작하세요.');
@@ -834,6 +883,7 @@
     window.JHP.removeState('workoutDraft');
     draft = null;
     stopRestTimer();
+    releaseWakeLock();
     renderSummary(session);
     renderFeedback(session);
     window.JHP.switchView('view-summary');
@@ -925,6 +975,7 @@
       if (confirm('운동을 중단하고 홈으로 돌아갈까요? 입력한 기록은 이어서 할 수 있게 저장됩니다.')) {
         pauseTimer();
         saveDraft();
+        releaseWakeLock();
         renderHome();
         window.JHP.switchView('view-home');
       }
