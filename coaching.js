@@ -127,32 +127,60 @@
     return { barKg, perSideKg: Math.max(0, (Number(totalKg || 0) - barKg) / 2), plates: result, remainderKg: perSide };
   }
 
-  function suggestNextSet(previousTop, repRange = '8-12') {
-    if (!previousTop) return null;
+  function workingSetsOf(record) {
+    const sets = Array.isArray(record) ? record : (record?.sets || []);
+    return sets.filter((set) => (set.type === 'top' || set.type === 'main' || !set.type) && set.done !== false && Number(set.weight) > 0 && Number(set.reps) > 0);
+  }
+
+  // 더블 프로그레션: 전 세트(탑+본)가 반복 범위 상한에 도달했을 때만 중량을 올리고
+  // 반복은 하한으로 리셋한다. 미달이면 중량은 유지하고 반복 +1을 목표로 한다.
+  // 같은 중량에서 3회 연속 정체(전 세트 상한 미도달 + 총 반복수 무진전)면 -10% 감량을 제안한다.
+  function suggestNextSet(previous, repRange = '8-12', history = []) {
+    const sets = workingSetsOf(previous);
+    if (!sets.length) return null;
     const [minReps, maxReps] = String(repRange).split('-').map(Number);
-    const weight = Number(previousTop.weight || 0);
-    const reps = Number(previousTop.reps || 0);
-    const actualRir = previousTop.actualRir === undefined || previousTop.actualRir === ''
-      ? null : Number(previousTop.actualRir);
-    let suggestedWeight = weight;
-    let suggestedReps = reps;
-    let reason = '지난 기록을 기준으로 시작하세요.';
-    if (maxReps && reps >= maxReps && (actualRir === null || actualRir >= 1)) {
-      suggestedWeight = Math.round(weight * 1.025 * 2) / 2;
-      suggestedReps = minReps || reps;
-      reason = '목표 횟수 상단에 도달해 중량을 약 2.5% 올렸어요.';
-    } else if (actualRir !== null && actualRir >= 3) {
-      suggestedWeight = Math.round(weight * 1.025 * 2) / 2;
-      reason = '지난 세트에 여유가 있어 중량을 약 2.5% 올렸어요.';
-    } else if (minReps && reps < minReps) {
-      suggestedWeight = Math.round(weight * 0.95 * 2) / 2;
-      suggestedReps = minReps;
-      reason = '목표 횟수에 못 미쳐 중량을 약 5% 낮췄어요.';
-    } else if (reps) {
-      suggestedReps = reps + 1;
-      reason = '같은 중량에서 1회 더 목표로 해보세요.';
+    const topSet = sets.find((set) => set.type === 'top') || sets[0];
+    const weight = Number(topSet.weight || 0);
+    const roundHalf = (value) => Math.round(value * 2) / 2;
+    const allAtMax = maxReps > 0 && sets.every((set) => Number(set.reps) >= maxReps);
+
+    const recent = (history || []).map(workingSetsOf).filter((items) => items.length).slice(0, 3);
+    if (!allAtMax && recent.length >= 3) {
+      const sameWeight = recent.every((items) => {
+        const top = items.find((set) => set.type === 'top') || items[0];
+        return Math.abs(Number(top.weight) - weight) < 0.01;
+      });
+      const noneAtMax = recent.every((items) => !(maxReps > 0 && items.every((set) => Number(set.reps) >= maxReps)));
+      const totalReps = recent.map((items) => items.reduce((sum, set) => sum + Number(set.reps || 0), 0));
+      if (sameWeight && noneAtMax && totalReps[0] <= totalReps[2]) {
+        return {
+          weight: roundHalf(weight * 0.9),
+          reps: minReps || Number(topSet.reps),
+          reason: `같은 중량에서 3회 연속 정체라 중량을 10% 낮춰 다시 쌓아 올려요.`
+        };
+      }
     }
-    return { weight: suggestedWeight, reps: suggestedReps, reason };
+
+    if (allAtMax) {
+      return {
+        weight: roundHalf(weight * 1.025),
+        reps: minReps || Number(topSet.reps),
+        reason: '지난번 전 세트 상한 도달이라 중량을 2.5% 올리고 반복은 하한부터 다시 시작해요.'
+      };
+    }
+    const lowestReps = Math.min(...sets.map((set) => Number(set.reps)));
+    if (minReps && lowestReps < minReps) {
+      return {
+        weight,
+        reps: Math.min(minReps, lowestReps + 1),
+        reason: '지난번 반복 하한에 못 미쳐 중량은 유지하고 1회 더 목표로 해요.'
+      };
+    }
+    return {
+      weight,
+      reps: Math.min(maxReps || lowestReps + 1, lowestReps + 1),
+      reason: '전 세트 상한 도달 전이라 중량은 유지하고 1회 더 목표로 해요.'
+    };
   }
 
   function formCues(exercise) {

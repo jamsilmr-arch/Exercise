@@ -1614,3 +1614,8 @@ body{padding-bottom:0!important;min-height:0}
 .wb-item{display:flex;flex-direction:column;align-items:center;justify-content:center}
 
 .wb-rest-only{color:#888;font-weight:700;font-size:.85rem}
+
+.replace-quick{width:100%;display:flex;flex-direction:column;gap:2px;padding:14px;margin-bottom:12px;border:1px solid #e50914;border-radius:12px;background:rgba(229,9,20,.14);color:#fff;font-weight:800;text-align:left;cursor:pointer}
+.replace-quick small{color:#ffb3b8;font-weight:600}
+body.rest-flash{animation:restFlash .9s ease}
+@keyframes restFlash{0%,100%{background:#000}25%,60%{background:#5a0d12}}
