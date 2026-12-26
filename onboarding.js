@@ -164,7 +164,7 @@ function renderWizardStep() {
     let html = '';
 
     if (step.type === 'input') {
-        html = `<div class="input-box"><input type="number" class="input-val" value="${step.value}" placeholder="${step.placeholder}"><span class="input-unit">${step.unit}</span></div><div style="text-align:center; font-size:0.8rem; color:#666;">입력 후 다음을 눌러주세요</div>`;
+        html = `<div class="input-box"><input type="number" class="input-val" value="${step.value}" placeholder="${step.placeholder}"><span class="input-unit">${step.unit}</span></div><div style="text-align:center; font-size:0.8rem; color:#aaa;">입력 후 다음을 눌러주세요</div>`;
         inputArea.innerHTML = html;
     } else if (step.type === 'list') {
         html = `<div class="list-options">` + step.options.map(opt => `<div class="list-btn ${opt.title === step.value ? 'active' : ''}" data-value="${opt.title}"><div class="list-text-area"><div class="list-title">${opt.title} ${opt.badge ? `<span class="list-badge">${opt.badge}</span>` : ''}</div>${opt.sub ? `<div class="list-sub">${opt.sub}</div>` : ''}</div><div class="radio-circle"></div></div>`).join('') + `</div>`;
@@ -363,7 +363,7 @@ function generateRecommendedRoutine() {
             if (isCardio) {
                 thumbHtml += `
                     <div class="rtl-thumb cardio" style="background:#1a1a1a; border:1px solid var(--primary); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:5px; border-radius:8px; aspect-ratio:1/1;">
-                        <span style="font-size:1.2rem; margin-bottom:5px;">🏃</span>
+                        <span class="cb-icon" style="margin-bottom:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span>
                         <div class="target-label" style="font-size:0.7rem; color:var(--primary); font-weight:bold;">유산소</div>
                     </div>
                 `;
@@ -373,7 +373,7 @@ function generateRecommendedRoutine() {
                 <div class="rtl-item" style="margin-bottom:20px;">
                     <div class="rtl-day-title-wrapper" style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
                         <div class="rtl-circle" style="width:12px; height:12px; background:var(--primary); border-radius:50%;"></div>
-                        <div class="rtl-day-title" style="font-weight:bold;">${item.label} <span class="rtl-day-sub" style="color:#888; font-weight:normal; font-size:0.85rem;">| 총 ${item.count}개 운동</span> ${isCardio ? '<span class="badge-cardio" style="background:var(--primary-light); color:var(--primary); font-size:0.7rem; padding:2px 6px; border-radius:4px; margin-left:5px;">+ 유산소</span>' : ''}</div>
+                        <div class="rtl-day-title" style="font-weight:bold;">${item.label} <span class="rtl-day-sub" style="color:#aaa; font-weight:normal; font-size:0.85rem;">| 총 ${item.count}개 운동</span> ${isCardio ? '<span class="badge-cardio" style="background:var(--primary-light); color:var(--primary); font-size:0.7rem; padding:2px 6px; border-radius:4px; margin-left:5px;">+ 유산소</span>' : ''}</div>
                     </div>
                     <div class="rtl-thumbnails" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">${thumbHtml}</div>
                 </div>

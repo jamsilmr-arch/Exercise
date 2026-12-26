@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=67">
+    <link rel="stylesheet" href="style.css?v=85">
     <style>
       html,body{max-width:100%;overflow-x:hidden;background:#000}
       #view-splash,#view-login{position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -36,7 +36,7 @@
 <body>
     <div id="view-splash" class="view-container active no-scroll flex-center">
         <div class="splash-netflix-content">
-            <p class="splash-sub">JHP Ascent</p>
+            <p class="splash-sub" aria-hidden="true">&nbsp;</p>
             <div class="jhp-logo-text" role="img" aria-label="JHP">JHP</div>
             <p class="splash-tagline" aria-hidden="true">&nbsp;</p>
         </div>
@@ -51,7 +51,7 @@
         <p class="login-desc">운동 기록과 루틴을 계정에 저장해요</p>
         <div class="login-btns">
             <button class="login-btn google" id="btn-login-google" type="button"><span class="btn-icon">G</span> Google로 시작하기</button>
-            <button class="login-btn google guest" id="btn-login-guest" type="button"><span class="btn-icon">👤</span> 로그인 없이 사용하기</button>
+            <button class="login-btn google guest" id="btn-login-guest" type="button"><span class="btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></span> 로그인 없이 사용하기</button>
         </div>
     </div>
 
@@ -117,10 +117,10 @@
         </div>
     </div>
 
-    <script src="firebase-init.js?v=67"></script>
-    <script src="data.js?v=67"></script>
-    <script src="coaching.js?v=67"></script>
-  <script src="app.js?v=67"></script>
-    <script src="onboarding.js?v=67"></script>
+    <script src="firebase-init.js?v=85"></script>
+    <script src="data.js?v=85"></script>
+    <script src="coaching.js?v=85"></script>
+  <script src="app.js?v=85"></script>
+    <script src="onboarding.js?v=85"></script>
 </body>
 </html>
