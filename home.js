@@ -320,6 +320,7 @@
     if (draft?.conditionScore) {
       // 이미 컨디션을 입력한 운동은 이어하기에서 다시 묻지 않는다.
       selectedPain = [...(draft.soreness || [])];
+      if (!draft.runningSince) { draft.runningSince = Date.now(); saveDraft(); }
       renderWorkoutList();
       window.JHP.switchView('view-workout');
       startTimerLoop();
@@ -365,7 +366,8 @@
         <div class="workout-exercise-card">
           <button class="exercise-main" type="button" data-exercise-index="${index}">
             <span class="exercise-card-text">
-                  <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
+              <strong>${escapeHtml(exercise.name)}</strong>
+              <small>${escapeHtml(exercise.muscle)} · ${counts.done}/${counts.total} 완료${exercise.supersetGroup ? ' · 슈퍼세트' : ''}${exercise.coachingAdjusted ? ' · 코칭 조정' : ''}${exercise.readinessAdjusted ? ' · 컨디션 조정' : ''}</small>
             </span>
             <span class="exercise-card-arrow">›</span>
           </button>
@@ -520,7 +522,7 @@
         saveDraft();
       }));
       row.querySelector('[data-action="toggle"]').addEventListener('click', () => toggleSet(index));
-      row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+      row.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
         draft.exercises[currentExerciseIndex].sets.splice(index, 1);
         saveDraft();
         renderExerciseDetail();
