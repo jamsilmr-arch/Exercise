@@ -1,6 +1,6 @@
 {
-  "name": "운동 루틴",
-  "short_name": "JHP",
+  "name": "JHP Ascent",
+  "short_name": "JHP Ascent",
   "start_url": "home.html",
   "scope": "./",
   "display": "standalone",
