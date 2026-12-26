@@ -38,4 +38,10 @@ for (const [file, tokens] of Object.entries({
   tokens.forEach((token) => assert.ok(content.includes(token), `${file} missing ${token}`));
 }
 
+// 회귀: 탑 세트 행은 삭제 버튼이 없으므로 바인딩이 예외를 던지면 안 됨
+assert.ok(read('home.js').includes("querySelector('[data-action=\"delete\"]')?.addEventListener"));
+// 회귀: 이어하기 시 타이머 재개
+assert.ok(read('home.js').includes('if (!draft.runningSince) { draft.runningSince = Date.now(); saveDraft(); }'));
+// 회귀: 운동 목록 카드에 종목명 표시
+assert.ok(read('home.js').includes('<strong>${escapeHtml(exercise.name)}</strong>'));
 console.log('P3 checks passed');
