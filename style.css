@@ -106,13 +106,6 @@ body {
 .tw-stat-icon { font-size: 1.5rem; color: var(--text-sub); }
 .tw-stat-text { font-size: 0.85rem; color: var(--text-main); font-weight: 500; }
 
-.cardio-banner { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 30px; display: flex; flex-direction: column; gap: 15px; position: relative; border: 1px solid var(--border-color);}
-.cb-close { position: absolute; top: 15px; right: 15px; font-size: 1.2rem; color: #aaa; cursor: pointer; }
-.cb-header { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 0.95rem; }
-.cb-desc { font-size: 0.75rem; color: var(--text-sub); line-height: 1.5; }
-.cb-btns { display: flex; gap: 10px; }
-.cb-btns button { flex: 1; padding: 14px; font-size: 0.85rem; }
-
 .data-progress-section { margin-bottom: 30px; }
 .dp-title { font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 .dp-title::before { content: ''; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; }
@@ -418,9 +411,6 @@ input[type=range].cond-slider::-webkit-slider-thumb { -webkit-appearance: none; 
 .we-ctrl-btn { flex: 1; background: transparent; border: 1px solid #555; color: #ddd; padding: 12px 0; border-radius: 8px; font-size: 0.9rem; cursor: pointer; }
 .we-ctrl-btn:active { background: #333; }
 
-.guide-btn { background: #1a1a1a; color: #ccc; border: 1px solid #444; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; }
-.guide-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
 .global-sticky-timer { position: fixed; top: 0; left: 0; width: 100%; background: #141414; border-bottom: 1px solid #333; z-index: 2000; display: none; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.8); animation: slideDown 0.3s forwards;}
 @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 .gst-top { padding: 20px 20px 10px; display: flex; justify-content: space-between; align-items: flex-start; }
@@ -555,250 +545,6 @@ input[type=range].cond-slider::-webkit-slider-thumb { -webkit-appearance: none; 
 .block-progress-card:hover .bpc-arrow { color: #ffffff; transform: translateX(3px); }
 
 /* ==========================================================================
-   13. 유산소 설정(Cardio Wizard) 전체 레드/블랙 통일 UI & 하단 겹침 방지
-   ========================================================================== */
-.cw-progress-area { padding: 5px 20px 15px; }
-
-.cw-p-text { display: flex; justify-content: space-between; font-size: 0.85rem; color: #aaaaaa; margin-bottom: 10px; }
-.cw-p-text span:first-child { color: var(--primary); font-weight: 700; }
-
-.cw-p-bar { width: 100%; height: 8px; background: #252528; border-radius: 4px; overflow: hidden; }
-.cw-p-fill { height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.35s ease; }
-
-#cw-render-area { 
-    flex: 1; 
-    overflow-y: auto; 
-    padding: 15px 20px 140px 20px !important; 
-    box-sizing: border-box;
-}
-
-.cw-q-num { font-size: 0.85rem; color: var(--primary); font-weight: 700; margin-bottom: 8px; }
-.cw-q-title { font-size: 1.5rem; font-weight: 800; color: #ffffff; line-height: 1.3; margin-bottom: 8px; letter-spacing: -0.4px; }
-.cw-q-sub { font-size: 0.9rem; color: #aaaaaa; margin-bottom: 24px; }
-
-.cw-options { display: flex; flex-direction: column; gap: 12px; }
-.cw-opt-btn {
-    background: #1C1C1E;
-    border: 1px solid #2B2B2E;
-    padding: 18px 20px;
-    border-radius: 16px;
-    color: #eeeeee;
-    font-size: 1rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.cw-opt-btn .cw-check {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid #44444a;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: all 0.2s ease;
-}
-
-.cw-opt-btn.active { background: rgba(229, 9, 20, 0.15); border-color: var(--primary); color: #ffffff; }
-.cw-opt-btn.active .cw-check { border-color: var(--primary); background: var(--primary); }
-.cw-opt-btn.active .cw-check::after { content: ''; width: 8px; height: 8px; background: #ffffff; border-radius: 50%; }
-
-.cw-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-}
-
-.cw-grid-btn {
-    background: #1C1C1E;
-    border: 1px solid #2B2B2E;
-    padding: 16px 20px;
-    border-radius: 16px;
-    color: #eeeeee;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
-}
-
-.cw-grid-btn.active {
-    background: rgba(229, 9, 20, 0.15);
-    border-color: var(--primary);
-    color: #ffffff;
-}
-
-.cw-grid-btn .cw-g-num {
-    font-size: 1.1rem;
-    font-weight: 800;
-}
-
-.cw-grid-btn .cw-g-sub {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: #aaaaaa;
-}
-
-.cw-grid-btn.active .cw-g-sub {
-    color: #ffffff;
-}
-
-.cw-rec-badge {
-    background: rgba(229, 9, 20, 0.15);
-    color: var(--primary);
-    border: 1px solid var(--primary);
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    margin-right: 4px;
-}
-
-.cw-time-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    width: 100%;
-}
-
-.cw-t-chips {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.cw-t-chip {
-    background: #1C1C1E;
-    border: 1px solid #2B2B2E;
-    padding: 16px 20px;
-    border-radius: 14px;
-    color: #aaaaaa;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.cw-t-chip.active {
-    background: rgba(229, 9, 20, 0.15);
-    border-color: var(--primary);
-    color: #ffffff;
-}
-
-.cw-time-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #1C1C1E;
-    border: 1px solid #2B2B2E;
-    border-radius: 20px;
-    padding: 20px;
-    margin-top: 10px;
-}
-
-.cw-t-btn {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: #2A2A2E;
-    border: 1px solid #3A3A3E;
-    color: #ffffff;
-    font-size: 1.5rem;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-}
-
-.cw-t-btn:active {
-    background: var(--primary);
-}
-
-.cw-t-val-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-}
-
-.cw-t-val {
-    font-size: 2.2rem;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1;
-}
-
-.cw-t-val span {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #aaaaaa;
-    margin-left: 4px;
-}
-
-.cw-t-badge {
-    background: rgba(229, 9, 20, 0.15);
-    color: var(--primary);
-    border: 1px solid var(--primary);
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 6px;
-}
-
-.cw-footer {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    background: #111113;
-    border-top: 1px solid #2B2B2E;
-    padding: 16px 20px 24px 20px;
-    z-index: 100;
-    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.8);
-}
-
-.cw-footer-inner { display: flex; gap: 12px; max-width: 500px; margin: 0 auto; }
-
-.cw-footer-inner .primary-btn {
-    flex: 2;
-    background: var(--primary);
-    color: #ffffff;
-    border: none;
-    padding: 16px;
-    border-radius: 16px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    text-align: center;
-}
-
-.cw-footer-inner .primary-btn:active { transform: scale(0.98); background-color: #B20710; }
-
-.cw-footer-inner .secondary-btn {
-    flex: 1;
-    background: #1C1C1E;
-    color: #aaaaaa;
-    border: 1px solid #2B2B2E;
-    padding: 16px;
-    border-radius: 16px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-}
-
-/* ==========================================================================
    P0 공통/운동 실행/분석/설정
    ========================================================================== */
 [hidden] { display: none !important; }
@@ -824,19 +570,8 @@ body.sheet-open { overflow: hidden; }
 .today-actions .secondary-btn { padding: 0 20px; }
 .resume-note { margin-top: 14px; color: #ffb3b8; font-size: .85rem; text-align: center; }
 
-.report-card, .block-progress-card {
+.block-progress-card {
   width: 100%; color: var(--text-main); text-align: left; cursor: pointer;
-}
-.report-card {
-  display: flex; gap: 12px; align-items: flex-start; margin-bottom: 30px;
-  padding: 18px; border: 1px solid var(--border-color); border-radius: 12px;
-  background: var(--card-bg);
-}
-.report-card strong, .report-card small { display: block; }
-.report-card small { margin-top: 5px; color: var(--text-sub); line-height: 1.45; }
-.report-dot {
-  flex: 0 0 auto; width: 10px; height: 10px; margin-top: 5px;
-  border-radius: 50%; background: var(--primary);
 }
 .wb-sub { margin-left: 6px; color: #aaa; font-weight: 500; }
 .wb-item.done { border-color: rgba(229,9,20,.55) !important; }
@@ -889,8 +624,6 @@ body.sheet-open { overflow: hidden; }
 .preview-row strong { color: #ffb3b8; white-space: nowrap; }
 .pain-group { margin-bottom: 20px; }
 .pain-group h3 { margin-bottom: 10px; color: var(--text-sub); font-size: .9rem; }
-.guide-body { color: #ddd; line-height: 1.65; }
-.guide-body ul { margin: 14px 0 14px 20px; }
 .form-label { display: block; margin-bottom: 8px; color: var(--text-sub); font-size: .88rem; font-weight: 700; }
 .form-input {
   width: 100%; margin-bottom: 16px; padding: 14px; border: 1px solid #3a3a3a;
@@ -912,11 +645,6 @@ body.sheet-open { overflow: hidden; }
 .workout-timer { min-width: 52px; font-variant-numeric: tabular-nums; font-weight: 800; }
 .small-icon { padding: 6px; font-size: 1rem; }
 .workout-content { padding-top: 20px; }
-.guide-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-.guide-btn {
-  padding: 13px; border: 1px solid #333; border-radius: 10px;
-  background: #1b1b1b; color: #fff; font-weight: 800; cursor: pointer;
-}
 .rest-banner {
   display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 14px 16px;
   border: 1px solid rgba(229,9,20,.55); border-radius: 12px; background: var(--primary-light);
@@ -1053,14 +781,6 @@ body.sheet-open { overflow: hidden; }
 .replace-list{max-height:55vh;overflow:auto;margin-top:12px}
 .replace-row{width:100%;display:flex;justify-content:space-between;gap:12px;padding:15px 4px;background:none;border:0;border-bottom:1px solid #2b2b2b;color:#fff;text-align:left}
 .replace-row small{color:#b5b5b5}
-.coaching-eyebrow{color:var(--primary);font-weight:800;letter-spacing:.08em}
-.coaching-card{background:#1b1b1b;border:1px solid #333;border-radius:24px;padding:26px 22px;margin:18px 0}
-.coaching-card h2{font-size:1.8rem;line-height:1.25;margin:8px 0 14px}
-.coaching-card p{color:#ccc;line-height:1.65}
-.coaching-muscle{color:var(--primary)!important;font-weight:800}
-.coaching-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.coaching-meta span{background:#292929;border-radius:999px;padding:7px 10px;color:#ddd;font-size:.82rem}
-.coaching-progress{text-align:right;color:#aaa!important}
 .summary-coaching{color:var(--primary);font-weight:700}
 
 /* P1 routines */
@@ -1089,9 +809,6 @@ body.sheet-open { overflow: hidden; }
 .exercise-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;text-align:left;padding:0}
 .exercise-order-actions{display:flex;flex-direction:column;gap:4px}
 .exercise-order-actions button{background:#292929;color:#fff;border:0;border-radius:8px;padding:5px 8px}
-.deleted-exercises{background:#1b1b1b;border:1px dashed #444;border-radius:16px;padding:15px;margin:16px 0}
-.deleted-exercises div{display:flex;justify-content:space-between;padding:8px 0}
-.deleted-exercises button{background:var(--primary);border:0;border-radius:999px;padding:6px 11px;font-weight:800}
 .weekly-chart{display:flex;align-items:end;gap:8px;height:150px;margin:18px 0}
 .weekly-chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:6px}
 .weekly-chart span{font-size:.72rem;color:#ccc;white-space:nowrap;font-weight:700}
@@ -1111,16 +828,7 @@ body.sheet-open { overflow: hidden; }
 button,input,select,textarea{min-height:40px}
 body{padding-bottom:env(safe-area-inset-bottom)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-body.light-theme{background:#f5f5f2;color:#171717}
-body.light-theme .view-container,body.light-theme .content-area{background:#f5f5f2;color:#171717}
-body.light-theme .st-card,body.light-theme .rt-card,body.light-theme .analysis-card,body.light-theme .coaching-card,
-body.light-theme .editor-exercise,body.light-theme .my-routine-row,body.light-theme .deleted-exercises{
   background:#fff;color:#171717;border-color:#ddd}
-body.light-theme .st-item,body.light-theme .rt-c-title,body.light-theme .profile-name{color:#171717}
-body.light-theme .form-input,body.light-theme .settings-select{background:#fff;color:#171717;border-color:#ccc}
-body.light-theme .bottom-nav{background:#fff;border-top:1px solid #ddd}
-body.light-theme .nav-item{color:#666} body.light-theme .nav-item.active{color:#111}
-body.light-theme .sheet-panel{background:#fff;color:#171717}
 
 
 /* P5 splash and login: black/red JHP identity */
@@ -1518,8 +1226,6 @@ body{padding-bottom:0!important;min-height:0}
 .diet-mode-chips button{display:grid;place-items:center;min-height:50px;font-size:.74rem;line-height:1.3;padding:8px 2px;white-space:normal;word-break:keep-all}
 
 .login-btn.guest{margin-top:12px}
-.cb-close{width:32px;height:32px;border:0;border-radius:50%;background:#262626;color:#bbb;display:grid;place-items:center;font-size:.95rem;line-height:1;padding:0}
-.cb-close:active{background:#333;color:#fff}
 
 /* 온보딩 위저드 */
 #view-settings,#view-result-explain,#view-recommended-routine{box-sizing:border-box;width:100%;max-width:520px;margin:0 auto;padding:24px 20px calc(28px + env(safe-area-inset-bottom));overflow-x:hidden}
@@ -1600,9 +1306,6 @@ body{padding-bottom:0!important;min-height:0}
 
 .tw-stat-icon{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 8px;border-radius:14px;background:rgba(229,9,20,.14);color:#ff5252}
 .tw-stat-icon svg{width:25px;height:25px}
-.cb-header{display:flex;align-items:center;gap:10px}
-.cb-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(229,9,20,.14);color:#ff5252;flex:0 0 auto}
-.cb-icon svg{width:20px;height:20px}
 
 .version-note{color:#ffb3b3;font-size:.72rem;line-height:1.55;margin:0;padding:10px 28px 14px;word-break:keep-all}
 

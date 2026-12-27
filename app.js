@@ -21,7 +21,7 @@
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   };
-  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','deletedExercises','workoutDraft','bodyMetrics','meals','favoriteFoods','dietGoals','dietMode','onboardingCompleted','lastReminderDate','routineSettings','exerciseReplacements'];
+  const ACCOUNT_FIELDS = ['profile','settings','activeRoutine','progress','customRoutines','myRoutineIds','coachingAdjustments','workoutDraft','bodyMetrics','meals','favoriteFoods','dietGoals','dietMode','onboardingCompleted','routineSettings','exerciseReplacements'];
   function cloneValue(value) {
     return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   }
@@ -195,7 +195,8 @@
   function saveProgress(progress) { return writeState('progress', progress); }
 
   function getRoutineSettings() {
-    return { emphasis: [], maintain: [], intensity: 'moderate', purpose: 50, weightPref: 'medium', cycleWeeks: 5, dayEnabled: null, title: null, ...readState('routineSettings', {}) };
+    const { weightPref: _legacyWeightPref, ...stored } = readState('routineSettings', {}) || {};
+    return { emphasis: [], maintain: [], intensity: 'moderate', purpose: 50, cycleWeeks: 5, dayEnabled: null, title: null, ...stored };
   }
   function saveRoutineSettings(patch) {
     const next = { ...getRoutineSettings(), ...patch };
@@ -293,11 +294,7 @@
         repRange: shiftedRepRange,
         sets: Math.min(6, Math.max(experience === '초보자' ? 2 : 1, baseSets + Number(adjustment?.setDelta || 0) + emphasisDelta + experienceDelta)),
         targetRir: Math.max(0, Number(exercise.targetRir || 0) + Number(adjustment?.rirDelta || 0)),
-        warmupSets: settings.warmupEnabled === false
-          ? 0
-          : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined
-            ? (/레터럴|컬|익스텐션|플라이|펙덱|카프|크런치|페이스 풀|푸시다운|킥백|어브덕션|어덕션/.test(exercise.name) ? 0 : exercise.warmupSets)
-            : Number(settings.warmupSetsDefault)),
+        warmupSets: /레터럴|컬|익스텐션|플라이|펙덱|카프|크런치|페이스 풀|푸시다운|킥백|어브덕션|어덕션/.test(exercise.name) ? 0 : exercise.warmupSets,
         coachingAdjusted: Boolean(adjustment)
       };
     });
@@ -343,23 +340,6 @@
     return next;
   }
 
-  function getDeletedExercises() {
-    const items = readState('deletedExercises', []);
-    return Array.isArray(items) ? items : [];
-  }
-  function saveDeletedExercises(items) {
-    writeState('deletedExercises', items);
-    backupUserPatch({ deletedExercises: items });
-    return items;
-  }
-  function addDeletedExercise(exercise) {
-    const items = getDeletedExercises().filter((item) => item.name !== exercise.name);
-    return saveDeletedExercises([{ ...exercise, deletedAt: new Date().toISOString() }, ...items]);
-  }
-  function removeDeletedExercise(name) {
-    return saveDeletedExercises(getDeletedExercises().filter((item) => item.name !== name));
-  }
-
   async function resetAccountData() {
     const user = window.auth?.currentUser;
     if (!user || !window.db) throw new Error('로그인 후 이용할 수 있어요.');
@@ -388,13 +368,16 @@
   }
 
   function getSettings() {
+    const {
+      restSeconds: _restSeconds, cardioEnabled: _cardioEnabled, cardioMinutes: _cardioMinutes,
+      cardioDismissed: _cardioDismissed, weightUnit: _weightUnit, warmupEnabled: _warmupEnabled,
+      warmupSetsDefault: _warmupSetsDefault, reminderEnabled: _reminderEnabled, reminderTime: _reminderTime,
+      ...stored
+    } = readState('settings', {}) || {};
     return {
-      restNotification: true, restSeconds: 90,
-      cardioEnabled: false, cardioMinutes: 20, cardioDismissed: false,
-      weightUnit: 'kg', warmupEnabled: true, warmupSetsDefault: null, coachingEnabled: true,
-      theme: 'dark', weeklySessionGoal: 3, reminderEnabled: false, reminderTime: '18:00',
-      ...readState('settings', {}),
-      weightUnit: 'kg', coachingEnabled: true, theme: 'dark',
+      restNotification: true, coachingEnabled: true, theme: 'dark', weeklySessionGoal: 3,
+      ...stored,
+      coachingEnabled: true, theme: 'dark',
       weeklySessionGoal: Number(getProfile().frequency) || 3
     };
   }
@@ -402,11 +385,7 @@
     const next = { ...getSettings(), ...settings };
     writeState('settings', next);
     backupUserPatch({ settings: next });
-    applyTheme(next.theme);
     return next;
-  }
-  function applyTheme(theme = getSettings().theme) {
-    document.body?.classList.remove('light-theme');
   }
 
   function getBodyMetrics() {
@@ -524,18 +503,6 @@
     }
   }
 
-  const KG_PER_LB = 0.45359237;
-  function weightToDisplay(kg, unit = getSettings().weightUnit) {
-    if (kg === '' || kg === null || kg === undefined) return '';
-    const value = Number(kg);
-    if (!Number.isFinite(value)) return '';
-    return unit === 'lbs' ? Math.round((value / KG_PER_LB) * 10) / 10 : value;
-  }
-  function weightFromDisplay(value, unit = getSettings().weightUnit) {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return '';
-    return unit === 'lbs' ? Math.round(number * KG_PER_LB * 100) / 100 : number;
-  }
 
   function toast(message) {
     let element = $('#jhp-toast');
@@ -564,7 +531,7 @@
     window.scrollTo(0, 0);
     const nav = $('#main-nav');
     if (nav) {
-      const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-coaching'];
+      const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary'];
       nav.style.display = hideNavViews.includes(viewId) ? 'none' : 'flex';
     }
   }
@@ -606,7 +573,6 @@
   }
 
   function bindCommonUi() {
-    applyTheme();
     injectBottomNav();
     const updateOnlineBanner = () => {
       let banner = $('#offline-banner');
@@ -664,9 +630,9 @@
     getActiveRoutine, setActiveRoutine, clearActiveRoutine, getRoutineSettings, saveRoutineSettings, effectiveWorkoutDays, getRoutine, getAllRoutines,
     getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,
     getMyRoutineIds, saveToMyRoutines, removeFromMyRoutines, getExerciseCatalog,
-    getCoachingAdjustments, saveCoachingAdjustments, weightToDisplay, weightFromDisplay,
-    startNextBlock, getDeletedExercises, addDeletedExercise, removeDeletedExercise,
-    resetAccountData, applyTheme,
+    getCoachingAdjustments, saveCoachingAdjustments,
+    startNextBlock,
+    resetAccountData,
     getBodyMetrics, saveBodyMetric, deleteSession, updateSession,
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,

@@ -435,10 +435,7 @@ function renderRoutineEdit() {
     <button type="button" class="re-card" id="re-open-purpose">
       <strong>운동 목적</strong><span>스트렝스 ${settings.purpose} : 근비대 ${100 - settings.purpose}</span>
     </button>
-    <div class="re-grid">
-      <button type="button" class="re-card" id="re-open-weight"><strong>중량 선호도</strong><span>${{xheavy:'초고중량',heavy:'고중량',medium:'중간 중량',light:'저중량',xlight:'초저중량'}[settings.weightPref] || '중간 중량'}</span></button>
-      <button type="button" class="re-card" id="re-open-cycle"><strong>훈련 주기</strong><span>${settings.cycleWeeks ? `${settings.cycleWeeks}주 운동 + 1주 디로딩` : '연속 운동 + 디로딩 없음'}</span></button>
-    </div>
+    <button type="button" class="re-card" id="re-open-cycle"><strong>훈련 주기</strong><span>${settings.cycleWeeks ? `${settings.cycleWeeks}주 운동 + 1주 디로딩` : '연속 운동 + 디로딩 없음'}</span></button>
     <div class="re-footer">
       <button type="button" id="re-delete" aria-label="루틴 삭제">🗑</button>
       <button type="button" class="primary-btn" id="re-release">루틴 해제</button>
@@ -455,7 +452,6 @@ function renderRoutineEdit() {
   body.querySelectorAll('[data-re-edit-day]').forEach((button) => button.addEventListener('click', () => openEditor(routine)));
   document.getElementById('re-open-emphasis').addEventListener('click', renderEmphasisEdit);
   document.getElementById('re-open-purpose').addEventListener('click', renderPurposeEdit);
-  document.getElementById('re-open-weight').addEventListener('click', renderWeightEdit);
   document.getElementById('re-open-cycle').addEventListener('click', renderCycleEdit);
   document.getElementById('re-release').addEventListener('click', stopActiveRoutine);
   document.getElementById('re-delete').addEventListener('click', deleteActiveRoutine);
@@ -532,32 +528,6 @@ function renderPurposeEdit() {
     window.JHP.saveProfile({ strengthRatio: Number(range.value) });
     backToRoutineEdit();
   });
-}
-
-function renderWeightEdit() {
-  editSubHeader('중량 선호도');
-  const settings = window.JHP.getRoutineSettings();
-  const profile = window.JHP.getProfile();
-  const options = [['xheavy','초고중량'],['heavy','고중량'],['medium','중간 중량'],['light','저중량'],['xlight','초저중량']];
-  const body = document.getElementById('routine-edit-body');
-  body.innerHTML = `
-    <h3 class="re-question">성별을 선택해 주세요</h3>
-    <div class="re-options">
-      <button type="button" data-re-gender="male" class="${profile.gender !== 'female' ? 'active' : ''}">남성</button>
-      <button type="button" data-re-gender="female" class="${profile.gender === 'female' ? 'active' : ''}">여성</button>
-    </div>
-    <h3 class="re-question">중량 선호도를 선택해 주세요</h3>
-    <div class="re-list">${options.map(([value, text]) =>
-      `<button type="button" data-re-weight="${value}" class="${settings.weightPref === value ? 'active' : ''}">${text}${value === 'medium' ? ' [추천]' : ''}</button>`).join('')}</div>
-    <p class="re-desc center">잦은 변경은 퍼포먼스 가늠과 정확한 코칭을 방해해요</p>
-    <div class="re-footer"><button type="button" class="primary-btn full-btn" id="re-done">저장</button></div>`;
-  body.querySelectorAll('[data-re-gender]').forEach((button) => button.addEventListener('click', () => {
-    window.JHP.saveProfile({ gender: button.dataset.reGender }); renderWeightEdit();
-  }));
-  body.querySelectorAll('[data-re-weight]').forEach((button) => button.addEventListener('click', () => {
-    window.JHP.saveRoutineSettings({ weightPref: button.dataset.reWeight }); renderWeightEdit();
-  }));
-  document.getElementById('re-done').addEventListener('click', backToRoutineEdit);
 }
 
 function renderCycleEdit() {

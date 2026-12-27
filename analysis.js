@@ -33,7 +33,7 @@
 
   window.addEventListener('popstate', () => {
     const hash = location.hash.replace('#', '');
-    const view = ['volume', 'growth', 'list', 'detail'].includes(hash) ? hash : 'dash';
+    const view = ['list', 'detail'].includes(hash) ? hash : 'dash';
     $$('.view-container').forEach((item) => { item.style.display = 'none'; item.classList.remove('active'); });
     const target = document.getElementById(`view-analysis-${view}`);
     if (target) { target.style.display = 'block'; target.classList.add('active'); }
@@ -46,19 +46,6 @@
       (exercise.sets || [])
         .filter((set) => (set.type === 'top' || set.type === 'main') && set.done)
         .map((set) => ({ ...set, exerciseName: exercise.name, muscle: exercise.muscle })));
-  }
-
-  function muscleStats(sessions) {
-    const stats = new Map();
-    sessions.forEach((session) => topSets(session).forEach((set) => {
-      const current = stats.get(set.muscle) || { sets: 0, volume: 0 };
-      current.sets += 1;
-      current.volume += Number(set.weight || 0) * Number(set.reps || 0);
-      stats.set(set.muscle, current);
-    }));
-    return Array.from(stats.entries())
-      .map(([muscle, value]) => ({ muscle, ...value }))
-      .sort((a, b) => b.sets - a.sets);
   }
 
   function renderCalendar(sessions) {
@@ -150,28 +137,6 @@
       </section>`;
   }
 
-  function renderVolume(sessions) {
-    const allStats = muscleStats(sessions);
-    const stats = selectedMuscle ? allStats.filter((item) => item.muscle === selectedMuscle) : allStats;
-    const title = $('#volume-title');
-    const chart = $('#volume-chart');
-    if (title) title.textContent = stats.length ? '부위별 볼륨' : '데이터 없음';
-    if (!chart) return;
-    if (!stats.length) {
-      chart.className = 'analysis-empty';
-      chart.textContent = '누적된 운동 데이터가 없습니다.';
-      return;
-    }
-    const maxSets = Math.max(...allStats.map((item) => item.sets));
-    chart.className = 'muscle-bars';
-    chart.innerHTML = stats.map((item) => `
-      <div class="muscle-bar-row">
-        <span>${escapeHtml(item.muscle)}</span>
-        <div><i style="width:${Math.round(item.sets / maxSets * 100)}%"></i></div>
-        <strong>${item.sets}세트</strong>
-      </div>`).join('');
-  }
-
   function exerciseHistory(sessions, name) {
     return sessions
       .map((session) => {
@@ -187,29 +152,6 @@
       .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
   }
 
-  function renderGrowth(sessions) {
-    const chart = $('#growth-chart');
-    if (!chart) return;
-    const names = [...new Set(sessions.flatMap((session) => (session.exercises || []).map((exercise) => exercise.name)))];
-    const comparable = names
-      .map((name) => ({ name, history: exerciseHistory(sessions, name) }))
-      .filter((item) => item.history.length >= 2)
-      .sort((a, b) => b.history.length - a.history.length)[0];
-    if (!comparable) {
-      chart.className = 'analysis-empty';
-      chart.textContent = sessions.length ? '같은 종목을 2회 이상 기록하면 성장률을 계산합니다.' : '비교할 과거 데이터가 없습니다.';
-      return;
-    }
-    const first = comparable.history[0].estimated1RM;
-    const latest = comparable.history.at(-1).estimated1RM;
-    const rate = first ? ((latest - first) / first * 100) : 0;
-    chart.className = 'growth-summary';
-    chart.innerHTML = `
-      <strong>${escapeHtml(comparable.name)}</strong>
-      <span>추정 1RM ${first}kg → ${latest}kg</span>
-      <b class="${rate >= 0 ? 'positive' : 'negative'}">${rate >= 0 ? '+' : ''}${rate.toFixed(1)}%</b>`;
-  }
-
   window.openPerfDetail = function (exerciseName) {
     const sessions = window.JHP.getSessions();
     const history = exerciseHistory(sessions, exerciseName);
@@ -219,14 +161,14 @@
     $('#ad-render').innerHTML = `
       <section class="analysis-card">
         <div class="summary-grid three">
-          <div><strong>${latest ? `${window.JHP.weightToDisplay(latest.best.weight)}${window.JHP.getSettings().weightUnit}` : '기록 없음'}</strong><span>최근 중량</span></div>
+          <div><strong>${latest ? `${latest.best.weight}kg` : '기록 없음'}</strong><span>최근 중량</span></div>
           <div><strong>${latest ? `${latest.best.reps}회` : '-'}</strong><span>최근 횟수</span></div>
-          <div><strong>${best1RM ? `${window.JHP.weightToDisplay(best1RM)}${window.JHP.getSettings().weightUnit}` : '-'}</strong><span>최고 추정 1RM</span></div>
+          <div><strong>${best1RM ? `${best1RM}kg` : '-'}</strong><span>최고 추정 1RM</span></div>
         </div>
       </section>
       ${history.length
         ? `<section class="analysis-card"><h2>기록</h2><div class="history-list">${history.slice().reverse().map((item) => `
-            <div><span>${escapeHtml(item.dateKey)}</span><strong>${window.JHP.weightToDisplay(item.best.weight)}${window.JHP.getSettings().weightUnit} × ${item.best.reps}회</strong><small>추정 1RM ${window.JHP.weightToDisplay(item.estimated1RM)}${window.JHP.getSettings().weightUnit}</small></div>`).join('')}</div></section>`
+            <div><span>${escapeHtml(item.dateKey)}</span><strong>${item.best.weight}kg × ${item.best.reps}회</strong><small>추정 1RM ${item.estimated1RM}kg</small></div>`).join('')}</div></section>`
         : '<div class="analysis-empty">아직 이 종목의 완료 기록이 없습니다.</div>'}`;
     window.switchAnalysisView('detail');
   };
@@ -350,35 +292,16 @@
 `;
   }
 
-  function exportCsv() {
-    const rows = [['date','routine','day','exercise','muscle','set_type','weight_kg','reps','target_rir','actual_rir','memo']];
-    window.JHP.getSessions().forEach((session) => (session.exercises || []).forEach((exercise) => {
-      (exercise.sets || []).filter((set) => set.done).forEach((set) => {
-        rows.push([session.dateKey, session.routineTitle, session.dayLabel, exercise.name, exercise.muscle, set.subtype || set.type, set.weight, set.reps, set.targetRir, set.actualRir ?? '', exercise.memo || '']);
-      });
-    }));
-    const csv = rows.map((row) => row.map((value) => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `jhp-workouts-${window.JHP.todayKey()}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   function renderAll() {
     const sessions = filteredSessions();
     renderCalendar(window.JHP.getSessions());
     renderBlock();
     renderDashboardChart(sessions);
-    renderVolume(sessions);
-    renderGrowth(sessions);
     renderInsights(sessions);
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindAnalysisFilters();
-    $('#btn-export-csv')?.addEventListener('click', exportCsv);
     renderAll();
     await window.JHP.authReady;
     renderAll();

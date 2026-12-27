@@ -20,16 +20,10 @@
     if (profile.weight) infoParts.push(`${profile.weight}kg`);
     if (profile.frequency) infoParts.push(`주 ${profile.frequency}회`);
     $('#my-info-summary').textContent = infoParts.join(' · ');
-    $('#cardio-summary').textContent = settings.cardioEnabled ? `${settings.cardioMinutes}분` : '설정하기';
 
     const toggle = $('#toggle-rest');
     toggle.classList.toggle('active', Boolean(settings.restNotification));
     $('#btn-rest-notification').setAttribute('aria-pressed', settings.restNotification ? 'true' : 'false');
-    $('#warmup-default').value = settings.warmupEnabled === false
-      ? '0'
-      : (settings.warmupSetsDefault === null || settings.warmupSetsDefault === undefined ? 'routine' : String(settings.warmupSetsDefault));
-    const deletedCount = window.JHP.getDeletedExercises().length;
-    $('#deleted-summary').textContent = deletedCount ? `${deletedCount}개 · 눌러서 관리` : '없음';
   }
 
   function fillInfoForm() {
@@ -88,26 +82,6 @@
       location.href = 'index.html?edit=true';
     });
 
-    $('#btn-cardio').addEventListener('click', () => {
-      $('#cardio-minutes').value = String(window.JHP.getSettings().cardioMinutes || 20);
-      window.JHP.openBottomSheet('sheet-cardio');
-    });
-    $('#btn-cardio-save').addEventListener('click', () => {
-      window.JHP.saveSettings({
-        cardioEnabled: true,
-        cardioDismissed: false,
-        cardioMinutes: Number($('#cardio-minutes').value)
-      });
-      window.JHP.closeBottomSheet('sheet-cardio');
-      renderSettings();
-      window.JHP.toast('유산소 설정을 저장했어요.');
-    });
-    $('#btn-cardio-off').addEventListener('click', () => {
-      window.JHP.saveSettings({ cardioEnabled: false, cardioDismissed: true });
-      window.JHP.closeBottomSheet('sheet-cardio');
-      renderSettings();
-    });
-
     $('#btn-rest-notification').addEventListener('click', async () => {
       const settings = window.JHP.getSettings();
       const next = !settings.restNotification;
@@ -120,28 +94,8 @@
     });
 
 
-    $('#warmup-default').addEventListener('change', (event) => {
-      const value = event.target.value;
-      window.JHP.saveSettings(value === 'routine'
-        ? { warmupEnabled: true, warmupSetsDefault: null }
-        : { warmupEnabled: Number(value) > 0, warmupSetsDefault: Number(value) });
-      window.JHP.toast('웜업 세트 설정을 저장했어요.');
-    });
 
 
-    $('#btn-deleted-exercises').addEventListener('click', () => {
-      const items = window.JHP.getDeletedExercises();
-      $('#deleted-list').innerHTML = items.length ? items.map((item) => `
-        <div class="deleted-exercises"><div><span>${window.JHP.escapeHtml(item.name)} · ${window.JHP.escapeHtml(item.muscle)}</span>
-        <button type="button" data-restore-deleted="${window.JHP.escapeHtml(item.name)}">목록에서 제거</button></div></div>`).join('')
-        : '<p class="set-empty">삭제한 종목이 없습니다.</p>';
-      document.querySelectorAll('[data-restore-deleted]').forEach((button) => button.addEventListener('click', () => {
-        window.JHP.removeDeletedExercise(button.dataset.restoreDeleted);
-        window.JHP.closeBottomSheet('sheet-deleted');
-        renderSettings();
-      }));
-      window.JHP.openBottomSheet('sheet-deleted');
-    });
     $('#btn-reset-data').addEventListener('click', async () => {
       if (!confirm('계정에 저장된 운동 기록, 루틴, 설정을 모두 지울까요?')) return;
       if (!confirm('정말 초기화할까요? 되돌릴 수 없습니다.')) return;
@@ -165,7 +119,6 @@
   }
 
   window.toggleNotification = () => $('#btn-rest-notification')?.click();
-  window.startCardioWizard = () => $('#btn-cardio')?.click();
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
@@ -181,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* 버전 확인 / 업데이트 */
 /* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 86;
+const APP_VERSION = 87;
 async function currentAppVersion() {
   return APP_VERSION;
 }
