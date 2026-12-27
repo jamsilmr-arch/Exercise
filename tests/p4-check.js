@@ -25,8 +25,24 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v87'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v88'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
-assert.ok(read('settings.js').includes(`const APP_VERSION = ${swVersion};`), 'settings APP_VERSION must match service worker cache version');
+assert.ok(read('app.js').includes(`const APP_VERSION = ${swVersion};`), 'app APP_VERSION must match service worker cache version');
+// 모든 페이지의 로컬 CSS/JS 자산 쿼리가 버전과 같아야 옛 파일이 캐시에 남지 않는다.
+for (const page of ['index.html','home.html','routine.html','analysis.html','diet.html','settings.html']) {
+  const html = read(page);
+  const assets = [...html.matchAll(/(?:src|href)="([a-z-]+\.(?:js|css))(\?v=\d+)?"/g)];
+  assert.ok(assets.length > 0, page);
+  for (const [, file, query] of assets) {
+    assert.equal(query, `?v=${swVersion}`, `${page} ${file} asset query must match version`);
+  }
+}
+// 강제 자동 업데이트: 감지·안전 시점·저장 확인·루프 방지
+const appJs = read('app.js');
+for (const token of ['autoCheckForUpdate', 'isUpdateSafe', 'ensureSavedBeforeUpdate', 'jhp-update-attempt', 'setInterval(autoCheckForUpdate']) {
+  assert.ok(appJs.includes(token), `auto update token missing: ${token}`);
+}
+assert.ok(read('settings.html').includes('btn-version'));
+assert.ok(read('settings.js').includes('window.JHP.applyAppUpdate'));
