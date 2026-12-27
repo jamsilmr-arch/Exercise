@@ -29,7 +29,7 @@ for (const [file, tokens] of Object.entries({
   'app.js': ['getBodyMetrics', 'saveBodyMetric', 'deleteSession', 'updateSession', 'offline-banner'],
   'home.js': ['suggestNextSet', 'exercisePattern', 'suggestionReason', 'requestWakeLock', 'checkPersonalRecord', 'replace-quick'],
   'analysis.js': ['data-delete-session', 'data-edit-session', 'weeklySessionGoal', 'getBodyMetrics'],
-  'settings.js': ['btn-reset-data', 'btn-version'],
+  'settings.js': ['btn-reset-data', 'btn-faq'],
   'style.css': ['prefers-reduced-motion', ':focus-visible'],
 })) {
   const content = read(file);
