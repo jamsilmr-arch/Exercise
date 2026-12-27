@@ -59,7 +59,7 @@ const settings = read('settings.html');
   assert.ok(initIndex > -1 && dataIndex > initIndex && appIndex > dataIndex, `${name} 공통 스크립트 순서가 잘못됐습니다.`);
 });
 
-assert.ok(read('analysis.html').includes('<script src="analysis.js"></script>'));
+assert.ok(/<script src="analysis\.js\?v=\d+"><\/script>/.test(read('analysis.html')));
 assert.equal(read('home.html').includes('min="1" max="4"'), true);
 
 console.log('P0 checks passed');

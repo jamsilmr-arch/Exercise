@@ -132,56 +132,33 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-faq')?.addEventListener('click', () => window.JHP.openBottomSheet('sheet-faq'));
 });
 
-/* 버전 확인 / 업데이트 */
-/* 이 파일이 배포된 버전. service-worker.js의 CACHE_NAME과 항상 같아야 하며 테스트가 검증한다. */
-const APP_VERSION = 87;
-async function currentAppVersion() {
-  return APP_VERSION;
-}
+/* 버전 확인 / 업데이트 (자동 적용 로직은 app.js 공통) */
 async function checkAppVersion(manual = false) {
   const desc = document.getElementById('version-desc');
-  const current = await currentAppVersion();
-  if (desc && current) desc.textContent = `현재 버전 v${current}`;
+  const current = window.JHP.APP_VERSION;
+  if (desc) desc.textContent = `현재 버전 v${current}`;
   try {
-    const response = await fetch(`service-worker.js?check=${Date.now()}`, { cache: 'no-store' });
-    const text = await response.text();
-    const latest = Number((text.match(/jhp-v(\d+)/) || [])[1]) || null;
-    if (!latest) throw new Error('version not found');
-    if (current && latest > current) {
+    const latest = await window.JHP.fetchLatestVersion();
+    if (latest > current) {
       if (desc) desc.textContent = `새 버전 v${latest} 사용 가능 · 눌러서 업데이트`;
       return { current, latest, updateAvailable: true };
     }
-    if (desc) desc.textContent = `현재 버전 v${latest} · 최신 버전입니다`;
+    if (desc) desc.textContent = `현재 버전 v${current} · 최신 버전입니다`;
     if (manual) window.JHP.toast('최신 버전을 사용 중이에요.');
-    return { current: current || latest, latest, updateAvailable: false };
+    return { current, latest, updateAvailable: false };
   } catch {
-    if (desc) desc.textContent = current ? `현재 버전 v${current}` : '버전을 확인할 수 없어요';
+    if (desc) desc.textContent = `현재 버전 v${current}`;
     if (manual) window.JHP.toast('버전 확인에 실패했어요. 네트워크를 확인해주세요.');
     return { current, latest: null, updateAvailable: false };
   }
-}
-async function applyAppUpdate(latest) {
-  window.JHP.toast('최신 버전으로 업데이트하고 있어요…');
-  try {
-    // 중간 버전을 거치지 않고 가장 최근 버전으로 바로 이동합니다.
-    const registrations = await navigator.serviceWorker?.getRegistrations() || [];
-    await Promise.all(registrations.map((registration) => registration.unregister()));
-    const keys = await caches.keys();
-    await Promise.all(keys.map((key) => caches.delete(key)));
-    // 브라우저 HTTP 캐시에 남은 옛 파일까지 최신으로 교체합니다.
-    const coreFiles = ['index.html','home.html','routine.html','analysis.html','diet.html','settings.html','style.css','app.js','data.js','coaching.js','onboarding.js','home.js','routine.js','analysis.js','diet.js','settings.js','inbody.js','firebase-init.js'];
-    await Promise.all(coreFiles.map((file) => fetch(`${file}?v=${latest || Date.now()}`, { cache: 'reload' }).catch(() => null)));
-  } catch { /* reload anyway */ }
-  const url = new URL(location.href);
-  url.searchParams.set('v', latest || Date.now());
-  location.replace(url.toString());
 }
 document.addEventListener('DOMContentLoaded', () => {
   checkAppVersion(false);
   document.getElementById('btn-version')?.addEventListener('click', async () => {
     const result = await checkAppVersion(true);
     if (result.updateAvailable && confirm(`새 버전 v${result.latest}이 있습니다. 지금 업데이트할까요?`)) {
-      applyAppUpdate(result.latest);
+      const applied = await window.JHP.applyAppUpdate(result.latest);
+      if (!applied) window.JHP.toast('저장이 끝나지 않아 업데이트를 미뤘어요. 잠시 후 다시 시도해주세요.');
     }
   });
 });

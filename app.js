@@ -551,6 +551,117 @@
     if (!$('.bottom-sheet.active')) document.body.classList.remove('sheet-open');
   }
 
+  /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
+     APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
+  const APP_VERSION = 88;
+  const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
+  let pendingUpdateVersion = null;
+  let updateRetryTimer = null;
+  let updateApplying = false;
+
+  async function fetchLatestVersion() {
+    const response = await fetch(`service-worker.js?check=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error('version fetch failed');
+    const text = await response.text();
+    const latest = Number((text.match(/jhp-v(\d+)/) || [])[1]) || null;
+    if (!latest) throw new Error('version not found');
+    return latest;
+  }
+
+  // 입력 중 데이터가 날아가지 않는 시점인지 확인한다.
+  function isUpdateSafe() {
+    if (document.visibilityState !== 'visible') return false;
+    const active = document.activeElement;
+    if (active && (active.matches?.('input, textarea, select') || active.isContentEditable)) return false;
+    if ($('.bottom-sheet.active')) return false;
+    // 운동 진행·온보딩·루틴 편집 화면에서는 적용을 미룬다.
+    const unsafeViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-feedback', 'view-editor'];
+    if (unsafeViews.some((id) => document.getElementById(id)?.classList.contains('active'))) return false;
+    const page = location.pathname.split('/').pop() || 'index.html';
+    if (page === 'index.html' && ['view-settings', 'view-result-explain', 'view-recommended-routine']
+      .some((id) => document.getElementById(id)?.classList.contains('active'))) return false;
+    return true;
+  }
+
+  // 게스트 기록은 기기에, 로그인 기록은 계정에 저장 완료됐는지 확인한다.
+  async function ensureSavedBeforeUpdate() {
+    persistGuestState();
+    if (!Object.keys(pendingCloudPatch).length) return true;
+    clearTimeout(cloudSaveTimer);
+    await flushCloudSave();
+    return !Object.keys(pendingCloudPatch).length;
+  }
+
+  function readUpdateAttempt() {
+    try { return JSON.parse(localStorage.getItem(UPDATE_ATTEMPT_KEY) || 'null'); } catch { return null; }
+  }
+  function recordUpdateAttempt(version) {
+    try { localStorage.setItem(UPDATE_ATTEMPT_KEY, JSON.stringify({ version, at: Date.now() })); } catch { /* 무시 */ }
+  }
+
+  async function applyAppUpdate(latest) {
+    if (updateApplying || !latest || latest <= APP_VERSION) return false;
+    if (!(await ensureSavedBeforeUpdate())) return false;
+    updateApplying = true;
+    recordUpdateAttempt(latest);
+    toast('새 버전으로 업데이트하고 있어요…');
+    try {
+      // 중간 버전을 거치지 않고 가장 최근 버전으로 바로 이동합니다.
+      const registrations = await navigator.serviceWorker?.getRegistrations() || [];
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      // 브라우저 HTTP 캐시에 남은 옛 파일까지 최신으로 교체합니다.
+      // 쿼리 없는 주소와 ?v=NN 주소 모두 갱신해야 옛 JS가 남지 않습니다.
+      const coreFiles = ['index.html','home.html','routine.html','analysis.html','diet.html','settings.html','style.css','app.js','data.js','coaching.js','onboarding.js','home.js','routine.js','analysis.js','diet.js','settings.js','inbody.js','firebase-init.js','manifest.webmanifest','icon.svg'];
+      await Promise.all(coreFiles.flatMap((file) => [
+        fetch(file, { cache: 'reload' }).catch(() => null),
+        fetch(`${file}?v=${latest}`, { cache: 'reload' }).catch(() => null)
+      ]));
+    } catch { /* reload anyway */ }
+    const url = new URL(location.href);
+    url.searchParams.set('v', latest);
+    location.replace(url.toString());
+    return true;
+  }
+
+  function scheduleUpdateRetry() {
+    if (updateRetryTimer) return;
+    updateRetryTimer = setInterval(async () => {
+      if (!pendingUpdateVersion || pendingUpdateVersion <= APP_VERSION) {
+        clearInterval(updateRetryTimer); updateRetryTimer = null; pendingUpdateVersion = null; return;
+      }
+      if (!isUpdateSafe()) return;
+      const latest = pendingUpdateVersion;
+      if (await applyAppUpdate(latest)) {
+        clearInterval(updateRetryTimer); updateRetryTimer = null; pendingUpdateVersion = null;
+      }
+    }, 15000);
+  }
+
+  async function autoCheckForUpdate() {
+    if (!location.protocol.startsWith('http') || updateApplying) return;
+    let latest;
+    try { latest = await fetchLatestVersion(); } catch { return; }
+    if (latest <= APP_VERSION) {
+      // 업데이트가 반영된 상태면 시도 기록을 지운다.
+      const attempt = readUpdateAttempt();
+      if (attempt && attempt.version <= APP_VERSION) {
+        try { localStorage.removeItem(UPDATE_ATTEMPT_KEY); } catch { /* 무시 */ }
+      }
+      return;
+    }
+    // 같은 버전 적용에 실패한 뒤 30분 안에는 자동 재시도하지 않아 무한 새로고침을 막는다.
+    const attempt = readUpdateAttempt();
+    if (attempt?.version === latest && Date.now() - attempt.at < 30 * 60 * 1000) return;
+    pendingUpdateVersion = latest;
+    if (isUpdateSafe()) {
+      if (!(await applyAppUpdate(latest))) scheduleUpdateRetry();
+    } else {
+      scheduleUpdateRetry();
+    }
+  }
+
   function injectBottomNav() {
     const activeTab = document.body.dataset.nav;
     if (!activeTab || $('#main-nav')) return;
@@ -637,7 +748,8 @@
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
     getSessions, saveSessions, saveSession, syncFromCloud, backupUserPatch,
-    toast, switchView, openBottomSheet, closeBottomSheet
+    toast, switchView, openBottomSheet, closeBottomSheet,
+    APP_VERSION, fetchLatestVersion, applyAppUpdate, isUpdateSafe, autoCheckForUpdate
   };
   window.switchView = switchView;
   window.openBottomSheet = openBottomSheet;
@@ -645,6 +757,15 @@
   window.selectCondition = function (score) { writeState('todayCondition', Number(score)); };
 
   document.addEventListener('DOMContentLoaded', bindCommonUi);
+  // 앱 시작 시와 5분마다, 화면으로 돌아올 때 새 버전을 감지해 자동으로 적용한다.
+  document.addEventListener('DOMContentLoaded', () => {
+    Promise.race([authReady, new Promise((resolve) => setTimeout(resolve, 5000))])
+      .then(() => autoCheckForUpdate());
+    setInterval(autoCheckForUpdate, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') autoCheckForUpdate();
+    });
+  });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {}));
   }
