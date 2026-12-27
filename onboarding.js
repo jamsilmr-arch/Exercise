@@ -119,8 +119,6 @@ const wizardSteps = [
     { type: 'grid-bool', title: '신체 불균형이 있나요?', desc: '좌우 발달 차이가 있으면 한쪽 운동으로 보완해드려요', options: ['예, 있어요', '아니오'], value: null, hint: '불균형이 있다면 머신이나 덤벨 위주의 편측 운동을 우선해요.' },
     { type: 'slider', title: '근비대 vs 스트렝스,\n어느쪽이 목표인가요?', desc: '', value: 0, hint: '목표에 따라 세트당 반복 횟수(Reps)와 볼륨이 크게 달라져요.' },
     { type: 'multi', title: '강조/유지할 부위가\n있나요?', desc: '균형 잡힌 루틴을 원하면 선택하지 않아도 돼요 · 강조/유지 각 최대 3개', sections: [{id:'emph', name:'강조', color:'purple'}, {id:'maint', name:'유지', color:'green'}], items: ['가슴','어깨(전/측면)','어깨(후면)','등 중/상부','광배근','이두근','삼두근','전완','대퇴사두','햄스트링','둔근','복근','목','기립근','종아리','내전근'], values: [], hint: '선택하신 부위의 세트 수가 우선적으로 배정돼요.' },
-    { type: 'list', title: '선호하는 중량대가 있나요?', desc: '알고리즘이 참고하는 초기 설정이에요', options: [{title:'초고중량', sub:''}, {title:'고중량', sub:''}, {title:'중간 중량', sub:'', badge:'추천'}, {title:'저중량', sub:''}, {title:'초저중량', sub:''}], value: null, hint: '처음 시작할 때 추천되는 기준 중량을 설정해요.' },
-    { type: 'grid-bool', title: '유산소 운동도\n하고 싶으신가요?', desc: '근력 운동을 마친 뒤에 이어서 할 수 있어요', options: ['네, 하고 싶어요', '아니요'], value: null, hint: '선택에 따라 점심 40분 외에 별도의 유산소 플랜을 제안해드려요.' }
 ];
 
 const sliderMapping = [
@@ -146,8 +144,6 @@ const sliderMapping = [
     if (profile.imbalance) wizardSteps[7].value = profile.imbalance;
     if (typeof profile.strengthRatio === 'number') wizardSteps[8].value = Math.round(profile.strengthRatio / 25);
     if (Array.isArray(profile.focusAreas)) wizardSteps[9].values = profile.focusAreas;
-    if (profile.weightPreference) wizardSteps[10].value = profile.weightPreference;
-    if (profile.cardio) wizardSteps[11].value = profile.cardio;
 })();
 
 let currentWizardStep = 0;
@@ -306,7 +302,6 @@ let recommendedRoutineId = null;
 function generateRecommendedRoutine() {
     const gender = wizardSteps[2].value || '남성';
     const frequency = parseInt(wizardSteps[6].value) || 5; 
-    const isCardio = wizardSteps[11].value === '네, 하고 싶어요';
 
     // [수정됨] 가짜 데이터가 아닌, routine.js와 동일한 로직으로 실제 루틴 ID 매핑
     let targetRtId = 'rt_6_body_limb_lower';
@@ -360,20 +355,12 @@ function generateRecommendedRoutine() {
                 }
             });
 
-            if (isCardio) {
-                thumbHtml += `
-                    <div class="rtl-thumb cardio" style="background:#1a1a1a; border:1px solid var(--primary); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:5px; border-radius:8px; aspect-ratio:1/1;">
-                        <span class="cb-icon" style="margin-bottom:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span>
-                        <div class="target-label" style="font-size:0.7rem; color:var(--primary); font-weight:bold;">유산소</div>
-                    </div>
-                `;
-            }
 
             html += `
                 <div class="rtl-item" style="margin-bottom:20px;">
                     <div class="rtl-day-title-wrapper" style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
                         <div class="rtl-circle" style="width:12px; height:12px; background:var(--primary); border-radius:50%;"></div>
-                        <div class="rtl-day-title" style="font-weight:bold;">${item.label} <span class="rtl-day-sub" style="color:#aaa; font-weight:normal; font-size:0.85rem;">| 총 ${item.count}개 운동</span> ${isCardio ? '<span class="badge-cardio" style="background:var(--primary-light); color:var(--primary); font-size:0.7rem; padding:2px 6px; border-radius:4px; margin-left:5px;">+ 유산소</span>' : ''}</div>
+                        <div class="rtl-day-title" style="font-weight:bold;">${item.label} <span class="rtl-day-sub" style="color:#aaa; font-weight:normal; font-size:0.85rem;">| 총 ${item.count}개 운동</span></div>
                     </div>
                     <div class="rtl-thumbnails" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">${thumbHtml}</div>
                 </div>
@@ -402,21 +389,16 @@ document.getElementById('btn-go-home').addEventListener('click', async () => {
         frequency: parseInt(wizardSteps[6].value) || null,
         imbalance: wizardSteps[7].value || null,
         strengthRatio,
-        focusAreas: wizardSteps[9].values || [],
-        weightPreference: wizardSteps[10].value || null,
-        cardio: wizardSteps[11].value || null
+        focusAreas: wizardSteps[9].values || []
     };
 
     try {
         if (!recommendedRoutineId) generateRecommendedRoutine();
         window.JHP.saveProfile(profile);
-        window.JHP.saveSettings({ cardioEnabled: profile.cardio === '네, 하고 싶어요', cardioDismissed: false });
-        const weightPrefMap = { '초고중량': 'xheavy', '고중량': 'heavy', '중간 중량': 'medium', '저중량': 'light', '초저중량': 'xlight' };
         window.JHP.saveRoutineSettings({
             purpose: strengthRatio,
             emphasis: (profile.focusAreas || []).filter((item) => item.id === 'emph').map((item) => item.val),
-            maintain: (profile.focusAreas || []).filter((item) => item.id === 'maint').map((item) => item.val),
-            weightPref: weightPrefMap[profile.weightPreference] || 'medium'
+            maintain: (profile.focusAreas || []).filter((item) => item.id === 'maint').map((item) => item.val)
         });
         window.JHP.setActiveRoutine(recommendedRoutineId, { resetProgress: !isEditMode });
         window.JHP.writeState('onboardingCompleted', true);

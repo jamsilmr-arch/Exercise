@@ -14,10 +14,6 @@ assert.deepEqual(coaching.readinessAdjustments(3, ['가슴'], exercises), []);
 assert.equal(coaching.readinessAdjustments(2, ['가슴'], exercises)[0].muscle, '가슴');
 assert.equal(coaching.readinessAdjustments(1, [], exercises).length, 2);
 
-const plates = coaching.plateBreakdown(100, 20);
-assert.equal(plates.perSideKg, 40);
-assert.deepEqual(plates.plates, [{ plate: 25, count: 1 }, { plate: 15, count: 1 }]);
-
 function session(id, weight, reps) {
   return {
     id,
@@ -31,8 +27,8 @@ assert.equal(improved.suggestedWeightDeltaPercent, 2.5);
 
 for (const [file, tokens] of Object.entries({
   'app.js': ['startNextBlock', 'resetAccountData', 'serviceWorker'],
-  'home.js': ['readinessAdjustments', 'data-delete-exercise', 'data-restore-exercise', 'openPlateCalculator', 'adjustRestTimer'],
-  'analysis.js': ['renderInsights', 'weeklyVolume', 'exportCsv'],
+  'home.js': ['readinessAdjustments', 'data-delete-exercise', 'data-restore-exercise', 'adjustRestTimer'],
+  'analysis.js': ['renderInsights', 'weeklyVolume'],
   'settings.js': ['btn-reset-data'],
   'routine.js': ['btn-create-custom']
 })) {
@@ -43,7 +39,7 @@ for (const [file, tokens] of Object.entries({
 for (const file of ['index.html', 'home.html', 'routine.html', 'analysis.html', 'settings.html']) {
   assert.ok(read(file).includes('manifest.webmanifest'), `${file} missing manifest`);
 }
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v86'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v87'"));
 assert.equal(JSON.parse(read('manifest.webmanifest')).short_name, 'JHP Ascent');
 
 console.log('P2 checks passed');

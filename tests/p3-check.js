@@ -24,15 +24,13 @@ assert.equal(coaching.suggestNextSet(stalled[0], '8-12', stalled).weight, 54);
 // 진전이 있으면 감량하지 않음
 const progressing = [record([11, 10, 10]), record([10, 9, 9]), record([9, 9, 8])];
 assert.equal(coaching.suggestNextSet(progressing[0], '8-12', progressing).weight, 60);
-assert.ok(coaching.formCues({ name: '벤치 프레스', muscle: '가슴' }).length >= 3);
-assert.ok(coaching.formCues({ name: '스쿼트', muscle: '대퇴사두' })[0].includes('발 전체'));
 
 for (const [file, tokens] of Object.entries({
-  'app.js': ['getBodyMetrics', 'saveBodyMetric', 'deleteSession', 'updateSession', 'applyTheme', 'offline-banner'],
+  'app.js': ['getBodyMetrics', 'saveBodyMetric', 'deleteSession', 'updateSession', 'offline-banner'],
   'home.js': ['suggestNextSet', 'exercisePattern', 'suggestionReason', 'requestWakeLock', 'checkPersonalRecord', 'replace-quick'],
   'analysis.js': ['data-delete-session', 'data-edit-session', 'weeklySessionGoal', 'getBodyMetrics'],
   'settings.js': ['btn-reset-data', 'btn-version'],
-  'style.css': ['prefers-reduced-motion', 'light-theme', ':focus-visible'],
+  'style.css': ['prefers-reduced-motion', ':focus-visible'],
 })) {
   const content = read(file);
   tokens.forEach((token) => assert.ok(content.includes(token), `${file} missing ${token}`));
@@ -44,4 +42,10 @@ assert.ok(read('home.js').includes("querySelector('[data-action=\"delete\"]')?.a
 assert.ok(read('home.js').includes('if (!draft.runningSince) { draft.runningSince = Date.now(); saveDraft(); }'));
 // 회귀: 운동 목록 카드에 종목명 표시
 assert.ok(read('home.js').includes('<strong>${escapeHtml(exercise.name)}</strong>'));
+// 정리: 제거된 기능·죽은 코드가 되살아나지 않게 고정
+const allCode = ['app.js','home.js','home.html','settings.js','settings.html','onboarding.js','routine.js','analysis.js','analysis.html','coaching.js','style.css'].map(read).join('\n');
+for (const gone of ['중량 선호도','cardio-banner','report-card','btn-rir-guide','btn-warmup-guide','warmup-default','btn-deleted-exercises','view-coaching','exportCsv','plateBreakdown','formCues','lastReminderDate','light-theme','view-analysis-volume','view-analysis-growth']) {
+  assert.ok(!allCode.includes(gone), `removed token still present: ${gone}`);
+}
+assert.equal((read('settings.html').match(/faq-item/g) || []).length, 23);
 console.log('P3 checks passed');

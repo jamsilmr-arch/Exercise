@@ -115,18 +115,6 @@
       }));
   }
 
-  function plateBreakdown(totalKg, barKg = 20) {
-    let perSide = Math.max(0, (Number(totalKg || 0) - barKg) / 2);
-    const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
-    const result = [];
-    for (const plate of plates) {
-      const count = Math.floor((perSide + 1e-9) / plate);
-      if (count) result.push({ plate, count });
-      perSide = Math.round((perSide - count * plate) * 100) / 100;
-    }
-    return { barKg, perSideKg: Math.max(0, (Number(totalKg || 0) - barKg) / 2), plates: result, remainderKg: perSide };
-  }
-
   function workingSetsOf(record) {
     const sets = Array.isArray(record) ? record : (record?.sets || []);
     return sets.filter((set) => (set.type === 'top' || set.type === 'main' || !set.type) && set.done !== false && Number(set.weight) > 0 && Number(set.reps) > 0);
@@ -183,21 +171,8 @@
     };
   }
 
-  function formCues(exercise) {
-    const name = exercise?.name || '';
-    const muscle = exercise?.muscle || '';
-    if (/스쿼트|레그 프레스|핵 스쿼트/.test(name)) return ['발 전체로 바닥을 밀어내세요.', '무릎은 발끝 방향을 따라가게 하세요.', '내려갈 때 숨을 들이마시고 몸통을 단단히 유지하세요.'];
-    if (/데드리프트|힙 쓰러스트/.test(name)) return ['엉덩이를 뒤로 보내며 힌지 동작을 만드세요.', '등이 둥글게 말리지 않게 가슴을 펴세요.', '정점에서 둔근을 강하게 조이세요.'];
-    if (/프레스|푸시다운|딥/.test(name)) return ['어깨가 귀 쪽으로 올라가지 않게 내리세요.', '손목과 팔꿈치를 같은 선에 두세요.', '내릴 때 근육이 늘어나는 느낌을 유지하세요.'];
-    if (/로우|풀업|랫풀다운|풀다운/.test(name)) return ['팔보다 팔꿈치를 뒤로 보낸다고 생각하세요.', '어깨를 내리고 가슴을 펴세요.', '반동 없이 등 근육으로 당기세요.'];
-    if (/컬/.test(name)) return ['팔꿈치 위치를 고정하세요.', '손목을 꺾지 말고 이두로 들어 올리세요.', '내릴 때도 천천히 버티세요.'];
-    if (/레터럴|레이즈|펙덱/.test(name)) return ['팔꿈치를 살짝 굽힌 채 유지하세요.', '승모근보다 어깨 옆면으로 들어 올리세요.', '내릴 때 힘을 풀지 마세요.'];
-    if (muscle === '복근') return ['갈비뼈를 골반 쪽으로 말아 넣으세요.', '허리를 과하게 꺾지 마세요.', '호흡을 내쉬며 복근을 조이세요.'];
-    return ['통증 없는 범위에서 움직이세요.', '내릴 때 천천히, 올릴 때 힘 있게 움직이세요.', '목표 RIR에 맞춰 자세가 무너지기 전에 멈추세요.'];
-  }
-
   return {
     estimateOneRepMax, exercisePerformance, buildCoaching, adjustmentsFromCoaching,
-    readinessAdjustments, plateBreakdown, suggestNextSet, formCues
+    readinessAdjustments, suggestNextSet
   };
 });

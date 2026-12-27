@@ -45,12 +45,10 @@ for (const token of [
   'getMyRoutineIds',
   'getExerciseCatalog',
   'getCoachingAdjustments',
-  'weightToDisplay',
-  'weightFromDisplay'
 ]) assert.ok(app.includes(token), `app.js missing ${token}`);
 
 const home = read('home.js');
-for (const token of ['openReplaceSheet', 'toggleSuperset', 'addDropSet', 'renderCoaching']) {
+for (const token of ['openReplaceSheet', 'toggleSuperset', 'addDropSet']) {
   assert.ok(home.includes(token), `home.js missing ${token}`);
 }
 
@@ -60,10 +58,6 @@ for (const token of ['openEditor', 'collectEditorRoutine', 'saveRoutineOnly', 'd
 }
 assert.ok(!routine.includes('window.JHP.setActiveRoutine(rtId);\n  loadActiveRoutineUI();\n  window.closeDetail();'));
 
-const settingsHtml = read('settings.html');
-for (const token of ['warmup-default']) {
-  assert.ok(settingsHtml.includes(token), `settings.html missing ${token}`);
-}
 
 const analysis = read('analysis.js');
 for (const token of ['periodDays', 'selectedMuscle', "get('exercise')"]) {
