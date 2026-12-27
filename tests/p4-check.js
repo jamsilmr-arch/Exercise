@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v88'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v89'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -44,5 +44,5 @@ const appJs = read('app.js');
 for (const token of ['autoCheckForUpdate', 'isUpdateSafe', 'ensureSavedBeforeUpdate', 'jhp-update-attempt', 'setInterval(autoCheckForUpdate']) {
   assert.ok(appJs.includes(token), `auto update token missing: ${token}`);
 }
-assert.ok(read('settings.html').includes('btn-version'));
-assert.ok(read('settings.js').includes('window.JHP.applyAppUpdate'));
+assert.ok(!read('settings.html').includes('btn-version'), 'manual version button must be removed');
+assert.ok(!read('settings.js').includes('checkAppVersion'), 'manual version check code must be removed');

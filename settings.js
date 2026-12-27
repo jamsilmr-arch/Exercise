@@ -132,33 +132,3 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-faq')?.addEventListener('click', () => window.JHP.openBottomSheet('sheet-faq'));
 });
 
-/* 버전 확인 / 업데이트 (자동 적용 로직은 app.js 공통) */
-async function checkAppVersion(manual = false) {
-  const desc = document.getElementById('version-desc');
-  const current = window.JHP.APP_VERSION;
-  if (desc) desc.textContent = `현재 버전 v${current}`;
-  try {
-    const latest = await window.JHP.fetchLatestVersion();
-    if (latest > current) {
-      if (desc) desc.textContent = `새 버전 v${latest} 사용 가능 · 눌러서 업데이트`;
-      return { current, latest, updateAvailable: true };
-    }
-    if (desc) desc.textContent = `현재 버전 v${current} · 최신 버전입니다`;
-    if (manual) window.JHP.toast('최신 버전을 사용 중이에요.');
-    return { current, latest, updateAvailable: false };
-  } catch {
-    if (desc) desc.textContent = `현재 버전 v${current}`;
-    if (manual) window.JHP.toast('버전 확인에 실패했어요. 네트워크를 확인해주세요.');
-    return { current, latest: null, updateAvailable: false };
-  }
-}
-document.addEventListener('DOMContentLoaded', () => {
-  checkAppVersion(false);
-  document.getElementById('btn-version')?.addEventListener('click', async () => {
-    const result = await checkAppVersion(true);
-    if (result.updateAvailable && confirm(`새 버전 v${result.latest}이 있습니다. 지금 업데이트할까요?`)) {
-      const applied = await window.JHP.applyAppUpdate(result.latest);
-      if (!applied) window.JHP.toast('저장이 끝나지 않아 업데이트를 미뤘어요. 잠시 후 다시 시도해주세요.');
-    }
-  });
-});
