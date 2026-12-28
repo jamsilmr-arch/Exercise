@@ -109,7 +109,7 @@ window.openDetail = function (rtId) {
         <ul class="rd-exercise-list">${item.exercises.map((exercise) => `<li><span>${esc(exercise.name)}</span><strong>${exercise.sets}세트 · ${exercise.targetRir} RIR · ${esc(exercise.repRange)}회</strong></li>`).join('')}</ul>
       </div></div>`;
     } else {
-      html += `<div class="rd-item"><div class="rd-dot rest"></div><div class="rd-content"><div class="rd-day-title" style="color:#aaa;">휴식 <span>| ${item.days || 1}일</span></div></div></div>`;
+      html += `<div class="rd-item"><div class="rd-dot rest"></div><div class="rd-content"><div class="rd-day-title" style="color:#8A7D6B;">휴식 <span>| ${item.days || 1}일</span></div></div></div>`;
     }
   });
 
