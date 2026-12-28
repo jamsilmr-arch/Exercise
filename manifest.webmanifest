@@ -1,6 +1,6 @@
 {
-  "name": "JHP Ascent",
-  "short_name": "JHP Ascent",
+  "name": "Monolith",
+  "short_name": "Monolith",
   "start_url": "home.html",
   "scope": "./",
   "display": "standalone",
