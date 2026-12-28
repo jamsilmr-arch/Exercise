@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jhp-v90';
+const CACHE_NAME = 'jhp-v91';
 const CORE_FILES = [
   './',
   'index.html',
@@ -19,7 +19,7 @@ const CORE_FILES = [
   'inbody.js',
   'settings.js',
   'manifest.webmanifest',
-  'icon.svg'
+  'icon.svg', 'logo.svg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1355,3 +1355,8 @@ input[type=range].cond-slider { background: #F3EAD9; }
 .re-day.on,.list-badge,.netflix-start-btn,.btn-next,.r-tap-btn,.add-main-set,.summary-banner,
 .feedback-badge,.re-badge,.rtl-circle,.exercise-actions button.active,.editor-days button.active,
 .analysis-period button.active { color: #fff; }
+
+/* J H P 간격형 워드마크 (All In One Style과 동일, logo.svg) */
+.logo-img{display:block;object-fit:contain;aspect-ratio:856/512;height:44px;width:auto;margin:0 auto}
+.top-logo-area .logo-img{height:52px}
+.header-logo-img{position:absolute;left:50%;transform:translateX(-50%);height:34px;width:auto;object-fit:contain;pointer-events:none}
