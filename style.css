@@ -1356,3 +1356,86 @@ input[type=range].cond-slider { background: #F3EAD9; }
 .feedback-badge,.re-badge,.rtl-circle,.exercise-actions button.active,.editor-days button.active,
 .analysis-period button.active { color: #fff; }
 
+
+/* P93 mobile app layout: use the phone width instead of a desktop-like column */
+@media (max-width: 600px) {
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  .content-area,
+  .top-nav-bar,
+  .home-header,
+  .condition-content,
+  .rt-section-title,
+  .rt-filters,
+  .rd-header,
+  .rd-preview-title,
+  .rd-timeline,
+  .sum-top-info,
+  .sum-list,
+  .fb-list,
+  #workout-render-area,
+  .profile-section,
+  .settings-list,
+  #view-settings,
+  #view-result-explain,
+  #view-recommended-routine {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .content-area { padding-left: 16px !important; padding-right: 16px !important; }
+  .top-nav-bar { padding: 12px 16px; }
+  .home-header { padding: 14px 16px 8px; gap: 8px; }
+  .home-header .top-logo-area { margin-bottom: 8px; }
+  .home-header .top-logo-area .logo { font-size: 2.25rem; line-height: 1.1; }
+  .top-nav-bar.center-logo .logo { font-size: 2rem; line-height: 1.1; }
+  .routine-main-title { font-size: 1.25rem; margin-bottom: 12px; }
+  .target-split-bar { margin-bottom: 18px; }
+  .today-workout-card { padding: 20px 16px; border-radius: 16px; }
+  .tw-top { margin-bottom: 18px; }
+  .tw-stats { margin-bottom: 18px; }
+  .condition-content { padding: 28px 16px; }
+  .rt-notice,
+  .rt-card,
+  .sum-feedback-badge {
+    width: calc(100% - 32px);
+    max-width: none;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .rt-section-title,
+  .rt-filters,
+  .rd-preview-title,
+  .sum-top-info { padding-left: 16px; padding-right: 16px; }
+  .rd-header { padding: 16px; }
+  .rd-timeline,
+  .sum-list,
+  .fb-list { padding-left: 16px; padding-right: 16px; }
+  .my-routine-list { padding-left: 16px; padding-right: 16px; }
+  .profile-section { padding: 28px 16px 22px; }
+  .settings-list { padding-left: 16px; padding-right: 16px; }
+  #view-settings,
+  #view-result-explain,
+  #view-recommended-routine { padding-left: 16px; padding-right: 16px; }
+  .splash-netflix-content,
+  .splash-netflix-footer { max-width: none; padding-left: 20px; padding-right: 20px; }
+  #view-login { padding-left: 20px !important; padding-right: 20px !important; }
+  .login-btns { max-width: none; }
+  .bottom-nav {
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-nav .nav-item { min-height: 64px; }
+  .content-area { padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+  .sheet-panel {
+    width: 100%;
+    max-width: none;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .modal-overlay { padding: 16px; }
+  .rd-footer,
+  .sum-footer { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .rd-footer-inner,
+  .sum-footer button { max-width: none; }
+}
