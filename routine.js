@@ -49,15 +49,6 @@ function loadActiveRoutineUI() {
     ? myRoutines.map((item) => routineCard(item, activeId)).join('')
     : '';
 
-  const customRoutines = window.JHP.getCustomRoutines();
-  document.getElementById('custom-routine-list').innerHTML = customRoutines.length
-    ? customRoutines.map((item) => `
-      <div class="rt-card" onclick="openDetail('${esc(item.id)}')">
-        <div class="rt-c-title" style="margin-bottom:10px;">${esc(item.title)}</div>
-        <div class="rt-c-chips"><span class="rt-chip">커스텀</span><span class="rt-chip">주 ${item.frequency}회</span></div>
-      </div>`).join('')
-    : '<p class="set-empty">아직 커스텀 루틴이 없습니다.</p>';
-
   document.querySelectorAll('[data-my-action]').forEach((button) => {
     button.addEventListener('click', () => handleMyRoutineAction(button.dataset.myAction, button.dataset.id));
   });
