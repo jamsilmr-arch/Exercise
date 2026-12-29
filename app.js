@@ -568,6 +568,12 @@
   }
 
   // 승인 샘플 카드형 팝업: 모든 확인/경고/입력 팝업이 이 디자인을 쓴다.
+  let activeDialogClose = null;
+  let suppressNextPopState = false;
+  function suppressPopStateOnce() {
+    suppressNextPopState = true;
+    setTimeout(() => { suppressNextPopState = false; }, 350);
+  }
   function showDialog({ title, message = '', confirmText = '확인', cancelText = null, inputValue = null, inputPlaceholder = '' }) {
     return new Promise((resolve) => {
       document.querySelector('.jhp-dialog-overlay')?.remove();
@@ -598,7 +604,20 @@
       }
       const actions = document.createElement('div');
       actions.className = 'jhp-dialog-actions';
-      const close = (value) => { overlay.remove(); resolve(value); };
+      let settled = false;
+      const close = (value, fromHistory = false) => {
+        if (settled) return;
+        settled = true;
+        overlay.remove();
+        if (activeDialogClose === close) activeDialogClose = null;
+        if (!fromHistory && history.state?.jhpDialog) {
+          suppressPopStateOnce();
+          history.back();
+        }
+        resolve(value);
+      };
+      activeDialogClose = close;
+      try { history.pushState({ ...(history.state || {}), jhpDialog: true, jhpDepth: (history.state?.jhpDepth || 0) + 1 }, '', location.href); } catch { /* 히스토리 사용 불가 시 무시 */ }
       if (cancelText) {
         const cancel = document.createElement('button');
         cancel.type = 'button';
@@ -633,7 +652,14 @@
     return showDialog({ title, confirmText: '저장', cancelText: '취소', inputValue: value });
   }
 
-  function switchView(viewId) {
+  let historyDepth = 0;
+  let viewStack = [];
+  function currentViewId() {
+    return $('.view-container.active')?.id || history.state?.jhpView || null;
+  }
+
+  function switchView(viewId, options = {}) {
+    const previousViewId = currentViewId();
     $$('.view-container').forEach((view) => {
       view.classList.remove('active');
       view.style.display = 'none';
@@ -648,16 +674,31 @@
       const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary'];
       nav.style.display = hideNavViews.includes(viewId) ? 'none' : 'flex';
     }
+    if (options.replace) {
+      try { history.replaceState({ jhpView: viewId, jhpDepth: historyDepth }, '', location.href); } catch { /* 무시 */ }
+      if (viewStack.length) viewStack[viewStack.length - 1] = { viewId, depth: historyDepth };
+      else viewStack.push({ viewId, depth: historyDepth });
+    } else if (options.push !== false && previousViewId && previousViewId !== viewId) {
+      historyDepth += 1;
+      try { history.pushState({ jhpView: viewId, jhpDepth: historyDepth }, '', location.href); } catch { /* 히스토리 사용 불가 시 무시 */ }
+      viewStack.push({ viewId, depth: historyDepth });
+    }
   }
 
-  function openBottomSheet(sheetId) {
-    const sheet = document.getElementById(sheetId);
-    if (!sheet) return;
-    sheet.classList.add('active');
-    sheet.style.display = 'flex';
-    document.body.classList.add('sheet-open');
+  function goBack(targetViewId) {
+    const target = [...viewStack].reverse().find((entry) => entry.viewId === targetViewId && entry.depth < historyDepth);
+    if (target) {
+      history.go(target.depth - historyDepth);
+      return;
+    }
+    if (history.state?.jhpView && history.length > 1 && !targetViewId) {
+      history.back();
+      return;
+    }
+    if (targetViewId) switchView(targetViewId, { replace: true });
   }
-  function closeBottomSheet(sheetId) {
+
+  function closeSheetNow(sheetId) {
     const sheet = document.getElementById(sheetId);
     if (!sheet) return;
     sheet.classList.remove('active');
@@ -665,9 +706,69 @@
     if (!$('.bottom-sheet.active')) document.body.classList.remove('sheet-open');
   }
 
+  function openBottomSheet(sheetId) {
+    const sheet = document.getElementById(sheetId);
+    if (!sheet || sheet.classList.contains('active')) return;
+    sheet.classList.add('active');
+    sheet.style.display = 'flex';
+    document.body.classList.add('sheet-open');
+    try {
+      history.pushState({ ...(history.state || {}), jhpView: currentViewId(), jhpSheet: sheetId, jhpDepth: (history.state?.jhpDepth || 0) + 1 }, '', location.href);
+    } catch { /* 히스토리 사용 불가 시 무시 */ }
+  }
+  function closeBottomSheet(sheetId) {
+    const sheet = document.getElementById(sheetId);
+    if (!sheet || !sheet.classList.contains('active')) return;
+    closeSheetNow(sheetId);
+    if (history.state?.jhpSheet === sheetId) {
+      suppressPopStateOnce();
+      history.back();
+    }
+  }
+
+  // 안드로이드 백키·iOS 스와이프 뒤로가기: 팝업 → 바텀시트 → 이전 화면 순으로 닫는다.
+  window.addEventListener('popstate', (event) => {
+    if (suppressNextPopState) {
+      suppressNextPopState = false;
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (activeDialogClose && $('.jhp-dialog-overlay')) {
+      const close = activeDialogClose;
+      event.stopImmediatePropagation();
+      close(false, true);
+      return;
+    }
+    const activeSheets = $$('.bottom-sheet.active');
+    if (activeSheets.length) {
+      event.stopImmediatePropagation();
+      closeSheetNow(activeSheets[activeSheets.length - 1].id);
+      return;
+    }
+    const previousDepth = historyDepth;
+    historyDepth = Number.isFinite(event.state?.jhpDepth) ? event.state.jhpDepth : Math.max(0, historyDepth - 1);
+    viewStack = viewStack.filter((entry) => entry.depth <= historyDepth);
+    if ((event.state?.jhpDialog && !$('.jhp-dialog-overlay'))
+      || (event.state?.jhpSheet && !document.getElementById(event.state.jhpSheet)?.classList.contains('active'))) {
+      event.stopImmediatePropagation();
+      history.back();
+      return;
+    }
+    const viewId = event.state?.jhpView;
+    if (viewId && document.getElementById(viewId)) {
+      event.stopImmediatePropagation();
+      if (viewId === currentViewId() && historyDepth < previousDepth) {
+        history.back();
+        return;
+      }
+      switchView(viewId, { push: false });
+      document.dispatchEvent(new CustomEvent('jhp:view-pop', { detail: { viewId } }));
+    }
+  });
+
   /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
      APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
-  const APP_VERSION = 119;
+  const APP_VERSION = 120;
   const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
   let pendingUpdateVersion = null;
   let updateRetryTimer = null;
@@ -799,6 +900,11 @@
 
   function bindCommonUi() {
     injectBottomNav();
+    if (!history.state?.jhpView) {
+      try { history.replaceState({ ...(history.state || {}), jhpView: currentViewId(), jhpDepth: 0 }, '', location.href); } catch { /* 무시 */ }
+      historyDepth = 0;
+      viewStack = [{ viewId: currentViewId(), depth: 0 }];
+    }
     const updateOnlineBanner = () => {
       let banner = $('#offline-banner');
       if (!navigator.onLine && !banner) {
@@ -871,7 +977,7 @@
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
     getSessions, saveSessions, saveSession, syncFromCloud, backupUserPatch,
-    toast, switchView, openBottomSheet, closeBottomSheet, confirmDialog, alertDialog, promptDialog,
+    toast, switchView, goBack, openBottomSheet, closeBottomSheet, confirmDialog, alertDialog, promptDialog,
     APP_VERSION, fetchLatestVersion, applyAppUpdate, isUpdateSafe, autoCheckForUpdate
   };
   window.switchView = switchView;

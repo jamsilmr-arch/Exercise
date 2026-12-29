@@ -27,6 +27,7 @@
       if (index < 0 || !draft.exercises[index]) { clearExerciseView(); return false; }
       currentExerciseIndex = index;
       renderWorkoutList();
+      window.JHP.switchView('view-workout');
       renderExerciseDetail();
       window.JHP.switchView('view-exercise');
       startTimerLoop();
@@ -576,7 +577,7 @@
         if (!await confirmDeleteExercise(exercise.name)) return;
         const [removed] = draft.exercises.splice(currentExerciseIndex, 1);
         draft.deletedExercises = [...(draft.deletedExercises || []), removed];
-          clearExerciseView(); saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout');
+          clearExerciseView(); saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout', { replace: true });
       }
     }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
@@ -956,7 +957,7 @@
     });
     $('#btn-go-condition').addEventListener('click', openCondition);
     $('#btn-preview').addEventListener('click', renderPreview);
-    $('#btn-condition-back').addEventListener('click', () => window.JHP.switchView('view-home'));
+    $('#btn-condition-back').addEventListener('click', () => window.JHP.goBack('view-home'));
     $('#cond-slider').addEventListener('input', updateCondition);
     $('#btn-muscle-pain').addEventListener('click', () => {
       renderPainGroups();
@@ -974,13 +975,13 @@
         saveDraft();
         releaseWakeLock();
         renderHome();
-        window.JHP.switchView('view-home');
+        window.JHP.goBack('view-home');
       }
     });
     $('#btn-exercise-back').addEventListener('click', () => {
       clearExerciseView();
       renderWorkoutList();
-      window.JHP.switchView('view-workout');
+      window.JHP.goBack('view-workout');
     });
     $('#btn-timer-toggle').addEventListener('click', () => draft?.runningSince ? pauseTimer() : resumeTimer());
     $('#btn-timer-reset').addEventListener('click', async () => {
@@ -997,9 +998,15 @@
     $('#btn-summary-next').addEventListener('click', () => window.JHP.switchView('view-feedback'));
     $('#btn-feedback-home').addEventListener('click', () => {
       renderHome();
-      window.JHP.switchView('view-home');
+      window.JHP.switchView('view-home', { replace: true });
     });
 
+    document.addEventListener('jhp:view-pop', (event) => {
+      const viewId = event.detail?.viewId;
+      if (viewId === 'view-home') renderHome();
+      if (viewId === 'view-workout') renderWorkoutList();
+      if (viewId === 'view-exercise' && draft?.exercises?.[currentExerciseIndex]) renderExerciseDetail();
+    });
     document.addEventListener('jhp:auth-changed', renderHome);
     document.addEventListener('jhp:data-synced', (event) => { homeDataLoaded = !event.detail?.reset; renderHome(); });
   }
