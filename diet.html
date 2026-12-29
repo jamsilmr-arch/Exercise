@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 식단</title>
-  <link rel="stylesheet" href="style.css?v=107">
+  <link rel="stylesheet" href="style.css?v=108">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
           <div class="diet-bar fat"><span id="diet-fill-fat"></span></div>
       </section>
       <section class="mealprep-card" aria-label="밀프랩">
-        <div class="mealprep-head"><strong>밀프랩</strong><span class="mealprep-badge" id="mealprep-mode-badge">린매스업</span></div>
+        <div class="mealprep-head"><strong>밀프랩</strong><span class="mealprep-head-actions"><button id="btn-mealprep-ingredients" class="mealprep-swap-btn" type="button">재료 변경</button><span class="mealprep-badge" id="mealprep-mode-badge">린매스업</span></span></div>
         <div class="mealprep-days" role="group" aria-label="밀프랩 기간">
           <button type="button" data-mealprep-days="3">3일분</button>
           <button type="button" data-mealprep-days="5">5일분</button>
@@ -81,10 +81,18 @@
       <div id="diet-list"></div>
     </div>
   </div>
-    <script src="firebase-init.js?v=107"></script>
-  <script src="data.js?v=107"></script>
-  <script src="coaching.js?v=107"></script>
-  <script src="app.js?v=107"></script>
-  <script src="diet.js?v=107"></script>
+  <div id="mealprep-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="밀프랩 재료 변경">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div><small>밀프랩</small><h2>재료 변경</h2></div>
+      <button class="sheet-close" type="button" data-close-sheet="mealprep-sheet" aria-label="닫기">×</button></div>
+      <div id="mealprep-ingredient-groups"></div>
+      <p class="diet-empty">재료를 바꾸면 단백질·탄수화물량에 맞춰 그램수와 장보기 목록이 다시 계산돼요.</p>
+    </div>
+  </div>
+    <script src="firebase-init.js?v=108"></script>
+  <script src="data.js?v=108"></script>
+  <script src="coaching.js?v=108"></script>
+  <script src="app.js?v=108"></script>
+  <script src="diet.js?v=108"></script>
 </body>
 </html>

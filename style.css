@@ -1502,3 +1502,10 @@ body.sheet-open{overflow:hidden}
 .diet-mode-chips button{position:relative;overflow:visible;background:#FFFDF8}
 .diet-mode-chips button.active{background:#E50914;border-color:#E50914;color:#fff}
 .diet-recommend-badge{position:absolute;top:-8px;right:-4px;background:#1A1512;color:#fff;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;pointer-events:none}
+
+/* 밀프랩 재료 변경 */
+.mealprep-head-actions{display:flex;align-items:center;gap:8px}
+.mealprep-swap-btn{padding:7px 13px;border-radius:999px;border:1.5px solid #E50914;background:#FBE3E4;color:#C40812;font-weight:800;font-size:13px;cursor:pointer;min-height:36px;white-space:nowrap}
+.mealprep-ingredient-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:6px}
+.mealprep-ingredient-chips button{padding:12px 2px;border:1px solid #E8DCC8;border-radius:12px;background:#FFFDF8;color:#1A1512;font-weight:700;font-size:13px;cursor:pointer;min-height:44px;word-break:keep-all}
+.mealprep-ingredient-chips button.active{background:#E50914;border-color:#E50914;color:#fff}
