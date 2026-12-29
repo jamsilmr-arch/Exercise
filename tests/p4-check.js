@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v105'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v106'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -78,3 +78,8 @@ assert.ok(read('home.html').includes('home-purpose-range'), 'home purpose slider
 assert.ok(read('home.html').includes('운동 목적'), 'home purpose title exists');
 assert.ok(read('home.js').includes('saveRoutineSettings({ purpose: strength })'), 'home slider shares purpose value');
 assert.ok(!read('home.html').includes('home-ratio-blocks'), 'old ratio blocks removed');
+
+assert.ok(read('settings.js').includes('diet-recommend-badge'), 'diet recommend badge exists');
+assert.ok(!read('settings.js').includes('[추천]'), 'diet recommend bracket label removed');
+assert.ok(read('settings.html').includes('>체중 유지</button>'), 'maintain label shortened');
+assert.ok(read('style.css').includes('.diet-mode-chips button.active{background:#E50914'), 'diet selected button is red');

@@ -1497,3 +1497,8 @@ body.sheet-open{overflow:hidden}
 .diet-name-row{display:flex;gap:8px;align-items:stretch}
 .diet-name-row .form-input{flex:1;min-width:0}
 .diet-search-btn{flex-shrink:0;padding:0 16px;border-radius:12px;border:1.5px solid #E50914;background:#FBE3E4;color:#C40812;font-weight:800;font-size:14px;cursor:pointer;min-height:44px;white-space:nowrap}
+
+/* 설정 식단 방향: 가로 4개, 추천 배지, 구분선 간격 */
+.diet-mode-chips button{position:relative;overflow:visible;background:#FFFDF8}
+.diet-mode-chips button.active{background:#E50914;border-color:#E50914;color:#fff}
+.diet-recommend-badge{position:absolute;top:-8px;right:-4px;background:#1A1512;color:#fff;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;pointer-events:none}

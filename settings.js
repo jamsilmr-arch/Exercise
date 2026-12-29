@@ -25,14 +25,16 @@
     toggle.classList.toggle('active', Boolean(settings.restNotification));
     $('#btn-rest-notification').setAttribute('aria-pressed', settings.restNotification ? 'true' : 'false');
 
-    const DIET_LABELS = { diet: '다이어트', maintain: '현재 체중 유지', lean: '린매스업', bulk: '벌크업' };
+    const DIET_LABELS = { diet: '다이어트', maintain: '체중 유지', lean: '린매스업', bulk: '벌크업' };
     const dietMode = DIET_LABELS[window.JHP.readState('dietMode', 'lean')] ? window.JHP.readState('dietMode', 'lean') : 'lean';
     const bodyFat = Number(profile.bodyFat) || 0;
     const recommended = bodyFat >= 20 ? 'diet' : bodyFat && bodyFat < 12 ? 'bulk' : 'lean';
     document.querySelectorAll('[data-setting-diet-mode]').forEach((b) => {
       b.classList.toggle('active', b.dataset.settingDietMode === dietMode);
-      b.textContent = b.dataset.settingDietMode === recommended
-        ? `${DIET_LABELS[b.dataset.settingDietMode]} [추천]` : DIET_LABELS[b.dataset.settingDietMode];
+      const isRecommended = b.dataset.settingDietMode === recommended;
+      b.innerHTML = DIET_LABELS[b.dataset.settingDietMode]
+        + (isRecommended ? '<span class="diet-recommend-badge">추천</span>' : '');
+      b.setAttribute('aria-label', DIET_LABELS[b.dataset.settingDietMode] + (isRecommended ? ' (추천)' : ''));
     });
   }
 
