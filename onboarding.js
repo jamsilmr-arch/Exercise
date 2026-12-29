@@ -76,7 +76,7 @@ if (auth) {
 document.getElementById('btn-start-onboarding').addEventListener('click', () => { switchView('view-login'); });
 
 document.getElementById('btn-login-google').addEventListener('click', async () => {
-    if (!auth || !googleProvider) { alert('로그인을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'); return; }
+    if (!auth || !googleProvider) { await window.JHP.alertDialog('로그인을 불러오지 못했습니다', '잠시 후 다시 시도해주세요.'); return; }
     const button = document.getElementById('btn-login-google');
     button.disabled = true;
     try {
@@ -90,9 +90,9 @@ document.getElementById('btn-login-google').addEventListener('click', async () =
             catch (redirectError) { error = redirectError; }
         }
         if (error.code === 'auth/unauthorized-domain') {
-            alert('Firebase Authentication 승인 도메인에 jamsilmr-arch.github.io를 추가해야 로그인할 수 있어요.');
+            await window.JHP.alertDialog('로그인할 수 없어요', 'Firebase Authentication 승인 도메인에 jamsilmr-arch.github.io를 추가해야 로그인할 수 있어요.');
         } else if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
-            alert('로그인 오류: ' + error.message);
+            await window.JHP.alertDialog('로그인 오류', error.message);
         }
     } finally {
         button.disabled = false;
@@ -200,7 +200,7 @@ function renderWizardStep() {
                 target.classList.remove(`active-${color}`); 
             } else { 
                 const secValues = step.values.filter(v => v.id === sec);
-                if (secValues.length >= 3) return alert('해당 영역은 최대 3개까지만 선택 가능합니다.'); 
+                if (secValues.length >= 3) { window.JHP.alertDialog('최대 3개까지 선택할 수 있어요', '해당 영역은 최대 3개까지만 선택 가능합니다.'); return; }
                 step.values = step.values.filter(v => v.val !== val); 
                 step.values.push({id: sec, val: val}); 
                 renderWizardStep(); 
@@ -228,7 +228,7 @@ document.getElementById('btn-next-step').addEventListener('click', () => {
     const activeInput = document.querySelector('.input-val');
     if (activeInput) { wizardSteps[currentWizardStep].value = activeInput.value; }
     const error = validateWizardStep(wizardSteps[currentWizardStep]);
-    if (error) { alert(error); return; }
+    if (error) { window.JHP.alertDialog('입력값을 확인해주세요', error); return; }
     if (currentWizardStep < wizardSteps.length - 1) { currentWizardStep++; renderWizardStep(); }
     else { showLoadingScreen(); }
 });
@@ -318,7 +318,7 @@ function generateRecommendedRoutine() {
     // app.js에 정의된 전역 routineDB에서 실제 데이터를 긁어옴
     recommendedRoutineId = targetRtId;
     const actualRoutine = window.routineDB[targetRtId];
-    if (!actualRoutine) { alert('추천 루틴을 불러오지 못했습니다.'); return; }
+    if (!actualRoutine) { window.JHP.alertDialog('추천 루틴을 불러오지 못했습니다'); return; }
 
     document.getElementById('rec-subtitle').innerText = actualRoutine.title;
     document.getElementById('rec-chip-split').innerText = actualRoutine.chips[0] || '맞춤형';
@@ -427,16 +427,16 @@ document.getElementById('btn-go-home').addEventListener('click', async () => {
         window.location.replace('home.html');
     } catch (error) {
         console.error('온보딩 저장 실패:', error);
-        alert('저장하지 못했습니다. 다시 시도해주세요.');
+        await window.JHP.alertDialog('저장하지 못했습니다', '다시 시도해주세요.');
         btn.innerText = '루틴 시작하기';
         btn.disabled = false;
     }
 });
 
-document.getElementById('btn-login-guest')?.addEventListener('click', () => {
+document.getElementById('btn-login-guest')?.addEventListener('click', async () => {
     try {
         if (!localStorage.getItem('jhp-guest-notice-seen')) {
-            alert('로그인 없이 사용하면 다음 항목을 이용할 수 없어요.\n\n· 계정에 기록 저장\n· 다른 기기와 동기화\n· 앱 삭제·기기 변경 시 기록 복구\n\n기록은 이 기기에만 저장됩니다. 나중에 설정에서 로그인하면 기록을 계정으로 옮길 수 있어요.');
+            await window.JHP.alertDialog('로그인 없이 사용하면', '다음 항목을 이용할 수 없어요.\n\n· 계정에 기록 저장\n· 다른 기기와 동기화\n· 앱 삭제·기기 변경 시 기록 복구\n\n기록은 이 기기에만 저장됩니다. 나중에 설정에서 로그인하면 기록을 계정으로 옮길 수 있어요.');
             localStorage.setItem('jhp-guest-notice-seen', '1');
         }
         localStorage.setItem('jhp-guest-mode', '1');

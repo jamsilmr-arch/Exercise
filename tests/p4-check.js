@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v92'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v93'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -48,3 +48,13 @@ assert.ok(!read('settings.html').includes('btn-version'), 'manual version button
 assert.ok(!read('settings.js').includes('checkAppVersion'), 'manual version check code must be removed');
 assert.ok(read('style.css').includes('@media (max-width: 600px)'), 'mobile full-width layout media query exists');
 assert.ok(read('style.css').includes('padding-left: 16px !important'), 'mobile side padding is 16px');
+// 카드형 팝업 통일: 브라우저 기본 confirm/alert/prompt 사용 금지
+for (const file of ['app.js','home.js','routine.js','settings.js','analysis.js','onboarding.js','diet.js']) {
+  const src = read(file);
+  assert.ok(!/(^|[^A-Za-z])(confirm|alert|prompt)\(/.test(src), `${file} must not use native dialogs`);
+}
+assert.ok(read('app.js').includes('confirmDialog'), 'shared confirm dialog exists');
+assert.ok(read('home.js').includes('종목을 삭제할까요?'), 'exercise delete confirm exists');
+assert.ok(read('home.js').includes('restore-exercise-btn'), 'restore button design exists');
+assert.ok(read('style.css').includes('.jhp-dialog-overlay'), 'dialog styles exist');
+assert.ok(read('style.css').includes('overscroll-behavior:none'), 'pull-to-refresh disabled');

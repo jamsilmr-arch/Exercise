@@ -63,12 +63,12 @@ function loadActiveRoutineUI() {
   });
 }
 
-function handleMyRoutineAction(action, routineId) {
+async function handleMyRoutineAction(action, routineId) {
   const routine = window.JHP.getRoutine(routineId);
   if (!routine) return;
   if (action === 'detail') openDetail(routineId);
   if (action === 'use') {
-    if (!confirm('루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다. 계속할까요?')) return;
+    if (!await window.JHP.confirmDialog('루틴을 바꿀까요?', '루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다.', '바꾸기')) return;
     window.JHP.setActiveRoutine(routineId);
     loadActiveRoutineUI();
     window.JHP.toast('사용 루틴을 바꿨어요.');
@@ -80,7 +80,7 @@ function handleMyRoutineAction(action, routineId) {
   }
   if (action === 'edit') openEditor(routine);
   if (action === 'remove') {
-    if (!confirm(routine.custom ? '커스텀 루틴을 삭제할까요?' : '내 루틴 목록에서 제거할까요?')) return;
+    if (!await window.JHP.confirmDialog(routine.custom ? '커스텀 루틴을 삭제할까요?' : '내 루틴에서 제거할까요?', routine.custom ? '삭제한 루틴은 되돌릴 수 없어요.' : '내 루틴 목록에서만 제거됩니다.', '삭제')) return;
     if (routine.custom) window.JHP.deleteCustomRoutine(routineId);
     else window.JHP.removeFromMyRoutines(routineId);
     loadActiveRoutineUI();
@@ -154,10 +154,10 @@ window.saveRoutineOnly = function () {
   window.JHP.toast('내 루틴에 저장했어요. 사용 중인 루틴은 바뀌지 않았습니다.');
 };
 
-window.useRoutineNow = function () {
+window.useRoutineNow = async function () {
   const rtId = window.currentViewedRoutineId;
   const current = window.JHP.getActiveRoutine();
-  if (current?.id !== rtId && current && !confirm('루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다. 계속할까요?')) return;
+  if (current?.id !== rtId && current && !await window.JHP.confirmDialog('루틴을 바꿀까요?', '루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다.', '바꾸기')) return;
   window.JHP.setActiveRoutine(rtId);
   window.JHP.writeState('onboardingCompleted', true);
   location.href = 'home.html';
@@ -331,14 +331,14 @@ function collectEditorRoutine() {
   return { ...editorState, timeline, chips: ['커스텀'], custom: true };
 }
 
-function saveEditor(useNow = false) {
+async function saveEditor(useNow = false) {
   const routine = collectEditorRoutine();
   if (!routine) return;
   const saved = window.JHP.saveCustomRoutine(routine);
   loadActiveRoutineUI();
   if (useNow) {
     const current = window.JHP.getActiveRoutine();
-    if (current?.id !== saved.id && current && !confirm('루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다. 계속할까요?')) {
+    if (current?.id !== saved.id && current && !await window.JHP.confirmDialog('루틴을 바꿀까요?', '루틴을 바꾸면 현재 블록 진행 상태가 초기화됩니다.', '바꾸기')) {
       showRoutineView('view-list');
       return;
     }
@@ -440,8 +440,8 @@ function renderRoutineEdit() {
       <button type="button" id="re-delete" aria-label="루틴 삭제">🗑</button>
       <button type="button" class="primary-btn" id="re-release">루틴 해제</button>
     </div>`;
-  document.getElementById('re-rename').addEventListener('click', () => {
-    const next = prompt('루틴 이름', title);
+  document.getElementById('re-rename').addEventListener('click', async () => {
+    const next = await window.JHP.promptDialog('루틴 이름', title);
     if (next?.trim()) { window.JHP.saveRoutineSettings({ title: next.trim() }); renderRoutineEdit(); loadActiveRoutineUI(); }
   });
   body.querySelectorAll('[data-re-day]').forEach((box) => box.addEventListener('change', () => {
@@ -546,17 +546,17 @@ function renderCycleEdit() {
   document.getElementById('re-done').addEventListener('click', backToRoutineEdit);
 }
 
-function stopActiveRoutine() {
-  if (!confirm('루틴 사용을 중지할까요? 진행 중인 운동 기록도 함께 정리됩니다.')) return;
+async function stopActiveRoutine() {
+  if (!await window.JHP.confirmDialog('루틴 사용을 중지할까요?', '진행 중인 운동 기록도 함께 정리됩니다.', '중지')) return;
   window.JHP.clearActiveRoutine();
   showRoutineView('view-list');
   loadActiveRoutineUI();
   window.JHP.toast('루틴 사용을 중지했어요.');
 }
-function deleteActiveRoutine() {
+async function deleteActiveRoutine() {
   const routine = window.JHP.getActiveRoutine();
   if (!routine) return;
-  if (!confirm(routine.custom ? '커스텀 루틴을 삭제할까요?' : '내 루틴에서 삭제하고 사용을 중지할까요?')) return;
+  if (!await window.JHP.confirmDialog(routine.custom ? '커스텀 루틴을 삭제할까요?' : '루틴을 삭제할까요?', routine.custom ? '삭제한 루틴은 되돌릴 수 없어요.' : '내 루틴에서 삭제하고 사용을 중지합니다.', '삭제')) return;
   if (routine.custom) window.JHP.deleteCustomRoutine(routine.id);
   else window.JHP.removeFromMyRoutines(routine.id);
   window.JHP.clearActiveRoutine();

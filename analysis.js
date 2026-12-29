@@ -104,14 +104,14 @@
             <button type="button" data-delete-session="${escapeHtml(session.id)}">기록 삭제</button>
           </span>
         </div>`).join('');
-      $$('[data-delete-session]', container).forEach((button) => button.addEventListener('click', () => {
-        if (!confirm('이 운동 기록을 삭제할까요?')) return;
+      $$('[data-delete-session]', container).forEach((button) => button.addEventListener('click', async () => {
+        if (!await window.JHP.confirmDialog('운동 기록을 삭제할까요?', '삭제한 기록은 되돌릴 수 없어요.', '삭제')) return;
         window.JHP.deleteSession(button.dataset.deleteSession);
         renderAll();
       }));
-      $$('[data-edit-session]', container).forEach((button) => button.addEventListener('click', () => {
+      $$('[data-edit-session]', container).forEach((button) => button.addEventListener('click', async () => {
         const session = window.JHP.getSessions().find((item) => item.id === button.dataset.editSession);
-        const note = prompt('운동 메모를 입력하세요.', session?.note || '');
+        const note = await window.JHP.promptDialog('운동 메모', session?.note || '');
         if (note === null) return;
         window.JHP.updateSession(button.dataset.editSession, { note: note.trim() });
         renderAll();

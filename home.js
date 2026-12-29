@@ -294,10 +294,10 @@
     window.selectCondition(score);
   }
 
-  function openCondition() {
+  async function openCondition() {
     if (!routine) return;
     if (plan?.isBlockComplete) {
-      if (!confirm('디로딩까지 마쳤어요. 새 블록을 시작할까요?')) return;
+      if (!await window.JHP.confirmDialog('새 블록을 시작할까요?', '디로딩까지 마쳤어요.', '시작')) return;
       window.JHP.startNextBlock(routine.id);
       renderHome();
       window.JHP.toast('새 블록을 시작했어요.');
@@ -340,6 +340,13 @@
     };
   }
 
+  function confirmDeleteExercise(name) {
+    const label = name || '종목';
+    const last = label.charCodeAt(label.length - 1);
+    const particle = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 ? '이' : '가';
+    return window.JHP.confirmDialog('종목을 삭제할까요?', `${label}${particle} 오늘 운동에서 삭제됩니다.\n삭제한 종목은 복원할 수 있어요.`, '삭제');
+  }
+
   function renderWorkoutList() {
     if (!draft) return;
     $('#workout-day-title').textContent = draft.dayLabel;
@@ -368,7 +375,7 @@
       <section class="deleted-exercises">
         <h3>삭제한 종목</h3>
         ${draft.deletedExercises.map((exercise, index) => `
-          <div><span>${escapeHtml(exercise.name)}</span><button type="button" data-restore-exercise="${index}">복원</button></div>`).join('')}
+          <div><span>${escapeHtml(exercise.name)}<small style="display:block;color:#8A7D6B;font-weight:400;font-size:13px">삭제된 종목</small></span><button type="button" class="restore-exercise-btn" data-restore-exercise="${index}">↩ 복원</button></div>`).join('')}
       </section>` : '';
     $('#workout-render-area').innerHTML = readinessNote + cards + deleted;
     $$('[data-exercise-index]').forEach((button) => button.addEventListener('click', () => {
@@ -383,8 +390,10 @@
       [draft.exercises[index], draft.exercises[next]] = [draft.exercises[next], draft.exercises[index]];
       saveDraft(); renderWorkoutList();
     }));
-    $$('[data-delete-exercise]').forEach((button) => button.addEventListener('click', () => {
-      const [removed] = draft.exercises.splice(Number(button.dataset.deleteExercise), 1);
+    $$('[data-delete-exercise]').forEach((button) => button.addEventListener('click', async () => {
+      const index = Number(button.dataset.deleteExercise);
+      if (!await confirmDeleteExercise(draft.exercises[index]?.name)) return;
+      const [removed] = draft.exercises.splice(index, 1);
       draft.deletedExercises = [...(draft.deletedExercises || []), removed];
       saveDraft(); renderWorkoutList();
     }));
@@ -531,13 +540,14 @@
       else if (restPausedRemain) { restEndsAt = Date.now() + restPausedRemain; restPausedRemain = null; restInterval = setInterval(updateRestText, 500); updateRestText(); }
     });
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
-    $$('#exercise-render-area [data-exercise-action]').forEach((button) => button.addEventListener('click', () => {
+    $$('#exercise-render-area [data-exercise-action]').forEach((button) => button.addEventListener('click', async () => {
       const action = button.dataset.exerciseAction;
       if (action === 'routine') location.href = 'routine.html#custom';
       if (action === 'replace') openReplaceSheet();
       if (action === 'superset') toggleSuperset();
       if (action === 'drop') addDropSet();
       if (action === 'delete') {
+        if (!await confirmDeleteExercise(exercise.name)) return;
         const [removed] = draft.exercises.splice(currentExerciseIndex, 1);
         draft.deletedExercises = [...(draft.deletedExercises || []), removed];
           saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout');
@@ -786,7 +796,7 @@
       return;
     }
     const incomplete = allSets.length - doneSets.length;
-    if (incomplete > 0 && !confirm(`아직 완료하지 않은 세트가 ${incomplete}개 있어요. 그래도 운동을 완료할까요?`)) return;
+    if (incomplete > 0 && !await window.JHP.confirmDialog('운동을 완료할까요?', `아직 완료하지 않은 세트가 ${incomplete}개 있어요. 그래도 완료하면 기록이 저장됩니다.`, '완료')) return;
 
     const duplicate = window.JHP.getSessions().some((session) =>
       session.dateKey === draft.dateKey
@@ -899,8 +909,8 @@
       window.JHP.closeBottomSheet('sheet-pain');
     });
     $('#btn-start-workout-list').addEventListener('click', startWorkout);
-    $('#btn-workout-back').addEventListener('click', () => {
-      if (confirm('운동을 중단하고 홈으로 돌아갈까요? 입력한 기록은 이어서 할 수 있게 저장됩니다.')) {
+    $('#btn-workout-back').addEventListener('click', async () => {
+      if (await window.JHP.confirmDialog('홈으로 돌아갈까요?', '운동을 중단하고 홈으로 돌아갑니다. 입력한 기록은 이어서 할 수 있게 저장됩니다.', '돌아가기')) {
         pauseTimer();
         saveDraft();
         releaseWakeLock();
@@ -913,8 +923,8 @@
       window.JHP.switchView('view-workout');
     });
     $('#btn-timer-toggle').addEventListener('click', () => draft?.runningSince ? pauseTimer() : resumeTimer());
-    $('#btn-timer-reset').addEventListener('click', () => {
-      if (!draft || !confirm('운동 타이머를 초기화할까요?')) return;
+    $('#btn-timer-reset').addEventListener('click', async () => {
+      if (!draft || !await window.JHP.confirmDialog('타이머를 초기화할까요?', '운동 타이머가 00:00부터 다시 시작됩니다.', '초기화')) return;
       draft.elapsedBase = 0;
       draft.runningSince = Date.now();
       saveDraft();

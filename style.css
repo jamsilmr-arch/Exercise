@@ -1439,3 +1439,23 @@ input[type=range].cond-slider { background: #F3EAD9; }
   .rd-footer-inner,
   .sum-footer button { max-width: none; }
 }
+
+/* 승인 샘플 카드형 팝업 (바텀시트 10100·하단 탭 9999 위) */
+.jhp-dialog-overlay{position:fixed;inset:0;z-index:10250;background:rgba(26,21,18,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.jhp-dialog-card{background:#FFFDF8;border:1px solid #E8DCC8;border-radius:18px;padding:20px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.12);width:100%;max-width:360px;box-sizing:border-box}
+.jhp-dialog-title{font-weight:800;font-size:17px;color:#1A1512;margin-bottom:8px;word-break:keep-all}
+.jhp-dialog-message{color:#6E6152;font-size:14px;line-height:1.55;margin-bottom:18px;white-space:pre-line;word-break:keep-all}
+.jhp-dialog-input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #E8DCC8;border-radius:12px;background:#F3EAD9;color:#1A1512;font-size:15px;margin-bottom:18px}
+.jhp-dialog-actions{display:flex;gap:10px}
+.jhp-dialog-cancel{flex:1;padding:13px;border-radius:12px;border:1px solid #E8DCC8;background:#F3EAD9;color:#1A1512;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
+.jhp-dialog-confirm{flex:1;padding:13px;border-radius:12px;border:none;background:#E50914;color:#fff;font-weight:800;font-size:15px;cursor:pointer;min-height:48px}
+/* 삭제한 종목 복원 버튼 */
+.deleted-exercises{margin-top:18px;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:14px;padding:14px}
+.deleted-exercises h3{margin:0 0 10px;font-size:15px;color:#1A1512}
+.deleted-exercises>div{display:flex;align-items:center;gap:12px;padding:6px 0}
+.deleted-exercises>div>span{flex:1;font-weight:700;font-size:15px;color:#1A1512}
+.restore-exercise-btn{padding:10px 18px;border-radius:999px;border:1.5px solid #E50914;background:#FBE3E4;color:#C40812;font-weight:800;font-size:14px;cursor:pointer;min-height:44px;white-space:nowrap}
+
+/* 풀다운 새로고침 비활성화 (바텀시트 내부 스크롤은 유지) */
+html,body{overscroll-behavior:none}
+.bottom-sheet,.sheet-panel,.full-bottom-sheet,.jhp-dialog-overlay{overscroll-behavior:contain}
