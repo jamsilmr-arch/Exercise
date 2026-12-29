@@ -134,3 +134,4 @@ assert.ok(read('home.js').includes("disabled aria-disabled"), 'ineligible supers
 assert.ok(read('home.js').includes('jhp-current-exercise'), 'current exercise persisted');
 assert.ok(read('home.js').includes('restoreExerciseView'), 'exercise view restored on refresh');
 assert.ok(read('style.css').includes('.superset-row:disabled'), 'superset disabled style');
+assert.ok(read('home.js').includes('원암|한팔|싱글'), 'unilateral superset ineligible');

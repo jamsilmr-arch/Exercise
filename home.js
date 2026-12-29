@@ -465,8 +465,8 @@
     return 90;
   }
   function isSupersetEligible(exercise) {
-    // 고중량 복합관절은 슈퍼세트에서 제외
-    return !/스쿼트|데드리프트|벤치 프레스|바벨 로우/.test(exercise.name);
+    // 고중량 복합관절과 한팔·한쪽씩 진행하는 편측 종목은 슈퍼세트에서 제외
+    return !/스쿼트|데드리프트|벤치 프레스|바벨 로우|원암|한팔|싱글|편측|불가리안|런지|스텝업|킥백/.test(exercise.name);
   }
   function canSuperset(exercise) {
     return Boolean(exercise.supersetGroup) || isSupersetEligible(exercise);
