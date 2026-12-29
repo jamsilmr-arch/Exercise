@@ -31,6 +31,36 @@
   }
   const GUEST_STATE_KEY = 'jhp-guest-state';
   const GUEST_MODE_KEY = 'jhp-guest-mode';
+  const ACCOUNT_CACHE_KEY = 'jhp-account-cache';
+  let cachedUid = null;
+  let hasCachedData = false;
+  let syncInProgress = false;
+  const dirtyFieldsDuringSync = new Set();
+  function persistAccountCache() {
+    if (!currentUid) return;
+    try { localStorage.setItem(ACCOUNT_CACHE_KEY, JSON.stringify({ uid: currentUid, state: accountState })); } catch { /* 저장 공간 부족 시 무시 */ }
+  }
+  function clearAccountCache() {
+    cachedUid = null;
+    hasCachedData = false;
+    try { localStorage.removeItem(ACCOUNT_CACHE_KEY); } catch { /* 무시 */ }
+  }
+  // 캐시 우선 표시: 지난번 계정 데이터를 먼저 렌더링하고 최신 데이터는 뒤에서 갱신한다.
+  (function loadCachedState() {
+    if (isGuestMode()) {
+      loadGuestState();
+      hasCachedData = true;
+      return;
+    }
+    try {
+      const cached = JSON.parse(localStorage.getItem(ACCOUNT_CACHE_KEY) || 'null');
+      if (cached?.uid && cached.state && typeof cached.state === 'object' && Object.keys(cached.state).length) {
+        cachedUid = cached.uid;
+        accountState = cached.state;
+        hasCachedData = true;
+      }
+    } catch { /* 캐시가 깨졌으면 로딩 표시로 진행 */ }
+  })();
   function isGuestMode() { try { return localStorage.getItem(GUEST_MODE_KEY) === '1'; } catch { return false; } }
   function persistGuestState() {
     if (currentUid) return;
@@ -42,14 +72,18 @@
   }
   function writeState(name, value) {
     accountState[name] = cloneValue(value);
+    if (syncInProgress || (hasCachedData && !authSettled)) dirtyFieldsDuringSync.add(name);
     if (ACCOUNT_FIELDS.includes(name)) scheduleCloudSave({ [name]: cloneValue(value) });
     persistGuestState();
+    persistAccountCache();
     return value;
   }
   function removeState(name) {
     delete accountState[name];
+    if (syncInProgress || (hasCachedData && !authSettled)) dirtyFieldsDuringSync.add(name);
     if (ACCOUNT_FIELDS.includes(name)) scheduleCloudSave({ [name]: null });
     persistGuestState();
+    persistAccountCache();
   }
   function scheduleCloudSave(patch) {
     pendingCloudPatch = { ...pendingCloudPatch, ...patch };
@@ -355,6 +389,8 @@
     await batch.commit();
     accountState = { onboardingCompleted: false, sessions: [] };
     pendingCloudPatch = {};
+    clearAccountCache();
+    persistAccountCache();
     document.dispatchEvent(new CustomEvent('jhp:data-synced'));
     return true;
   }
@@ -448,6 +484,7 @@
   async function syncFromCloud() {
     const user = window.auth?.currentUser;
     if (!user || !window.db) return false;
+    syncInProgress = true;
     try {
       const userRef = window.db.collection('users').doc(user.uid);
       const userDoc = await userRef.get();
@@ -493,13 +530,24 @@
       const sessions = [];
       snapshot.forEach((doc) => sessions.push(doc.data()));
       nextState.sessions = sessions.sort((a, b) => String(b.completedAt || b.dateKey).localeCompare(String(a.completedAt || a.dateKey)));
+      // 캐시로 먼저 보여준 화면에서 동기화 중 바꾼 값은 최신 로컬 값을 유지한다.
+      dirtyFieldsDuringSync.forEach((name) => {
+        if (Object.prototype.hasOwnProperty.call(accountState, name)) nextState[name] = accountState[name];
+        else delete nextState[name];
+      });
       accountState = nextState;
+      cachedUid = user.uid;
+      hasCachedData = true;
+      persistAccountCache();
       document.dispatchEvent(new CustomEvent('jhp:data-synced'));
       return true;
     } catch (error) {
       console.warn('계정 기록을 불러오지 못했습니다.', error);
       toast('계정 기록을 불러오지 못했어요. 연결을 확인해주세요.');
       return false;
+    } finally {
+      syncInProgress = false;
+      dirtyFieldsDuringSync.clear();
     }
   }
 
@@ -619,7 +667,7 @@
 
   /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
      APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
-  const APP_VERSION = 106;
+  const APP_VERSION = 107;
   const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
   let pendingUpdateVersion = null;
   let updateRetryTimer = null;
@@ -778,12 +826,21 @@
   async function settleAuth(user) {
     currentUid = user?.uid || null;
     if (user) {
+      if (cachedUid && cachedUid !== user.uid) {
+        // 다른 계정의 캐시는 보여주지 않는다.
+        clearAccountCache();
+        accountState = {};
+        document.dispatchEvent(new CustomEvent('jhp:data-synced', { detail: { reset: true } }));
+      } else if (hasCachedData) {
+        document.dispatchEvent(new CustomEvent('jhp:data-synced', { detail: { cached: true } }));
+      }
       await syncFromCloud();
     } else if (isGuestMode()) {
       loadGuestState();
       document.dispatchEvent(new CustomEvent('jhp:data-synced'));
     } else {
       accountState = {};
+      clearAccountCache();
       const page = location.pathname.split('/').pop() || 'index.html';
       if (page !== 'index.html') {
         location.replace('index.html');
@@ -802,7 +859,7 @@
 
   window.JHP = {
     $, $$, escapeHtml, todayKey, authReady,
-    get uid() { return currentUid; }, isGuestMode,
+    get uid() { return currentUid; }, get hasCachedData() { return hasCachedData; }, isGuestMode,
     readState, writeState, removeState, flushCloudSave,
     getActiveRoutine, setActiveRoutine, clearActiveRoutine, getRoutineSettings, saveRoutineSettings, effectiveWorkoutDays, getRoutine, getAllRoutines,
     getCustomRoutines, saveCustomRoutine, deleteCustomRoutine, duplicateRoutine,

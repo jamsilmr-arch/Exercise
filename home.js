@@ -154,7 +154,7 @@
     };
   }
 
-  let homeDataLoaded = false;
+  let homeDataLoaded = window.JHP.hasCachedData;
 
   function renderHome() {
     routine = window.JHP.getActiveRoutine();
@@ -941,7 +941,7 @@
     });
 
     document.addEventListener('jhp:auth-changed', renderHome);
-    document.addEventListener('jhp:data-synced', () => { homeDataLoaded = true; renderHome(); });
+    document.addEventListener('jhp:data-synced', (event) => { homeDataLoaded = !event.detail?.reset; renderHome(); });
   }
 
   window.renderWorkoutList = renderWorkoutList;

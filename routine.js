@@ -3,7 +3,7 @@ window.activeTab = 'routine';
 const esc = (value) => window.JHP.escapeHtml(value);
 let editorState = null;
 let editorDayIndex = 0;
-let routineDataLoaded = false;
+let routineDataLoaded = window.JHP.hasCachedData;
 
 function routineCard(routine, activeId) {
   return `
@@ -392,7 +392,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (location.hash === '#custom') openEditor();
 });
 document.addEventListener('jhp:auth-changed', loadActiveRoutineUI);
-document.addEventListener('jhp:data-synced', () => { routineDataLoaded = true; loadActiveRoutineUI(); });
+document.addEventListener('jhp:data-synced', (event) => { routineDataLoaded = !event.detail?.reset; loadActiveRoutineUI(); });
 
 /* 루틴 수정 화면 */
 const EDIT_MUSCLES = ['가슴','어깨(전/측면)','어깨(후면)','등 중/상부','광배근','이두근','삼두근','전완','대퇴사두','햄스트링','둔근','복근','목','기립근','종아리','내전근'];

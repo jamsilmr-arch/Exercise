@@ -10,7 +10,7 @@
   };
   const meals = () => window.JHP.readState('meals', []) || [];
   const favorites = () => window.JHP.readState('favoriteFoods', []) || [];
-  let dietDataLoaded = false;
+  let dietDataLoaded = window.JHP.hasCachedData;
   const mode = () => MODES[window.JHP.readState('dietMode', 'lean')] ? window.JHP.readState('dietMode', 'lean') : 'lean';
 
   function targets() {
@@ -159,6 +159,6 @@
   }
   bind(); render();
   window.JHP.authReady.then(() => { dietDataLoaded = true; render(); });
-  document.addEventListener('jhp:data-synced', () => { dietDataLoaded = true; render(); });
+  document.addEventListener('jhp:data-synced', (event) => { dietDataLoaded = !event.detail?.reset; render(); });
   document.addEventListener('jhp:auth-changed', render);
 })();

@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v106'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v107'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -83,3 +83,9 @@ assert.ok(read('settings.js').includes('diet-recommend-badge'), 'diet recommend 
 assert.ok(!read('settings.js').includes('[추천]'), 'diet recommend bracket label removed');
 assert.ok(read('settings.html').includes('>체중 유지</button>'), 'maintain label shortened');
 assert.ok(read('style.css').includes('.diet-mode-chips button.active{background:#E50914'), 'diet selected button is red');
+
+assert.ok(read('app.js').includes('jhp-account-cache'), 'account cache exists');
+assert.ok(read('app.js').includes('hasCachedData'), 'cache-first flag exposed');
+assert.ok(read('home.js').includes('homeDataLoaded = window.JHP.hasCachedData'), 'home renders cache first');
+assert.ok(read('diet.js').includes('dietDataLoaded = window.JHP.hasCachedData'), 'diet renders cache first');
+assert.ok(read('routine.js').includes('routineDataLoaded = window.JHP.hasCachedData'), 'routine renders cache first');
