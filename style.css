@@ -995,7 +995,6 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
-  overscroll-behavior: none;
   touch-action: none;
 }
 
@@ -1455,10 +1454,6 @@ input[type=range].cond-slider { background: #F3EAD9; }
 .deleted-exercises>div{display:flex;align-items:center;gap:12px;padding:6px 0}
 .deleted-exercises>div>span{flex:1;font-weight:700;font-size:15px;color:#1A1512}
 .restore-exercise-btn{padding:10px 18px;border-radius:999px;border:1.5px solid #E50914;background:#FBE3E4;color:#C40812;font-weight:800;font-size:14px;cursor:pointer;min-height:44px;white-space:nowrap}
-
-/* 풀다운 새로고침 비활성화 (바텀시트 내부 스크롤은 유지) */
-body{overscroll-behavior-y:contain}
-.bottom-sheet,.sheet-panel,.full-bottom-sheet,.jhp-dialog-overlay{overscroll-behavior:contain}
 
 /* 밀프랩 */
 .mealprep-card{margin-top:16px;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:16px;padding:20px 16px}
