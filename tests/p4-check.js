@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v110'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v111'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -100,3 +100,6 @@ assert.ok(!read('diet.js').includes('새우'), 'shrimp must not be added');
 
 assert.ok(read('diet.js').includes('볶음밥') && read('diet.js').includes('파스타(건조)'), 'pasta and fried rice options exist');
 assert.ok(!read('diet.js').includes('오트밀') && !read('diet.js').includes('감자'), 'oatmeal and potato must not be added');
+
+assert.ok(read('style.css').includes('.mealprep-swap-btn{padding:7px 13px;border-radius:999px;border:none'), 'mealprep swap button has no border');
+assert.ok(read('routine.js').includes('rd-notice-box'), 'routine once-a-week notice box exists');
