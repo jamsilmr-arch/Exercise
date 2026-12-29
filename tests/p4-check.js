@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v126'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v127'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -109,6 +109,13 @@ assert.ok(read('style.css').includes('#view-settings{padding:0 0'), 'settings to
 assert.ok(read('home.html').includes('home-purpose-badge'), 'purpose recommend badge exists');
 assert.ok(read('home.js').includes('recommendedStrength'), 'purpose recommendation by diet mode');
 assert.ok(read('style.css').includes('.purpose-recommend-badge{display:inline-block;margin-left:8px;background:#FBE3E4;color:#C40812'), 'purpose badge light red');
+
+assert.ok(read('onboarding.js').includes('home-purpose onboarding-purpose'), 'onboarding purpose slider matches home design');
+assert.ok(read('onboarding.js').includes('purpose-recommend-badge'), 'onboarding purpose recommend badge exists');
+assert.ok(read('onboarding.js').includes('recommendedPurposeStrength'), 'onboarding recommendation by diet direction');
+assert.ok(read('onboarding.js').includes('min="0" max="100" step="25"'), 'onboarding slider steps 0/25/50/75/100');
+assert.ok(!read('onboarding.js').includes('← 근비대'), 'old onboarding slider labels removed');
+assert.ok(!read('onboarding.js').includes('근비대 집중'), 'old onboarding slider titles removed');
 
 assert.ok(read('style.css').includes('.workout-header{position:sticky;top:0'), 'workout header sticky');
 assert.ok(read('style.css').includes('.complete-workout-btn{margin-top:auto}'), 'complete button pinned to bottom');

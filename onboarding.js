@@ -121,13 +121,14 @@ const wizardSteps = [
     { type: 'multi', title: '강조/유지할 부위가\n있나요?', desc: '균형 잡힌 루틴을 원하면 선택하지 않아도 돼요 · 강조/유지 각 최대 3개', sections: [{id:'emph', name:'강조', color:'purple'}, {id:'maint', name:'유지', color:'green'}], items: ['가슴','어깨(전/측면)','어깨(후면)','등 중/상부','광배근','이두근','삼두근','전완','대퇴사두','햄스트링','둔근','복근','목','기립근','종아리','내전근'], values: [], hint: '선택하신 부위의 세트 수가 우선적으로 배정돼요.' },
 ];
 
-const sliderMapping = [
-    { title: '근비대 집중', sub: '스트렝스 0 : 근비대 100' },
-    { title: '근비대 위주', sub: '스트렝스 25 : 근비대 75' },
-    { title: '성장 밸런스', sub: '스트렝스 50 : 근비대 50' },
-    { title: '스트렝스 위주', sub: '스트렝스 75 : 근비대 25' },
-    { title: '스트렝스 집중', sub: '스트렝스 100 : 근비대 0' }
-];
+// 홈 운동 목적 슬라이더와 같은 추천 기준: 식단 방향이 린매스업·벌크업이면 스트렝스 25, 그 외 50.
+// 온보딩에서는 앞 단계 체지방으로 추천 식단 방향(20% 이상 다이어트, 12% 미만 벌크업, 그 외 린매스업)을 먼저 본다.
+function recommendedPurposeStrength() {
+    const bodyFat = Number(wizardSteps[3].value);
+    if (Number.isFinite(bodyFat) && bodyFat > 0) return bodyFat >= 20 ? 50 : 25;
+    const dietMode = window.JHP ? window.JHP.readState('dietMode', 'lean') : 'lean';
+    return (dietMode === 'lean' || dietMode === 'bulk') ? 25 : 50;
+}
 
 
 // 설정에서 수정하러 온 경우 기존 답변을 복원합니다.
@@ -181,13 +182,20 @@ function renderWizardStep() {
             e.currentTarget.classList.add('active'); step.value = e.currentTarget.getAttribute('data-value');
         }));
     } else if (step.type === 'slider') {
-        const defaultIdx = typeof step.value === 'number' ? step.value : 0; const state = sliderMapping[defaultIdx];
-        html = `<div class="slider-container"><div id="slider-display" class="slider-val-text">${state.title}</div><div id="slider-sub" class="slider-sub-text">${state.sub}</div><div class="slider-track-wrap"><div class="slider-track-bg"><div class="dot"></div><div class="dot"><div class="rec-badge">권장</div></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><input type="range" id="goal-slider" min="0" max="4" step="1" value="${defaultIdx}"></div><div class="slider-labels"><span>← 근비대</span><span>스트렝스 →</span></div></div>`;
+        // step.value는 기존 저장 매핑(인덱스 0~4, 스트렝스 비율 = 인덱스×25)을 유지하고,
+        // 화면 슬라이더만 홈과 같이 왼쪽 스트렝스·오른쪽 근비대(값 = 근비대 비율)로 보여준다.
+        const defaultIdx = typeof step.value === 'number' ? step.value : 0;
+        const strength = defaultIdx * 25;
+        const hypertrophy = 100 - strength;
+        const recommendedStrength = recommendedPurposeStrength();
+        html = `<div class="home-purpose onboarding-purpose"><div class="home-purpose-head"><span class="home-purpose-title">운동 목적<span class="purpose-recommend-badge">추천 ${recommendedStrength}:${100 - recommendedStrength}</span></span><span class="home-purpose-text" id="slider-sub">스트렝스 ${strength} · 근비대 ${hypertrophy}</span></div><input type="range" class="home-purpose-range" id="goal-slider" min="0" max="100" step="25" value="${hypertrophy}" style="--purpose-fill:${hypertrophy}%" aria-label="운동 목적 스트렝스 근비대 비율"><div class="home-purpose-labels" aria-hidden="true"><span>스트렝스</span><span>균형</span><span>근비대</span></div></div>`;
         inputArea.innerHTML = html;
         document.getElementById('goal-slider').addEventListener('input', (e) => {
-            const idx = parseInt(e.target.value); step.value = idx;
-            document.getElementById('slider-display').innerText = sliderMapping[idx].title;
-            document.getElementById('slider-sub').innerText = sliderMapping[idx].sub;
+            const hypertrophyValue = parseInt(e.target.value);
+            const strengthValue = 100 - hypertrophyValue;
+            step.value = strengthValue / 25;
+            e.target.style.setProperty('--purpose-fill', `${hypertrophyValue}%`);
+            document.getElementById('slider-sub').innerText = `스트렝스 ${strengthValue} · 근비대 ${hypertrophyValue}`;
         });
     } else if (step.type === 'multi') {
         html = step.sections.map(sec => `<div class="chip-section"><div class="chip-section-title c-${sec.color}">${sec.name}</div><div class="chip-grid">${step.items.map(item => `<div class="chip-btn ${step.values.some(v => v.id === sec.id && v.val === item) ? `active-${sec.color}` : ''}" data-sec="${sec.id}" data-color="${sec.color}" data-val="${item}">${item}</div>`).join('')}</div></div>`).join('');
