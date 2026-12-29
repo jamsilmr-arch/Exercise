@@ -185,6 +185,9 @@
       : Number(window.JHP.getRoutineSettings().purpose ?? routine.strengthRatio ?? 50);
     const strength = Math.min(100, Math.max(0, Math.round(rawStrength / 25) * 25));
     $('#home-ratio-text').textContent = `스트렝스 ${strength} · 근비대 ${100 - strength}`;
+    const dietMode = window.JHP.readState('dietMode', 'lean');
+    const recommendedStrength = (dietMode === 'lean' || dietMode === 'bulk') ? 25 : 50;
+    $('#home-purpose-badge').textContent = `추천 ${recommendedStrength}:${100 - recommendedStrength}`;
     const purposeRange = $('#home-purpose-range');
     // 왼쪽이 스트렝스, 오른쪽이 근비대라 슬라이더 값은 근비대 비율(100 - 스트렝스)로 둔다.
     purposeRange.value = String(100 - strength);

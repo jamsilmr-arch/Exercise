@@ -1501,7 +1501,7 @@ body.sheet-open{overflow:hidden}
 /* 설정 식단 방향: 가로 4개, 추천 배지, 구분선 간격 */
 .diet-mode-chips button{position:relative;overflow:visible;background:#FFFDF8}
 .diet-mode-chips button.active{background:#E50914;border-color:#E50914;color:#fff}
-.diet-recommend-badge{position:absolute;top:-8px;right:-4px;background:#1A1512;color:#fff;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;pointer-events:none}
+.diet-recommend-badge{position:absolute;top:-8px;right:-4px;background:#FBE3E4;color:#C40812;border:1px solid #F6CDD0;font-size:10px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;pointer-events:none}
 
 /* 밀프랩 재료 변경 */
 .mealprep-head-actions{display:flex;align-items:center;gap:8px}
@@ -1522,3 +1522,6 @@ body.sheet-open{overflow:hidden}
   #view-settings{padding:0 0 calc(28px + env(safe-area-inset-bottom))}
   .profile-section{padding:20px 16px 22px}
 }
+
+/* 운동 목적 추천 배지 (연한 레드) */
+.purpose-recommend-badge{display:inline-block;margin-left:8px;background:#FBE3E4;color:#C40812;font-size:11px;font-weight:800;line-height:1;padding:4px 8px;border-radius:999px;vertical-align:2px}
