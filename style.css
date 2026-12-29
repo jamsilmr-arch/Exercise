@@ -1041,7 +1041,7 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .exercise-visual-brand{position:absolute;top:12px;left:0;right:0;color:var(--primary);font-family:'Edwardian Script ITC','Pinyon Script',cursive;font-size:1.7rem}
 .exercise-visual strong{font-size:clamp(1.6rem,7vw,2.4rem);line-height:1.15;word-break:keep-all}
 .exercise-visual small{color:var(--text-sub)}
-.exercise-video-link{justify-self:center;margin-top:6px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#1A1512;font-weight:800;text-decoration:none}
+.exercise-video-link{justify-self:center;margin-top:6px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-weight:800;text-decoration:none}
 .demo-figure{position:relative;width:90px;height:96px;margin:6px auto 2px}
 .demo-figure i{position:absolute;display:block;background:#1A1512;border-radius:999px}
 .demo-head{width:20px;height:20px;left:35px;top:2px}
@@ -1087,14 +1087,14 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .exercise-visual{min-height:0}
 
 /* 가이드형 세트 입력: RIR 고정, 중량·횟수만 입력 */
-.set-pill{display:inline-block;margin:0;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#1A1512;font-size:.9rem}
+.set-pill{display:inline-block;margin:0;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-size:.9rem}
 .set-pill.warmup-pill{background:#F3EAD9;color:#1A1512}
 .set-pill.main-pill{background:#FBE3E4;color:#C40812}
 .previous-top-line{display:flex;justify-content:space-between;gap:12px;margin:10px 2px;color:var(--text-sub);font-size:.9rem}
 .previous-top-line span{color:#1A1512;font-weight:700}
 .set-row{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 44px 44px!important}
 .set-rir{color:#1A1512}
-.add-main-set{display:block;margin:14px auto 0;padding:14px 34px;border:0;border-radius:14px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#1A1512;font-weight:800;cursor:pointer}
+.add-main-set{display:block;margin:14px auto 0;padding:14px 34px;border:0;border-radius:14px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-weight:800;cursor:pointer}
 .rest-card{margin:18px 0;padding:16px;border:1px solid #E8DCC8;border-radius:16px;background:#FFFDF8;text-align:left}
 .rest-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rest-card-head button{border:0;background:#FFFDF8;color:#1A1512;border-radius:999px;padding:7px 11px;font-weight:700;cursor:pointer}
@@ -1535,3 +1535,7 @@ html,body{overflow-x:clip}
 
 /* 색상 통일 보정: 연한 배경 위 글자색 */
 .summary-banner{color:#C40812}
+
+/* 세트 행 RIR 문구: 고정 폭 가운데 정렬 */
+.set-rir{display:block;width:48px;text-align:center;white-space:nowrap}
+@media (max-width:420px){.set-rir{width:44px}}
