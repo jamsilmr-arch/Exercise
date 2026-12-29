@@ -613,10 +613,10 @@ body.sheet-open { overflow: hidden; }
   background: #FFFDF8; animation: sheetUp .22s ease;
 }
 @keyframes sheetUp { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
-.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.sheet-head { position: sticky; top: -22px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -22px -20px 18px; padding: 16px 20px; background: #FFFDF8; border-bottom: 1px solid #E8DCC8; border-radius: 22px 22px 0 0; }
 .sheet-head small { color: var(--text-sub); }
 .sheet-head h2 { margin-top: 3px; font-size: 1.25rem; }
-.sheet-close { border: 0; background: transparent; color: #1A1512; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.sheet-close { flex-shrink: 0; width: 36px; height: 36px; border: 1px solid #E8DCC8; border-radius: 50%; background: #F3EAD9; color: #1A1512; font-size: 1.25rem; line-height: 1; cursor: pointer; }
 .sheet-summary { margin-bottom: 14px; color: var(--text-sub); }
 .preview-row {
   display: flex; justify-content: space-between; gap: 16px; padding: 15px 0;
@@ -1432,6 +1432,7 @@ input[type=range].cond-slider { background: #F3EAD9; }
     padding-left: 16px;
     padding-right: 16px;
   }
+  .sheet-head { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
   .modal-overlay { padding: 16px; }
   .rd-footer,
   .sum-footer { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }

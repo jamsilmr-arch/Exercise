@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v102'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v103'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -66,3 +66,6 @@ assert.ok(!read('home.html').includes('맞춤 루틴 만들기'), 'custom routin
 assert.ok(read('diet.html').includes('mealprep-card'), 'mealprep section exists');
 assert.ok(read('diet.js').includes('renderMealprep'), 'mealprep render exists');
 assert.ok(read('diet.html').includes('식단을 불러오는 중'), 'diet loading text exists');
+// 바텀시트 상단 고정: 타이틀·닫기 버튼 sticky
+assert.ok(read('style.css').includes('.sheet-head { position: sticky;'), 'sheet header must be sticky');
+assert.ok(read('style.css').includes('.sheet-close { flex-shrink: 0; width: 36px; height: 36px;'), 'sheet close button is circular');
