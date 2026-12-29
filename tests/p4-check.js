@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v93'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v94'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -58,3 +58,6 @@ assert.ok(read('home.js').includes('종목을 삭제할까요?'), 'exercise dele
 assert.ok(read('home.js').includes('restore-exercise-btn'), 'restore button design exists');
 assert.ok(read('style.css').includes('.jhp-dialog-overlay'), 'dialog styles exist');
 assert.ok(read('style.css').includes('overscroll-behavior:none'), 'pull-to-refresh disabled');
+assert.ok(read('diet.html').includes('mealprep-card'), 'mealprep section exists');
+assert.ok(read('diet.js').includes('renderMealprep'), 'mealprep render exists');
+assert.ok(read('diet.html').includes('식단을 불러오는 중'), 'diet loading text exists');
