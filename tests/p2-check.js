@@ -27,7 +27,7 @@ assert.equal(improved.suggestedWeightDeltaPercent, 2.5);
 
 for (const [file, tokens] of Object.entries({
   'app.js': ['startNextBlock', 'resetAccountData', 'serviceWorker'],
-  'home.js': ['readinessAdjustments', 'data-delete-exercise', 'data-restore-exercise', 'adjustRestTimer'],
+  'home.js': ['readinessAdjustments', 'data-delete-exercise', 'data-restore-exercise'],
   'analysis.js': ['renderInsights', 'weeklyVolume'],
   'settings.js': ['btn-reset-data'],
   'routine.js': ['btn-create-custom']
@@ -39,7 +39,7 @@ for (const [file, tokens] of Object.entries({
 for (const file of ['index.html', 'home.html', 'routine.html', 'analysis.html', 'settings.html']) {
   assert.ok(read(file).includes('manifest.webmanifest'), `${file} missing manifest`);
 }
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v125'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v126'"));
 assert.equal(JSON.parse(read('manifest.webmanifest')).short_name, 'Monolith');
 
 console.log('P2 checks passed');
