@@ -49,6 +49,8 @@
     salmon: { label: '연어', protein: 20 },
     pork: { label: '돼지고기', protein: 21 },
     beef: { label: '소고기', protein: 22 },
+    duck: { label: '오리고기', protein: 19 },
+    chickenThigh: { label: '닭다리살', protein: 20 },
   };
   const CARB_INGREDIENTS = {
     brownRice: { label: '현미밥', carbs: 28, shopLabel: '현미 (생)', shopRatio: 1 / 2.6 },

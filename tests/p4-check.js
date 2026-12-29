@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v108'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v109'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -94,3 +94,6 @@ assert.ok(read('diet.html').includes('btn-mealprep-ingredients'), 'mealprep ingr
 assert.ok(read('diet.js').includes('mealprepIngredients'), 'mealprep ingredient selection saved');
 assert.ok(read('diet.js').includes('PROTEIN_INGREDIENTS'), 'mealprep protein options exist');
 assert.ok(read('app.js').includes("'mealprepIngredients'"), 'mealprep ingredients sync to account');
+
+assert.ok(read('diet.js').includes('오리고기') && read('diet.js').includes('닭다리살'), 'duck and chicken thigh options exist');
+assert.ok(!read('diet.js').includes('새우'), 'shrimp must not be added');
