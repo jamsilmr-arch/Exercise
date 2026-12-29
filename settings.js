@@ -83,6 +83,7 @@
         frequency: $('#info-frequency').value ? Number($('#info-frequency').value) : null,
         strengthRatio
       });
+      window.JHP.saveRoutineSettings({ purpose: strengthRatio });
       window.JHP.closeBottomSheet('sheet-info');
       renderSettings();
       window.JHP.toast('나의 정보를 저장했어요.');

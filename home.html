@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 홈</title>
-  <link rel="stylesheet" href="style.css?v=104">
+  <link rel="stylesheet" href="style.css?v=105">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -23,9 +23,13 @@
     <header class="home-header">
       <div class="top-logo-area"><div class="logo font-pinyon">JHP</div></div>
       <h1 class="routine-main-title" id="home-routine-title">루틴을 불러오는 중</h1>
-      <div class="target-split-bar" id="home-ratio-wrap">
-        <div class="split-blocks" id="home-ratio-blocks" aria-hidden="true"></div>
-        <span class="target-split-text" id="home-ratio-text"></span>
+      <div class="home-purpose" id="home-ratio-wrap">
+        <div class="home-purpose-head">
+          <span class="home-purpose-title">운동 목적</span>
+          <span class="home-purpose-text" id="home-ratio-text"></span>
+        </div>
+        <input type="range" class="home-purpose-range" id="home-purpose-range" min="0" max="100" step="25" value="50" aria-label="운동 목적 스트렝스 근비대 비율">
+        <div class="home-purpose-labels" aria-hidden="true"><span>스트렝스</span><span>균형</span><span>근비대</span></div>
       </div>
     </header>
 
@@ -188,10 +192,10 @@
     </div>
   </div>
 
-<script src="firebase-init.js?v=104"></script>
-  <script src="data.js?v=104"></script>
-  <script src="coaching.js?v=104"></script>
-  <script src="app.js?v=104"></script>
-  <script src="home.js?v=104"></script>
+<script src="firebase-init.js?v=105"></script>
+  <script src="data.js?v=105"></script>
+  <script src="coaching.js?v=105"></script>
+  <script src="app.js?v=105"></script>
+  <script src="home.js?v=105"></script>
 </body>
 </html>
