@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v115'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v116'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -113,3 +113,7 @@ assert.ok(read('style.css').includes('.purpose-recommend-badge{display:inline-bl
 assert.ok(read('style.css').includes('.workout-header{position:sticky;top:0'), 'workout header sticky');
 assert.ok(read('style.css').includes('.complete-workout-btn{margin-top:auto}'), 'complete button pinned to bottom');
 assert.ok(read('style.css').includes('overflow-x:clip'), 'sticky-safe overflow');
+
+assert.ok(read('style.css').includes('.set-pill.warmup-pill{background:#F3EAD9;color:#1A1512}'), 'warmup pill cream');
+assert.ok(read('style.css').includes('.set-pill.main-pill{background:#FBE3E4;color:#C40812}'), 'main pill light red');
+assert.ok(!read('style.css').includes('#2f6fed') && !read('style.css').includes('#7c4dff'), 'no blue purple leftovers');
