@@ -43,17 +43,65 @@
   const mealprepDays = () => [3, 5, 7].includes(Number(window.JHP.readState('mealprepDays', 5)))
     ? Number(window.JHP.readState('mealprepDays', 5)) : 5;
   const round5 = (v) => Math.max(5, Math.round(v / 5) * 5);
+  // 재료별 영양 계수: 100g당 단백질/탄수화물 g (오트밀·파스타는 건조 기준)
+  const PROTEIN_INGREDIENTS = {
+    chicken: { label: '닭가슴살', protein: 23 },
+    salmon: { label: '연어', protein: 20 },
+    pork: { label: '돼지고기', protein: 21 },
+    beef: { label: '소고기', protein: 22 },
+  };
+  const CARB_INGREDIENTS = {
+    brownRice: { label: '현미밥', carbs: 28, shopLabel: '현미 (생)', shopRatio: 1 / 2.6 },
+    whiteRice: { label: '백미밥', carbs: 28, shopLabel: '백미 (생)', shopRatio: 1 / 2.6 },
+    sweetPotato: { label: '고구마', carbs: 20 },
+    potato: { label: '감자', carbs: 17 },
+    oatmeal: { label: '오트밀(건조)', carbs: 66 },
+    pasta: { label: '파스타(건조)', carbs: 72 },
+  };
+  const MEALPREP_SLOTS = [
+    { key: 'proteinMain', title: '아침·점심 단백질', options: PROTEIN_INGREDIENTS, fallback: 'chicken' },
+    { key: 'proteinDinner', title: '저녁 단백질', options: PROTEIN_INGREDIENTS, fallback: 'beef' },
+    { key: 'carbMain', title: '아침·점심 탄수화물', options: CARB_INGREDIENTS, fallback: 'brownRice' },
+    { key: 'carbDinner', title: '저녁 탄수화물', options: CARB_INGREDIENTS, fallback: 'sweetPotato' },
+  ];
+  function mealprepIngredients() {
+    const saved = window.JHP.readState('mealprepIngredients', {}) || {};
+    const selected = {};
+    MEALPREP_SLOTS.forEach((slot) => {
+      selected[slot.key] = slot.options[saved[slot.key]] ? saved[slot.key] : slot.fallback;
+    });
+    return selected;
+  }
   function mealprepPlan(goal) {
     const pRatio = goal.protein / MEALPREP_BASE.protein;
     const cRatio = goal.carbs / MEALPREP_BASE.carbs;
-    const day = {
-      chickenBreakfast: round5(100 * pRatio), riceBreakfast: round5(210 * cRatio),
+    const sel = mealprepIngredients();
+    const proteinMain = PROTEIN_INGREDIENTS[sel.proteinMain];
+    const proteinDinner = PROTEIN_INGREDIENTS[sel.proteinDinner];
+    const carbMain = CARB_INGREDIENTS[sel.carbMain];
+    const carbDinner = CARB_INGREDIENTS[sel.carbDinner];
+    // 기본 재료(닭가슴살 23·소고기 22·현미밥 28·고구마 20)와 같은 영양량이 되게 환산
+    return {
+      sel, proteinMain, proteinDinner, carbMain, carbDinner,
+      proteinBreakfast: round5(100 * pRatio * 23 / proteinMain.protein),
+      carbBreakfast: round5(210 * cRatio * 28 / carbMain.carbs),
       eggs: Math.max(1, Math.round(2 * pRatio)),
-      chickenLunch: round5(150 * pRatio), riceLunch: round5(300 * cRatio),
-      beef: round5(150 * pRatio), sweetPotato: round5(250 * cRatio),
+      proteinLunch: round5(150 * pRatio * 23 / proteinMain.protein),
+      carbLunch: round5(300 * cRatio * 28 / carbMain.carbs),
+      proteinDinnerGrams: round5(150 * pRatio * 22 / proteinDinner.protein),
+      carbDinnerGrams: round5(250 * cRatio * 20 / carbDinner.carbs),
       vegetables: 200,
     };
-    return day;
+  }
+  function renderMealprepIngredientGroups() {
+    const wrap = $('#mealprep-ingredient-groups');
+    if (!wrap) return;
+    const sel = mealprepIngredients();
+    wrap.innerHTML = MEALPREP_SLOTS.map((slot) => `
+      <h3 class="mealprep-subtitle">${slot.title}</h3>
+      <div class="mealprep-ingredient-chips" role="group" aria-label="${slot.title}">
+        ${Object.entries(slot.options).map(([value, item]) => `<button type="button" data-mealprep-slot="${slot.key}" data-mealprep-value="${value}" class="${sel[slot.key] === value ? 'active' : ''}">${item.label}</button>`).join('')}
+      </div>`).join('');
   }
   function renderMealprep(goal) {
     const badge = $('#mealprep-mode-badge');
@@ -66,19 +114,23 @@
       .map(([label, value]) => `<div class="mealprep-macro"><span>하루 ${label}</span><strong>${value}g</strong></div>`).join('');
     const d = mealprepPlan(goal);
     $('#mealprep-meals').innerHTML = [
-      ['아침', `닭가슴살 ${d.chickenBreakfast}g + 현미밥 ${d.riceBreakfast}g + 계란 ${d.eggs}개`],
-      ['점심', `닭가슴살 ${d.chickenLunch}g + 현미밥 ${d.riceLunch}g + 채소`],
-      ['저녁', `소고기 우둔 ${d.beef}g + 고구마 ${d.sweetPotato}g + 채소`],
+      ['아침', `${d.proteinMain.label} ${d.proteinBreakfast}g + ${d.carbMain.label} ${d.carbBreakfast}g + 계란 ${d.eggs}개`],
+      ['점심', `${d.proteinMain.label} ${d.proteinLunch}g + ${d.carbMain.label} ${d.carbLunch}g + 채소`],
+      ['저녁', `${d.proteinDinner.label} ${d.proteinDinnerGrams}g + ${d.carbDinner.label} ${d.carbDinnerGrams}g + 채소`],
     ].map(([label, text]) => `<div class="mealprep-meal"><strong>${label}</strong><span>${text}</span></div>`).join('');
     const kg = (grams) => grams >= 1000 ? `${(grams / 1000).toFixed(1)}kg` : `${grams}g`;
+    const shopMap = new Map();
+    const addShop = (label, grams) => shopMap.set(label, (shopMap.get(label) || 0) + grams);
+    addShop(d.proteinMain.label, (d.proteinBreakfast + d.proteinLunch) * days);
+    addShop(d.proteinDinner.label, d.proteinDinnerGrams * days);
+    addShop(d.carbMain.shopLabel || d.carbMain.label, Math.round((d.carbBreakfast + d.carbLunch) * days * (d.carbMain.shopRatio || 1)));
+    addShop(d.carbDinner.shopLabel || d.carbDinner.label, Math.round(d.carbDinnerGrams * days * (d.carbDinner.shopRatio || 1)));
     const shopping = [
-      ['닭가슴살', kg((d.chickenBreakfast + d.chickenLunch) * days)],
-      ['소고기 우둔', kg(d.beef * days)],
-      ['현미 (생)', kg(Math.round((d.riceBreakfast + d.riceLunch) * days / 2.6))],
-      ['고구마', kg(d.sweetPotato * days)],
+      ...[...shopMap.entries()].map(([label, grams]) => [label, kg(grams)]),
       ['계란', `${d.eggs * days}개`],
       ['채소', kg(d.vegetables * days)],
     ];
+    renderMealprepIngredientGroups();
     $('#mealprep-shopping').innerHTML = shopping
       .map(([label, value]) => `<div class="mealprep-shop-row"><span>${label}</span><strong>${value}</strong></div>`).join('');
   }
@@ -145,6 +197,17 @@
     document.querySelectorAll('[data-mealprep-days]').forEach((b) => b.addEventListener('click', () => {
       window.JHP.writeState('mealprepDays', Number(b.dataset.mealprepDays)); render();
     }));
+    $('#btn-mealprep-ingredients')?.addEventListener('click', () => {
+      renderMealprepIngredientGroups();
+      window.JHP.openBottomSheet('mealprep-sheet');
+    });
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-mealprep-slot]');
+      if (!chip) return;
+      const next = { ...mealprepIngredients(), [chip.dataset.mealprepSlot]: chip.dataset.mealprepValue };
+      window.JHP.writeState('mealprepIngredients', next);
+      render();
+    });
     $('#btn-mealprep-add')?.addEventListener('click', () => {
       const goal = targets();
       addMeal({ name: '밀프랩 하루', protein: goal.protein, carbs: goal.carbs, fat: goal.fat });
