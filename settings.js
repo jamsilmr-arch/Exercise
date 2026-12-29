@@ -97,8 +97,8 @@
 
 
     $('#btn-reset-data').addEventListener('click', async () => {
-      if (!confirm('계정에 저장된 운동 기록, 루틴, 설정을 모두 지울까요?')) return;
-      if (!confirm('정말 초기화할까요? 되돌릴 수 없습니다.')) return;
+      if (!await window.JHP.confirmDialog('데이터를 초기화할까요?', '계정에 저장된 운동 기록, 루틴, 설정을 모두 지웁니다.', '계속')) return;
+      if (!await window.JHP.confirmDialog('정말 초기화할까요?', '되돌릴 수 없습니다.', '초기화')) return;
       try {
         await window.JHP.resetAccountData();
         location.replace('index.html');
@@ -109,6 +109,7 @@
 
     $('#btn-logout').addEventListener('click', async () => {
       if (!window.auth?.currentUser) { location.replace('index.html'); return; }
+      if (!await window.JHP.confirmDialog('로그아웃할까요?', '기록은 계정에 저장되어 있어 다시 로그인하면 이어서 볼 수 있어요.', '로그아웃')) return;
       await window.JHP.flushCloudSave();
       await window.auth.signOut();
       location.replace('index.html');

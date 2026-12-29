@@ -519,6 +519,72 @@
     toast.timer = setTimeout(() => element.classList.remove('show'), 2600);
   }
 
+  // 승인 샘플 카드형 팝업: 모든 확인/경고/입력 팝업이 이 디자인을 쓴다.
+  function showDialog({ title, message = '', confirmText = '확인', cancelText = null, inputValue = null, inputPlaceholder = '' }) {
+    return new Promise((resolve) => {
+      document.querySelector('.jhp-dialog-overlay')?.remove();
+      const overlay = document.createElement('div');
+      overlay.className = 'jhp-dialog-overlay';
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.setAttribute('aria-modal', 'true');
+      const card = document.createElement('div');
+      card.className = 'jhp-dialog-card';
+      const heading = document.createElement('div');
+      heading.className = 'jhp-dialog-title';
+      heading.textContent = title;
+      card.appendChild(heading);
+      if (message) {
+        const body = document.createElement('div');
+        body.className = 'jhp-dialog-message';
+        body.textContent = message;
+        card.appendChild(body);
+      }
+      let input = null;
+      if (inputValue !== null) {
+        input = document.createElement('input');
+        input.className = 'jhp-dialog-input';
+        input.type = 'text';
+        input.value = inputValue;
+        input.placeholder = inputPlaceholder;
+        card.appendChild(input);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'jhp-dialog-actions';
+      const close = (value) => { overlay.remove(); resolve(value); };
+      if (cancelText) {
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'jhp-dialog-cancel';
+        cancel.textContent = cancelText;
+        cancel.addEventListener('click', () => close(input ? null : false));
+        actions.appendChild(cancel);
+      }
+      const confirm = document.createElement('button');
+      confirm.type = 'button';
+      confirm.className = 'jhp-dialog-confirm';
+      confirm.textContent = confirmText;
+      confirm.addEventListener('click', () => close(input ? input.value : true));
+      actions.appendChild(confirm);
+      card.appendChild(actions);
+      overlay.appendChild(card);
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) close(input ? null : false);
+      });
+      document.body.appendChild(overlay);
+      (input || confirm).focus();
+      if (input) input.select();
+    });
+  }
+  function confirmDialog(title, message, confirmText = '확인') {
+    return showDialog({ title, message, confirmText, cancelText: '취소' });
+  }
+  function alertDialog(title, message = '') {
+    return showDialog({ title, message, confirmText: '확인' });
+  }
+  function promptDialog(title, value = '') {
+    return showDialog({ title, confirmText: '저장', cancelText: '취소', inputValue: value });
+  }
+
   function switchView(viewId) {
     $$('.view-container').forEach((view) => {
       view.classList.remove('active');
@@ -553,7 +619,7 @@
 
   /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
      APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
-  const APP_VERSION = 92;
+  const APP_VERSION = 93;
   const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
   let pendingUpdateVersion = null;
   let updateRetryTimer = null;
@@ -573,7 +639,7 @@
     if (document.visibilityState !== 'visible') return false;
     const active = document.activeElement;
     if (active && (active.matches?.('input, textarea, select') || active.isContentEditable)) return false;
-    if ($('.bottom-sheet.active')) return false;
+    if ($('.bottom-sheet.active') || $('.jhp-dialog-overlay')) return false;
     // 운동 진행·온보딩·루틴 편집 화면에서는 적용을 미룬다.
     const unsafeViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-feedback', 'view-editor'];
     if (unsafeViews.some((id) => document.getElementById(id)?.classList.contains('active'))) return false;
@@ -748,7 +814,7 @@
     getProgress, saveProgress, getPlanState, plannedExercisesForDay,
     getProfile, saveProfile, getSettings, saveSettings,
     getSessions, saveSessions, saveSession, syncFromCloud, backupUserPatch,
-    toast, switchView, openBottomSheet, closeBottomSheet,
+    toast, switchView, openBottomSheet, closeBottomSheet, confirmDialog, alertDialog, promptDialog,
     APP_VERSION, fetchLatestVersion, applyAppUpdate, isUpdateSafe, autoCheckForUpdate
   };
   window.switchView = switchView;
