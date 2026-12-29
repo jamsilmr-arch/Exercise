@@ -1514,3 +1514,11 @@ body.sheet-open{overflow:hidden}
 .rd-desc{margin-bottom:16px}
 .rd-notice-box{box-sizing:border-box;width:calc(100% - 32px);max-width:568px;margin:0 auto 24px;background:#F3EAD9;border:1px solid #E8DCC8;border-radius:12px;padding:14px 16px;font-size:.85rem;color:#5c5347;line-height:1.6;word-break:keep-all}
 @media (min-width:601px){.rd-notice-box{width:calc(100% - 40px)}}
+
+/* 설정 상단 여백: 다른 탭과 동일하게 헤더는 맨 위, 본문 시작 20px */
+#view-settings{padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+.profile-section{padding:20px 20px 24px}
+@media (max-width:600px){
+  #view-settings{padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+  .profile-section{padding:20px 16px 22px}
+}
