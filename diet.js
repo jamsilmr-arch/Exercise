@@ -37,9 +37,56 @@
       protein: t.protein + num(m.protein), carbs: t.carbs + num(m.carbs), fat: t.fat + num(m.fat),
     }), { protein: 0, carbs: 0, fat: 0 });
   }
+
+  // 밀프랩: 기준 목표(단백질 140g·탄수화물 380g) 대비 비율로 재료 그램수 조정
+  const MEALPREP_BASE = { protein: 140, carbs: 380 };
+  const mealprepDays = () => [3, 5, 7].includes(Number(window.JHP.readState('mealprepDays', 5)))
+    ? Number(window.JHP.readState('mealprepDays', 5)) : 5;
+  const round5 = (v) => Math.max(5, Math.round(v / 5) * 5);
+  function mealprepPlan(goal) {
+    const pRatio = goal.protein / MEALPREP_BASE.protein;
+    const cRatio = goal.carbs / MEALPREP_BASE.carbs;
+    const day = {
+      chickenBreakfast: round5(100 * pRatio), riceBreakfast: round5(210 * cRatio),
+      eggs: Math.max(1, Math.round(2 * pRatio)),
+      chickenLunch: round5(150 * pRatio), riceLunch: round5(300 * cRatio),
+      beef: round5(150 * pRatio), sweetPotato: round5(250 * cRatio),
+      vegetables: 200,
+    };
+    return day;
+  }
+  function renderMealprep(goal) {
+    const badge = $('#mealprep-mode-badge');
+    if (!badge) return;
+    badge.textContent = MODES[mode()].label;
+    const days = mealprepDays();
+    document.querySelectorAll('[data-mealprep-days]').forEach((b) =>
+      b.classList.toggle('active', Number(b.dataset.mealprepDays) === days));
+    $('#mealprep-macros').innerHTML = [['단백질', goal.protein], ['탄수화물', goal.carbs], ['지방', goal.fat]]
+      .map(([label, value]) => `<div class="mealprep-macro"><span>하루 ${label}</span><strong>${value}g</strong></div>`).join('');
+    const d = mealprepPlan(goal);
+    $('#mealprep-meals').innerHTML = [
+      ['아침', `닭가슴살 ${d.chickenBreakfast}g + 현미밥 ${d.riceBreakfast}g + 계란 ${d.eggs}개`],
+      ['점심', `닭가슴살 ${d.chickenLunch}g + 현미밥 ${d.riceLunch}g + 채소`],
+      ['저녁', `소고기 우둔 ${d.beef}g + 고구마 ${d.sweetPotato}g + 채소`],
+    ].map(([label, text]) => `<div class="mealprep-meal"><strong>${label}</strong><span>${text}</span></div>`).join('');
+    const kg = (grams) => grams >= 1000 ? `${(grams / 1000).toFixed(1)}kg` : `${grams}g`;
+    const shopping = [
+      ['닭가슴살', kg((d.chickenBreakfast + d.chickenLunch) * days)],
+      ['소고기 우둔', kg(d.beef * days)],
+      ['현미 (생)', kg(Math.round((d.riceBreakfast + d.riceLunch) * days / 2.6))],
+      ['고구마', kg(d.sweetPotato * days)],
+      ['계란', `${d.eggs * days}개`],
+      ['채소', kg(d.vegetables * days)],
+    ];
+    $('#mealprep-shopping').innerHTML = shopping
+      .map(([label, value]) => `<div class="mealprep-shop-row"><span>${label}</span><strong>${value}</strong></div>`).join('');
+  }
   function render() {
     const todayMeals = meals().filter((m) => m.dateKey === window.JHP.todayKey());
     const t = totals(todayMeals); const goal = targets();
+    $('#diet-main')?.classList.toggle('diet-loading', !dietDataLoaded);
+    renderMealprep(goal);
     [['protein','단백질'],['carbs','탄수화물'],['fat','지방']].forEach(([key]) => {
       const remain = Math.round(goal[key] - t[key]);
       $(`#diet-remain-${key}`).textContent = remain >= 0 ? `${remain}g 남음` : `${Math.abs(remain)}g 초과`;
@@ -99,6 +146,14 @@
       ['diet-name','diet-input-protein','diet-input-carbs','diet-input-fat']
         .forEach((id) => { document.getElementById(id).value = ''; });
       render(); window.JHP.toast('식단을 기록했어요');
+    });
+    document.querySelectorAll('[data-mealprep-days]').forEach((b) => b.addEventListener('click', () => {
+      window.JHP.writeState('mealprepDays', Number(b.dataset.mealprepDays)); render();
+    }));
+    $('#btn-mealprep-add')?.addEventListener('click', () => {
+      const goal = targets();
+      addMeal({ name: '밀프랩 하루', protein: goal.protein, carbs: goal.carbs, fat: goal.fat });
+      window.JHP.toast('오늘 식단에 밀프랩 하루분을 추가했어요');
     });
     document.addEventListener('click', (e) => {
       const del = e.target.closest('[data-diet-delete]');

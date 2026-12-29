@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 식단</title>
-  <link rel="stylesheet" href="style.css?v=93">
+  <link rel="stylesheet" href="style.css?v=94">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -20,7 +20,8 @@
 <body data-nav="diet">
   <div class="view-container active" id="view-diet">
     <header class="top-nav-bar center-logo"><div class="logo font-pinyon">JHP</div></header>
-    <main class="content-area" style="padding:20px;">
+    <main class="content-area diet-loading" id="diet-main" style="padding:20px;">
+      <p class="diet-loading-text" id="diet-loading">식단을 불러오는 중</p>
       <section class="diet-card" aria-label="오늘 식단">
           <div class="diet-head"><strong>오늘 식단</strong><span><button id="btn-diet-profile-open" class="secondary-btn" type="button" hidden>내 정보 입력하기</button> <button id="btn-diet-open" class="secondary-btn" type="button">기록하기</button></span></div>
           <div class="diet-mode-chips" role="group" aria-label="식단 방향">
@@ -35,6 +36,19 @@
           <div class="diet-bar"><span id="diet-fill-carbs"></span></div>
           <div class="diet-macro"><div><span>지방</span><strong id="diet-remain-fat">-</strong></div><small id="diet-target-fat"></small></div>
           <div class="diet-bar fat"><span id="diet-fill-fat"></span></div>
+      </section>
+      <section class="mealprep-card" aria-label="밀프랩">
+        <div class="mealprep-head"><strong>밀프랩</strong><span class="mealprep-badge" id="mealprep-mode-badge">린매스업</span></div>
+        <div class="mealprep-days" role="group" aria-label="밀프랩 기간">
+          <button type="button" data-mealprep-days="3">3일분</button>
+          <button type="button" data-mealprep-days="5">5일분</button>
+          <button type="button" data-mealprep-days="7">7일분</button>
+        </div>
+        <div class="mealprep-macros" id="mealprep-macros"></div>
+        <div id="mealprep-meals"></div>
+        <h3 class="mealprep-subtitle">장보기 목록</h3>
+        <div id="mealprep-shopping"></div>
+        <button id="btn-mealprep-add" class="primary-btn full-btn" type="button">오늘 식단에 추가</button>
       </section>
     </main>
   </div>
@@ -73,10 +87,10 @@
       <div id="diet-list"></div>
     </div>
   </div>
-    <script src="firebase-init.js?v=93"></script>
-  <script src="data.js?v=93"></script>
-  <script src="coaching.js?v=93"></script>
-  <script src="app.js?v=93"></script>
-  <script src="diet.js?v=93"></script>
+    <script src="firebase-init.js?v=94"></script>
+  <script src="data.js?v=94"></script>
+  <script src="coaching.js?v=94"></script>
+  <script src="app.js?v=94"></script>
+  <script src="diet.js?v=94"></script>
 </body>
 </html>

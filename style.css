@@ -1459,3 +1459,28 @@ input[type=range].cond-slider { background: #F3EAD9; }
 /* 풀다운 새로고침 비활성화 (바텀시트 내부 스크롤은 유지) */
 html,body{overscroll-behavior:none}
 .bottom-sheet,.sheet-panel,.full-bottom-sheet,.jhp-dialog-overlay{overscroll-behavior:contain}
+
+/* 밀프랩 */
+.mealprep-card{margin-top:16px;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:16px;padding:20px 16px}
+.mealprep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mealprep-head strong{font-size:17px;color:#1A1512}
+.mealprep-badge{background:#FBE3E4;color:#C40812;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px}
+.mealprep-days{display:flex;gap:8px;margin-bottom:14px}
+.mealprep-days button{flex:1;padding:11px;border-radius:12px;border:1px solid #E8DCC8;background:#F3EAD9;color:#1A1512;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.mealprep-days button.active{background:#E50914;border-color:#E50914;color:#fff}
+.mealprep-macros{display:flex;gap:8px;margin-bottom:14px}
+.mealprep-macro{flex:1;background:#FAF5EC;border:1px solid #E8DCC8;border-radius:12px;padding:12px 6px;text-align:center}
+.mealprep-macro span{display:block;color:#6E6152;font-size:12px;margin-bottom:4px}
+.mealprep-macro strong{color:#1A1512;font-size:16px}
+.mealprep-meal{display:flex;gap:12px;padding:10px 0;border-top:1px solid #E8DCC8}
+.mealprep-meal strong{color:#C40812;min-width:38px}
+.mealprep-meal span{color:#1A1512;font-size:14px;line-height:1.5}
+.mealprep-subtitle{margin:16px 0 8px;font-size:15px;color:#1A1512}
+.mealprep-shop-row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #E8DCC8;font-size:14px;color:#1A1512}
+.mealprep-shop-row strong{color:#1A1512}
+#btn-mealprep-add{margin-top:16px}
+
+/* 식단 로딩 표시 (다른 탭의 '불러오는 중'과 동일 방식) */
+.diet-loading-text{display:none;color:#6E6152;font-weight:700;font-size:15px;padding:24px 4px}
+.diet-loading .diet-loading-text{display:block}
+.diet-loading .diet-card,.diet-loading .mealprep-card{display:none}
