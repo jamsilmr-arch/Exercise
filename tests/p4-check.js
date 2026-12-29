@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v125'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v126'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -165,3 +165,12 @@ for (const gone of ['workout-timer','exercise-timer','btn-timer-toggle','btn-tim
 assert.ok(!read('style.css').includes('.workout-timer'), 'header timer style removed');
 assert.ok(read('home.html').includes('rest-banner'), 'rest timer banner kept');
 assert.ok(read('settings.html').includes('휴식 타이머는 어떻게 동작하나요?'), 'rest timer FAQ kept');
+
+assert.ok(read('home.html').includes('남은 휴식 시간'));
+assert.ok(read('home.html').includes('휴식완료'));
+assert.ok(!read('home.html').includes('휴식 중'));
+assert.ok(!read('home.html').includes('건너뛰기'));
+assert.ok(!read('home.js').includes('data-rest-adjust'));
+assert.ok(!read('home.html').includes('30초'));
+assert.ok(read('home.js').includes("view: 'workout'"));
+assert.ok(read('home.js').includes('rememberWorkoutView'));

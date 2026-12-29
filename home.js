@@ -10,7 +10,13 @@
     try {
       const exercise = draft?.exercises?.[currentExerciseIndex];
       if (!draft || !exercise) return;
-      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, index: currentExerciseIndex, name: exercise.name }));
+      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, view: 'exercise', index: currentExerciseIndex, name: exercise.name }));
+    } catch { /* 저장 실패 시 무시 */ }
+  }
+  function rememberWorkoutView() {
+    try {
+      if (!draft) return;
+      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, view: 'workout' }));
     } catch { /* 저장 실패 시 무시 */ }
   }
   function clearExerciseView() {
@@ -20,6 +26,12 @@
     try {
       const saved = JSON.parse(localStorage.getItem(CURRENT_EXERCISE_KEY) || 'null');
       if (!saved || !draft || saved.draftId !== draft.id) return false;
+      if (saved.view === 'workout') {
+        renderWorkoutList();
+        window.JHP.switchView('view-workout');
+        requestWakeLock();
+        return true;
+      }
       let index = Number(saved.index);
       if (!draft.exercises[index] || draft.exercises[index].name !== saved.name) {
         index = draft.exercises.findIndex((item) => item.name === saved.name);
@@ -330,6 +342,7 @@
       selectedPain = [...(draft.soreness || [])];
       if (!draft.runningSince) { draft.runningSince = Date.now(); saveDraft(); }
       renderWorkoutList();
+      rememberWorkoutView();
       window.JHP.switchView('view-workout');
       requestWakeLock();
       return;
@@ -349,6 +362,7 @@
     if (!draft.runningSince) draft.runningSince = Date.now();
     saveDraft();
     renderWorkoutList();
+    rememberWorkoutView();
     window.JHP.switchView('view-workout');
     requestWakeLock();
   }
@@ -505,8 +519,7 @@
         </div>
       </section>
       <div class="rest-card" id="exercise-rest-banner">
-        <div class="rest-card-head"><strong>${escapeHtml(exercise.name)}</strong>
-          <span><button type="button" data-rest-adjust="-30">−30초</button><button type="button" data-rest-adjust="30">+30초</button></span></div>
+        <div class="rest-card-head"><strong>${escapeHtml(exercise.name)}</strong></div>
         <small>권장 휴식 시간 ${formatTime(recommendedRestSeconds(exercise))}</small>
         <div class="rest-card-main"><strong id="exercise-rest-countdown">${restEndsAt ? '' : formatTime(recommendedRestSeconds(exercise))}</strong>
           <span><button type="button" id="btn-rest-pause" aria-label="휴식 일시정지">Ⅱ</button>
@@ -553,10 +566,6 @@
       saveDraft();
       renderExerciseDetail();
     }));
-    $$('#exercise-render-area [data-rest-adjust]').forEach((button) => button.addEventListener('click', () => {
-      exercise.restSeconds = Math.max(30, recommendedRestSeconds(exercise) + Number(button.dataset.restAdjust));
-      saveDraft(); renderExerciseDetail();
-    }));
     $('#btn-rest-pause')?.addEventListener('click', () => {
       if (restEndsAt) { restPausedRemain = Math.max(0, restEndsAt - Date.now()); restEndsAt = null; clearInterval(restInterval); }
       else if (restPausedRemain) { restEndsAt = Date.now() + restPausedRemain; restPausedRemain = null; restInterval = setInterval(updateRestText, 500); updateRestText(); }
@@ -572,7 +581,7 @@
         if (!await confirmDeleteExercise(exercise.name)) return;
         const [removed] = draft.exercises.splice(currentExerciseIndex, 1);
         draft.deletedExercises = [...(draft.deletedExercises || []), removed];
-          clearExerciseView(); saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout', { replace: true });
+          saveDraft(); renderWorkoutList(); rememberWorkoutView(); window.JHP.switchView('view-workout', { replace: true });
       }
     }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
@@ -775,11 +784,6 @@
     restInterval = setInterval(updateRestText, 500);
   }
 
-  function adjustRestTimer(seconds) {
-    if (!restEndsAt) return;
-    restEndsAt = Math.max(Date.now() + 1000, restEndsAt + seconds * 1000);
-    updateRestText();
-  }
 
   function stopRestTimer() {
     restEndsAt = null;
@@ -935,6 +939,7 @@
       window.JHP.closeBottomSheet('sheet-pain');
     });
     $('#btn-start-workout-list').addEventListener('click', startWorkout);
+    $('#btn-rest-skip')?.addEventListener('click', stopRestTimer);
     $('#btn-workout-back').addEventListener('click', async () => {
       if (await window.JHP.confirmDialog('홈으로 돌아갈까요?', '운동을 중단하고 홈으로 돌아갑니다. 입력한 기록은 이어서 할 수 있게 저장됩니다.', '돌아가기')) {
         pauseTimer();
@@ -946,8 +951,8 @@
       }
     });
     $('#btn-exercise-back').addEventListener('click', () => {
-      clearExerciseView();
       renderWorkoutList();
+      rememberWorkoutView();
       window.JHP.goBack('view-workout');
     });
 

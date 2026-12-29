@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 홈</title>
-  <link rel="stylesheet" href="style.css?v=125">
+  <link rel="stylesheet" href="style.css?v=126">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -109,10 +109,8 @@
     </header>
     <main class="content-area workout-content">
       <div class="rest-banner" id="rest-banner" hidden>
-        <span>휴식 중</span><strong id="rest-countdown">01:30</strong>
-        <button type="button" id="btn-rest-minus">-30초</button>
-        <button type="button" id="btn-rest-plus">+30초</button>
-        <button type="button" id="btn-rest-skip">건너뛰기</button>
+        <span style="color:#1A1512;font-weight:800;white-space:nowrap">남은 휴식 시간</span><strong id="rest-countdown">01:30</strong>
+        <button type="button" id="btn-rest-skip" class="rest-done-btn">휴식완료</button>
       </div>
       <div id="workout-render-area"></div>
       <button class="primary-btn complete-workout-btn" id="btn-complete-workout" type="button">운동 완료</button>
@@ -199,10 +197,10 @@
     </div>
   </div>
 
-<script src="firebase-init.js?v=125"></script>
-  <script src="data.js?v=125"></script>
-  <script src="coaching.js?v=125"></script>
-  <script src="app.js?v=125"></script>
-  <script src="home.js?v=125"></script>
+<script src="firebase-init.js?v=126"></script>
+  <script src="data.js?v=126"></script>
+  <script src="coaching.js?v=126"></script>
+  <script src="app.js?v=126"></script>
+  <script src="home.js?v=126"></script>
 </body>
 </html>
