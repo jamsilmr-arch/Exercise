@@ -1489,3 +1489,8 @@ body{overscroll-behavior-y:contain}
 html{overflow-y:auto}
 body{overflow-y:auto}
 body.sheet-open{overflow:hidden}
+
+/* 음식 이름 탄단지 검색 */
+.diet-name-row{display:flex;gap:8px;align-items:stretch}
+.diet-name-row .form-input{flex:1;min-width:0}
+.diet-search-btn{flex-shrink:0;padding:0 16px;border-radius:12px;border:1.5px solid #E50914;background:#FBE3E4;color:#C40812;font-weight:800;font-size:14px;cursor:pointer;min-height:44px;white-space:nowrap}

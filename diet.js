@@ -134,6 +134,11 @@
       window.JHP.saveProfile({ gender: $('#diet-gender').value, age, height, weight });
       render(); window.JHP.closeBottomSheet('diet-profile-sheet'); window.JHP.toast('필요한 영양소를 계산했어요. 수정은 설정에서 할 수 있어요');
     });
+    $('#diet-search')?.addEventListener('click', () => {
+      const name = $('#diet-name').value.trim();
+      if (!name) { window.JHP.toast('음식 이름을 먼저 입력해주세요'); $('#diet-name').focus(); return; }
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(name + ' 탄단지'), '_blank', 'noopener');
+    });
     $('#diet-add')?.addEventListener('click', () => {
       const meal = { name: $('#diet-name').value.trim() || '식사',
         protein: num($('#diet-input-protein').value), carbs: num($('#diet-input-carbs').value), fat: num($('#diet-input-fat').value) };
