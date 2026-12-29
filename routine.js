@@ -364,7 +364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   muscleSelect.innerHTML = window.JHP_MUSCLE_GROUPS.flatMap((group) => group.items)
     .map((muscle) => `<option value="${esc(muscle)}">${esc(muscle)}</option>`).join('');
   document.getElementById('btn-create-custom')?.addEventListener('click', () => openEditor());
-  document.getElementById('btn-editor-back').addEventListener('click', () => showRoutineView('view-list'));
+  document.getElementById('btn-editor-back').addEventListener('click', () => { if (location.hash === '#custom') history.back(); else showRoutineView('view-list'); });
   document.getElementById('editor-frequency').addEventListener('change', (event) => {
     const frequency = Number(event.target.value);
     const days = editorWorkoutDays();
@@ -577,12 +577,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('menu-routine-edit')?.addEventListener('click', () => {
     window.JHP.closeBottomSheet('sheet-routine-menu');
     renderRoutineEdit(); showRoutineView('view-routine-edit');
+    history.pushState({ view: 'routine-edit' }, '', '#routine-edit');
   });
   document.getElementById('menu-routine-delete')?.addEventListener('click', () => {
     window.JHP.closeBottomSheet('sheet-routine-menu'); deleteActiveRoutine();
   });
   document.getElementById('btn-routine-edit-back')?.addEventListener('click', () => {
     if (document.getElementById('routine-edit-header').textContent !== '루틴 수정') renderRoutineEdit();
+    else if (location.hash === '#routine-edit') history.back();
     else showRoutineView('view-list');
   });
 });

@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v119'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v120'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -135,3 +135,11 @@ assert.ok(read('home.js').includes('jhp-current-exercise'), 'current exercise pe
 assert.ok(read('home.js').includes('restoreExerciseView'), 'exercise view restored on refresh');
 assert.ok(read('style.css').includes('.superset-row:disabled'), 'superset disabled style');
 assert.ok(read('home.js').includes('원암|한팔|싱글'), 'unilateral superset ineligible');
+
+assert.ok(read('app.js').includes("window.addEventListener('popstate'"), 'back navigation popstate handler');
+assert.ok(read('app.js').includes('jhpSheet'), 'bottom sheet history state');
+assert.ok(read('app.js').includes('jhpDialog'), 'dialog history state');
+assert.ok(read('app.js').includes('function goBack'), 'goBack helper exists');
+assert.ok(read('home.js').includes("goBack('view-workout')"), 'exercise back uses history');
+assert.ok(read('home.js').includes('jhp:view-pop'), 'home re-renders on back navigation');
+assert.ok(read('routine.js').includes('#routine-edit'), 'routine edit history entry');
