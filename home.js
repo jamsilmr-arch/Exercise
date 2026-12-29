@@ -180,12 +180,15 @@
     $('#home-routine-title').textContent = routine.title;
 
     const profile = window.JHP.getProfile();
-    const strength = Number.isFinite(Number(profile.strengthRatio))
+    const rawStrength = Number.isFinite(Number(profile.strengthRatio))
       ? Number(profile.strengthRatio)
-      : Number(routine.strengthRatio ?? 25);
-    $('#home-ratio-text').textContent = `스트렝스 ${strength} : 근비대 ${100 - strength}`;
-    $('#home-ratio-blocks').innerHTML = [0, 1, 2, 3].map((index) =>
-      `<span class="s-block ${index < Math.round(strength / 25) ? 'cyan' : ''}"></span>`).join('');
+      : Number(window.JHP.getRoutineSettings().purpose ?? routine.strengthRatio ?? 50);
+    const strength = Math.min(100, Math.max(0, Math.round(rawStrength / 25) * 25));
+    $('#home-ratio-text').textContent = `스트렝스 ${strength} · 근비대 ${100 - strength}`;
+    const purposeRange = $('#home-purpose-range');
+    // 왼쪽이 스트렝스, 오른쪽이 근비대라 슬라이더 값은 근비대 비율(100 - 스트렝스)로 둔다.
+    purposeRange.value = String(100 - strength);
+    purposeRange.style.setProperty('--purpose-fill', `${100 - strength}%`);
 
     const exercises = window.JHP.plannedExercisesForDay(plan.today, plan.isDeload, routine.id);
     const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
@@ -884,6 +887,15 @@
 
 
   function bindEvents() {
+    $('#home-purpose-range').addEventListener('input', (event) => {
+      const hypertrophy = Number(event.target.value);
+      const strength = 100 - hypertrophy;
+      event.target.style.setProperty('--purpose-fill', `${hypertrophy}%`);
+      $('#home-ratio-text').textContent = `스트렝스 ${strength} · 근비대 ${hypertrophy}`;
+      // 루틴 수정 슬라이더와 같은 값(purpose=스트렝스 비율)을 공유하고 반복 횟수 범위에 즉시 반영한다.
+      window.JHP.saveRoutineSettings({ purpose: strength });
+      window.JHP.saveProfile({ strengthRatio: strength });
+    });
     $('#btn-go-condition').addEventListener('click', openCondition);
     $('#btn-preview').addEventListener('click', renderPreview);
     $('#btn-condition-back').addEventListener('click', () => window.JHP.switchView('view-home'));

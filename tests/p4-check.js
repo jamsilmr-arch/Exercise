@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v104'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v105'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -73,3 +73,8 @@ assert.ok(read('style.css').includes('.sheet-close { flex-shrink: 0; width: 36px
 assert.ok(read('home.html').includes('home-routine-change-btn'), 'home routine change button exists');
 assert.ok(read('home.html').includes(">루틴 변경</button>"), 'home routine change label exists');
 assert.ok(!read('home.html').includes('분석 보기'), 'analysis button must not be added');
+
+assert.ok(read('home.html').includes('home-purpose-range'), 'home purpose slider exists');
+assert.ok(read('home.html').includes('운동 목적'), 'home purpose title exists');
+assert.ok(read('home.js').includes('saveRoutineSettings({ purpose: strength })'), 'home slider shares purpose value');
+assert.ok(!read('home.html').includes('home-ratio-blocks'), 'old ratio blocks removed');
