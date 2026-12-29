@@ -1550,3 +1550,12 @@ html,body{overflow-x:clip}
   .set-row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 40px 52px!important;gap:5px}
   .set-delete{width:52px;min-width:52px}
 }
+
+/* 슈퍼세트 종목 선택 시트 */
+.superset-list{display:flex;flex-direction:column;gap:8px}
+.superset-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border:1px solid #E8DCC8;border-radius:14px;background:#FFFDF8;color:#1A1512;text-align:left;cursor:pointer;min-height:56px}
+.superset-row strong{display:block;font-size:15px}
+.superset-row small{display:block;margin-top:3px;color:#8A7D6B;font-size:12px}
+.superset-state{flex:none;padding:5px 10px;border-radius:999px;background:#FBE3E4;color:#C40812;font-size:12px;font-weight:800;white-space:nowrap}
+.superset-row:disabled{opacity:.45;cursor:not-allowed;background:#F3EAD9}
+.superset-row:disabled .superset-state{background:#E8DCC8;color:#8A7D6B}
