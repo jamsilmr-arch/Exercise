@@ -1525,3 +1525,10 @@ body.sheet-open{overflow:hidden}
 
 /* 운동 목적 추천 배지 (연한 레드) */
 .purpose-recommend-badge{display:inline-block;margin-left:8px;background:#FBE3E4;color:#C40812;font-size:11px;font-weight:800;line-height:1;padding:4px 8px;border-radius:999px;vertical-align:2px}
+
+/* 운동 목록·종목 상세: 헤더 상단 고정, 완료 버튼 하단 공백 제거 */
+html,body{overflow-x:clip}
+.workout-header{position:sticky;top:0;z-index:1000}
+#view-workout.active,#view-exercise.active{display:flex!important;flex-direction:column;min-height:100dvh}
+.workout-content{flex:1;display:flex;flex-direction:column;width:100%;padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+.complete-workout-btn{margin-top:auto}
