@@ -162,7 +162,7 @@
     const main = $('#home-main');
 
     if (!routine) {
-      $('#home-routine-title').textContent = homeDataLoaded ? 'Monolith' : '루틴을 불러오는 중';
+      $('#home-routine-title').textContent = homeDataLoaded ? '' : '루틴을 불러오는 중';
       $('#home-ratio-wrap').hidden = true;
       // 계정 데이터가 도착하기 전에는 빈 화면을 보여주지 않는다.
       empty.hidden = !homeDataLoaded;
