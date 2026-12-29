@@ -43,7 +43,7 @@
   const mealprepDays = () => [3, 5, 7].includes(Number(window.JHP.readState('mealprepDays', 5)))
     ? Number(window.JHP.readState('mealprepDays', 5)) : 5;
   const round5 = (v) => Math.max(5, Math.round(v / 5) * 5);
-  // 재료별 영양 계수: 100g당 단백질/탄수화물 g (오트밀·파스타는 건조 기준)
+  // 재료별 영양 계수: 100g당 단백질/탄수화물 g (파스타는 건조 기준)
   const PROTEIN_INGREDIENTS = {
     chicken: { label: '닭가슴살', protein: 23 },
     salmon: { label: '연어', protein: 20 },
@@ -54,11 +54,9 @@
   };
   const CARB_INGREDIENTS = {
     brownRice: { label: '현미밥', carbs: 28, shopLabel: '현미 (생)', shopRatio: 1 / 2.6 },
-    whiteRice: { label: '백미밥', carbs: 28, shopLabel: '백미 (생)', shopRatio: 1 / 2.6 },
     sweetPotato: { label: '고구마', carbs: 20 },
-    potato: { label: '감자', carbs: 17 },
-    oatmeal: { label: '오트밀(건조)', carbs: 66 },
     pasta: { label: '파스타(건조)', carbs: 72 },
+    friedRice: { label: '볶음밥', carbs: 26 },
   };
   const MEALPREP_SLOTS = [
     { key: 'proteinMain', title: '아침·점심 단백질', options: PROTEIN_INGREDIENTS, fallback: 'chicken' },
