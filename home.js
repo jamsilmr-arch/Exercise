@@ -5,6 +5,35 @@
   let plan = null;
   let draft = null;
   let currentExerciseIndex = 0;
+  const CURRENT_EXERCISE_KEY = 'jhp-current-exercise';
+  function rememberExerciseView() {
+    try {
+      const exercise = draft?.exercises?.[currentExerciseIndex];
+      if (!draft || !exercise) return;
+      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, index: currentExerciseIndex, name: exercise.name }));
+    } catch { /* 저장 실패 시 무시 */ }
+  }
+  function clearExerciseView() {
+    try { localStorage.removeItem(CURRENT_EXERCISE_KEY); } catch { /* 무시 */ }
+  }
+  function restoreExerciseView() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CURRENT_EXERCISE_KEY) || 'null');
+      if (!saved || !draft || saved.draftId !== draft.id) return false;
+      let index = Number(saved.index);
+      if (!draft.exercises[index] || draft.exercises[index].name !== saved.name) {
+        index = draft.exercises.findIndex((item) => item.name === saved.name);
+      }
+      if (index < 0 || !draft.exercises[index]) { clearExerciseView(); return false; }
+      currentExerciseIndex = index;
+      renderWorkoutList();
+      renderExerciseDetail();
+      window.JHP.switchView('view-exercise');
+      startTimerLoop();
+      requestWakeLock();
+      return true;
+    } catch { return false; }
+  }
   let selectedPain = [];
   let timerInterval = null;
   let restInterval = null;
@@ -435,10 +464,12 @@
     if (/레터럴 레이즈|컬|익스텐션|푸시다운|플라이|펙덱|페이스 풀|카프|슬라이스|크런치|싯업|리스트/.test(n)) return 60;
     return 90;
   }
-  function canSuperset(exercise) {
-    // 다음 종목이 있어야 묶을 수 있고, 고중량 복합관절은 슈퍼세트에서 제외
-    if (currentExerciseIndex >= draft.exercises.length - 1 && !exercise.supersetGroup) return false;
+  function isSupersetEligible(exercise) {
+    // 고중량 복합관절은 슈퍼세트에서 제외
     return !/스쿼트|데드리프트|벤치 프레스|바벨 로우/.test(exercise.name);
+  }
+  function canSuperset(exercise) {
+    return Boolean(exercise.supersetGroup) || isSupersetEligible(exercise);
   }
   function canDropSet(exercise) {
     // 핀/덤벨로 빠르게 무게를 줄일 수 있는 머신·케이블·덤벨 고립 종목만
@@ -447,6 +478,7 @@
   function renderExerciseDetail() {
     if (!draft) return;
     const exercise = normalizeSets(draft.exercises[currentExerciseIndex]);
+    rememberExerciseView();
     $('#exercise-day-title').textContent = draft.dayLabel;
     const warmupSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'warmup');
     const topSets = exercise.sets.map((set, index) => ({ set, index })).filter(({ set }) => set.type === 'top');
@@ -544,7 +576,7 @@
         if (!await confirmDeleteExercise(exercise.name)) return;
         const [removed] = draft.exercises.splice(currentExerciseIndex, 1);
         draft.deletedExercises = [...(draft.deletedExercises || []), removed];
-          saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout');
+          clearExerciseView(); saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout');
       }
     }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
@@ -621,21 +653,43 @@
     window.JHP.openBottomSheet('sheet-replace');
   }
 
+  function openSupersetSheet() {
+    const exercise = draft.exercises[currentExerciseIndex];
+    $('#superset-summary').textContent = `${exercise.name}와 묶을 종목을 선택하세요.`;
+    $('#superset-list').innerHTML = draft.exercises.map((item, index) => {
+      if (index === currentExerciseIndex) return '';
+      const alreadyGrouped = Boolean(item.supersetGroup);
+      const eligible = isSupersetEligible(item) && !alreadyGrouped;
+      const reason = alreadyGrouped ? '이미 슈퍼세트' : eligible ? '선택 가능' : '슈퍼세트 불가';
+      return `<button type="button" class="superset-row" data-superset-index="${index}" ${eligible ? '' : 'disabled aria-disabled="true"'}>
+        <span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.muscle)}</small></span>
+        <span class="superset-state">${reason}</span>
+      </button>`;
+    }).join('') || '<p class="set-empty">선택할 종목이 없습니다.</p>';
+    $$('#superset-list [data-superset-index]').forEach((button) => button.addEventListener('click', () => {
+      const partner = draft.exercises[Number(button.dataset.supersetIndex)];
+      if (!partner || partner.supersetGroup || !isSupersetEligible(partner)) return;
+      const group = `superset-${Date.now()}`;
+      exercise.supersetGroup = group;
+      partner.supersetGroup = group;
+      saveDraft();
+      window.JHP.closeBottomSheet('sheet-superset');
+      renderExerciseDetail();
+      window.JHP.toast(`${exercise.name}와 ${partner.name}를 슈퍼세트로 묶었어요.`);
+    }));
+    window.JHP.openBottomSheet('sheet-superset');
+  }
+
   function toggleSuperset() {
     const exercise = draft.exercises[currentExerciseIndex];
-    const next = draft.exercises[currentExerciseIndex + 1];
     if (exercise.supersetGroup) {
       const group = exercise.supersetGroup;
       draft.exercises.forEach((item) => { if (item.supersetGroup === group) item.supersetGroup = null; });
-    } else {
-      if (!next) { window.JHP.toast('다음 종목이 없어 슈퍼세트로 묶을 수 없어요.'); return; }
-      const group = `superset-${Date.now()}`;
-      exercise.supersetGroup = group;
-      next.supersetGroup = group;
-      window.JHP.toast(`${exercise.name}와 ${next.name}를 슈퍼세트로 묶었어요.`);
+      saveDraft();
+      renderExerciseDetail();
+      return;
     }
-    saveDraft();
-    renderExerciseDetail();
+    openSupersetSheet();
   }
 
   function addDropSet() {
@@ -783,6 +837,7 @@
 
   async function completeWorkout() {
     if (!draft) return;
+    clearExerciseView();
     const allSets = draft.exercises.flatMap((exercise) => exercise.sets);
     const doneSets = allSets.filter((set) => set.done);
     if (!doneSets.length) {
@@ -915,6 +970,7 @@
     $('#btn-workout-back').addEventListener('click', async () => {
       if (await window.JHP.confirmDialog('홈으로 돌아갈까요?', '운동을 중단하고 홈으로 돌아갑니다. 입력한 기록은 이어서 할 수 있게 저장됩니다.', '돌아가기')) {
         pauseTimer();
+        clearExerciseView();
         saveDraft();
         releaseWakeLock();
         renderHome();
@@ -922,6 +978,7 @@
       }
     });
     $('#btn-exercise-back').addEventListener('click', () => {
+      clearExerciseView();
       renderWorkoutList();
       window.JHP.switchView('view-workout');
     });
@@ -956,9 +1013,10 @@
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     renderHome();
+    restoreExerciseView();
     await window.JHP.authReady;
     homeDataLoaded = true;
     renderHome();
-    if (location.hash === '#condition' && routine) openCondition();
+    if (!restoreExerciseView() && location.hash === '#condition' && routine) openCondition();
   });
 })();

@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v118'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v119'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -126,3 +126,11 @@ assert.ok(read('style.css').includes('.set-delete{width:56px;min-width:56px;heig
 assert.ok(read('style.css').includes('background:#E50914;color:#fff;font-size:13px;font-weight:800;white-space:nowrap'), 'set delete red nowrap');
 assert.ok(read('style.css').includes('.set-row label span{white-space:nowrap}'), 'weight reps labels nowrap');
 assert.ok(read('style.css').includes('.set-rir{display:flex;align-items:center;justify-content:center;height:44px'), 'RIR vertically centered on input');
+
+assert.ok(read('home.html').includes('sheet-superset'), 'superset sheet exists');
+assert.ok(read('home.js').includes('openSupersetSheet'), 'superset partner selection exists');
+assert.ok(read('home.js').includes('isSupersetEligible'), 'superset eligibility check exists');
+assert.ok(read('home.js').includes("disabled aria-disabled"), 'ineligible superset partner disabled');
+assert.ok(read('home.js').includes('jhp-current-exercise'), 'current exercise persisted');
+assert.ok(read('home.js').includes('restoreExerciseView'), 'exercise view restored on refresh');
+assert.ok(read('style.css').includes('.superset-row:disabled'), 'superset disabled style');

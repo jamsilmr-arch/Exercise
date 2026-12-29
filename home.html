@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 홈</title>
-  <link rel="stylesheet" href="style.css?v=118">
+  <link rel="stylesheet" href="style.css?v=119">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -192,10 +192,21 @@
     </div>
   </div>
 
-<script src="firebase-init.js?v=118"></script>
-  <script src="data.js?v=118"></script>
-  <script src="coaching.js?v=118"></script>
-  <script src="app.js?v=118"></script>
-  <script src="home.js?v=118"></script>
+  <div class="bottom-sheet" id="sheet-superset" role="dialog" aria-modal="true" aria-labelledby="superset-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="superset-title">슈퍼세트 종목 선택</h2>
+        <button class="sheet-close" data-close-sheet="sheet-superset" type="button" aria-label="슈퍼세트 종목 선택 닫기">×</button>
+      </div>
+      <p class="sheet-summary" id="superset-summary"></p>
+      <div id="superset-list" class="superset-list"></div>
+    </div>
+  </div>
+
+<script src="firebase-init.js?v=119"></script>
+  <script src="data.js?v=119"></script>
+  <script src="coaching.js?v=119"></script>
+  <script src="app.js?v=119"></script>
+  <script src="home.js?v=119"></script>
 </body>
 </html>
