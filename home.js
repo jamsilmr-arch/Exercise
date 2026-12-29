@@ -30,13 +30,11 @@
       window.JHP.switchView('view-workout');
       renderExerciseDetail();
       window.JHP.switchView('view-exercise');
-      startTimerLoop();
       requestWakeLock();
       return true;
     } catch { return false; }
   }
   let selectedPain = [];
-  let timerInterval = null;
   let restInterval = null;
   let restEndsAt = null;
   let restPausedRemain = null;
@@ -333,7 +331,6 @@
       if (!draft.runningSince) { draft.runningSince = Date.now(); saveDraft(); }
       renderWorkoutList();
       window.JHP.switchView('view-workout');
-      startTimerLoop();
       requestWakeLock();
       return;
     }
@@ -353,7 +350,6 @@
     saveDraft();
     renderWorkoutList();
     window.JHP.switchView('view-workout');
-    startTimerLoop();
     requestWakeLock();
   }
 
@@ -426,7 +422,6 @@
       draft.exercises.push(restored);
       saveDraft(); renderWorkoutList();
     }));
-    updateTimerText();
   }
 
   function previousTopText(name) {
@@ -581,7 +576,6 @@
       }
     }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
-    updateTimerText();
     updateRestText();
   }
 
@@ -751,38 +745,11 @@
     }
   }
 
-  function updateTimerText() {
-    const text = formatTime(elapsedSeconds());
-    const workoutTimer = $('#workout-timer');
-    const exerciseTimer = $('#exercise-timer');
-    if (workoutTimer) workoutTimer.textContent = text;
-    if (exerciseTimer) exerciseTimer.textContent = text;
-    const toggle = $('#btn-timer-toggle');
-    if (toggle) {
-      toggle.textContent = draft?.runningSince ? 'Ⅱ' : '▶';
-      toggle.setAttribute('aria-label', draft?.runningSince ? '타이머 일시정지' : '타이머 재생');
-    }
-  }
-
-  function startTimerLoop() {
-    clearInterval(timerInterval);
-    updateTimerText();
-    timerInterval = setInterval(updateTimerText, 1000);
-  }
-
   function pauseTimer() {
     if (!draft?.runningSince) return;
     draft.elapsedBase = elapsedSeconds();
     draft.runningSince = null;
     saveDraft();
-    updateTimerText();
-  }
-
-  function resumeTimer() {
-    if (!draft || draft.runningSince) return;
-    draft.runningSince = Date.now();
-    saveDraft();
-    updateTimerText();
   }
 
   function updateRestText() {
@@ -982,23 +949,6 @@
       clearExerciseView();
       renderWorkoutList();
       window.JHP.goBack('view-workout');
-    });
-    $('#btn-timer-toggle').addEventListener('click', () => draft?.runningSince ? pauseTimer() : resumeTimer());
-    $('#btn-timer-reset').addEventListener('click', async () => {
-      if (!draft || !await window.JHP.confirmDialog('타이머를 초기화할까요?', '운동 타이머가 00:00부터 다시 시작됩니다.', '초기화')) return;
-      draft.elapsedBase = 0;
-      draft.runningSince = Date.now();
-      saveDraft();
-      updateTimerText();
-    });
-    $('#btn-rest-skip').addEventListener('click', stopRestTimer);
-    $('#btn-rest-minus')?.addEventListener('click', () => adjustRestTimer(-30));
-    $('#btn-rest-plus')?.addEventListener('click', () => adjustRestTimer(30));
-    $('#btn-complete-workout').addEventListener('click', completeWorkout);
-    $('#btn-summary-next').addEventListener('click', () => window.JHP.switchView('view-feedback'));
-    $('#btn-feedback-home').addEventListener('click', () => {
-      renderHome();
-      window.JHP.switchView('view-home', { replace: true });
     });
 
     document.addEventListener('jhp:view-pop', (event) => {
