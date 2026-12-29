@@ -119,24 +119,6 @@
     }));
   }
 
-  function renderBlock() {
-    const container = $('#analysis-block');
-    const routine = window.JHP.getActiveRoutine();
-    if (!container) return;
-    if (!routine) {
-      container.innerHTML = '<section class="analysis-card"><h2>블록 진행 상황</h2><p class="analysis-muted">선택한 루틴이 없습니다.</p></section>';
-      return;
-    }
-    const plan = window.JHP.getPlanState(routine);
-    const cycleWeeks = window.JHP.getRoutineSettings().cycleWeeks;
-    container.innerHTML = `
-      <section class="analysis-card">
-        <div class="analysis-card-head"><h2>블록 진행 상황</h2><strong>${cycleWeeks ? `${plan.percent}%` : `${plan.week}주차`}</strong></div>
-        <p class="analysis-muted">${escapeHtml(routine.title)} · ${plan.isDeload ? '디로딩 주' : `${plan.week}주차`} · 완료 ${plan.progress.completedSessions}${cycleWeeks ? `/${plan.totalPlanned}` : ''}회${cycleWeeks ? ` · 디로딩까지 ${plan.isDeload ? '진행 중' : `${Math.max(0, plan.totalPlanned - plan.completed)}회`}` : ' · 디로딩 없음'}</p>
-        <div class="analysis-progress"><span style="width:${cycleWeeks ? plan.percent : 0}%"></span></div>
-      </section>`;
-  }
-
   function exerciseHistory(sessions, name) {
     return sessions
       .map((session) => {
@@ -295,7 +277,6 @@
   function renderAll() {
     const sessions = filteredSessions();
     renderCalendar(window.JHP.getSessions());
-    renderBlock();
     renderDashboardChart(sessions);
     renderInsights(sessions);
   }
@@ -305,7 +286,6 @@
     renderAll();
     await window.JHP.authReady;
     renderAll();
-    if (location.hash === '#block') $('#analysis-block')?.scrollIntoView({ behavior: 'smooth' });
     const exerciseName = new URLSearchParams(location.search).get('exercise');
     if (exerciseName) window.openPerfDetail(exerciseName);
   });
