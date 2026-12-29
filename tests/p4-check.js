@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v121'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v122'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -147,3 +147,6 @@ assert.ok(read('routine.js').includes('#routine-edit'), 'routine edit history en
 assert.ok(!read('routine.html').includes('section-custom'), 'custom routine section removed');
 assert.ok(!read('routine.html').includes('custom-routine-list'), 'custom routine list removed');
 assert.ok(!read('routine.js').includes("getElementById('custom-routine-list')"), 'custom routine render removed');
+
+assert.ok(read('style.css').includes('.top-nav-bar{position:sticky;top:0'), 'routine/detail header sticky');
+assert.ok(!read('style.css').includes('.top-nav-bar.center-logo { justify-content: center; position: relative; }'), 'center-logo must not override sticky');

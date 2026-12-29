@@ -72,7 +72,7 @@ body {
    3. 상/하단 네비게이션 바 (Navigation)
    ========================================================================== */
 .top-nav-bar { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; position: sticky; top:0; background: var(--bg-dark); z-index: 10; border-bottom: 1px solid var(--border-color); width: 100%; max-width: 600px; margin: 0 auto;}
-.top-nav-bar.center-logo { justify-content: center; position: relative; }
+.top-nav-bar.center-logo { justify-content: center; }
 .top-nav-bar.center-logo .logo { font-size: 2.5rem; margin: 0 auto; }
 .tn-title { font-size: 1.1rem; font-weight: bold; }
 .icon-btn { background: transparent; border: none; color: #1A1512; font-size: 1.5rem; cursor: pointer; padding-right: 15px;}
@@ -1559,3 +1559,6 @@ html,body{overflow-x:clip}
 .superset-state{flex:none;padding:5px 10px;border-radius:999px;background:#FBE3E4;color:#C40812;font-size:12px;font-weight:800;white-space:nowrap}
 .superset-row:disabled{opacity:.45;cursor:not-allowed;background:#F3EAD9}
 .superset-row:disabled .superset-state{background:#E8DCC8;color:#8A7D6B}
+
+/* 루틴 선택·상세 등 모든 상단 헤더 스크롤 고정 */
+.top-nav-bar{position:sticky;top:0;z-index:1000;background:var(--bg-dark)}
