@@ -650,7 +650,6 @@ body.sheet-open { overflow: hidden; }
 
 .workout-header { gap: 8px; }
 .workout-header .tn-title { flex: 1; }
-.workout-timer { min-width: 52px; font-variant-numeric: tabular-nums; font-weight: 800; }
 .small-icon { padding: 6px; font-size: 1rem; }
 .workout-content { padding-top: 20px; }
 .rest-banner {

@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v124'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v125'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -156,3 +156,12 @@ assert.ok(!read('style.css').includes('.top-nav-bar.center-logo { justify-conten
 
 assert.ok(read('style.css').includes('.tw-stat-icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:#E50914;color:#fff}'), 'home stat icons red circle white (A안)');
 assert.ok(read('home.html').includes('M4 20V10M10 20V4M16 20v-8M22 20H2'), 'home sets bar chart icon');
+
+// 헤더 운동 시간 삭제: 표시·일시정지·초기화 버튼 없음, 휴식 타이머 유지
+for (const gone of ['workout-timer','exercise-timer','btn-timer-toggle','btn-timer-reset']) {
+  assert.ok(!read('home.html').includes(gone), `header timer removed: ${gone}`);
+  assert.ok(!read('home.js').includes(gone), `header timer code removed: ${gone}`);
+}
+assert.ok(!read('style.css').includes('.workout-timer'), 'header timer style removed');
+assert.ok(read('home.html').includes('rest-banner'), 'rest timer banner kept');
+assert.ok(read('settings.html').includes('휴식 타이머는 어떻게 동작하나요?'), 'rest timer FAQ kept');
