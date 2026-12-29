@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 설정</title>
-  <link rel="stylesheet" href="style.css?v=97">
+  <link rel="stylesheet" href="style.css?v=98">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -32,6 +32,18 @@
           <span class="st-left">나의 정보</span>
           <span class="st-right"><span id="my-info-summary"></span><span class="st-arrow">›</span></span>
         </button>
+      </div>
+
+      <div class="st-card">
+        <div class="st-item" style="cursor:default">
+          <span class="st-left">식단 방향<span class="st-desc">식단 목표와 밀프랩 구성에 반영돼요</span></span>
+        </div>
+        <div class="diet-mode-chips" style="margin:0 16px 16px" role="group" aria-label="식단 방향">
+          <button type="button" data-setting-diet-mode="diet">다이어트</button>
+          <button type="button" data-setting-diet-mode="maintain">현재 체중 유지</button>
+          <button type="button" data-setting-diet-mode="lean">린매스업</button>
+          <button type="button" data-setting-diet-mode="bulk">벌크업</button>
+        </div>
       </div>
 
       <div class="st-card">
@@ -91,7 +103,7 @@
       <details class="faq-item"><summary>분석에서는 무엇을 볼 수 있나요?</summary><p>운동 캘린더, 블록 진행 상황, 최근 4주 볼륨·한계 세트(상체/하체 구분), 체중·골격근 변화, 운동별 퍼포먼스 변화를 확인할 수 있습니다.</p></details>
       <details class="faq-item"><summary>인바디 분석은 어떻게 사용하나요?</summary><p>인바디 앱 상세 화면에서 돋보기 버튼으로 저장한 이미지를 분석 화면에 업로드하고 분석하기를 누르세요. 값을 확인·수정한 뒤 저장하면 체중 변화와 나의 정보에 반영됩니다. 이미지는 기기 안에서만 처리돼요.</p></details>
       <h3 class="faq-group">식단</h3>
-      <details class="faq-item"><summary>식단 목표는 어떻게 계산되나요?</summary><p>성별·나이·키·몸무게·주당 운동 횟수로 계산한 뒤 방향(다이어트/현재 체중 유지/린매스업/벌크업)에 따라 단백질·탄수화물·지방 목표를 정합니다. 체지방률 기준 추천 방향에 [추천]이 표시돼요.</p></details>
+      <details class="faq-item"><summary>식단 목표는 어떻게 계산되나요?</summary><p>성별·나이·키·몸무게·주당 운동 횟수로 계산한 뒤 설정의 식단 방향(다이어트/현재 체중 유지/린매스업/벌크업)에 따라 단백질·탄수화물·지방 목표를 정합니다. 체지방률 기준 추천 방향에 [추천]이 표시돼요.</p></details>
       <details class="faq-item"><summary>먹은 음식은 어떻게 입력하나요?</summary><p>식단 화면에서 기록하기를 눌러 단백질·탄수화물·지방 그램수를 입력하면 남은 양이 바로 계산됩니다. 자주 먹는 음식은 즐겨찾기로 한 번에 추가할 수 있어요.</p></details>
       <h3 class="faq-group">설정과 계정</h3>
       <details class="faq-item"><summary>내 정보를 바꾸려면 어디서 하나요?</summary><p>설정의 나의 정보에서 체중·나이·키·성별·체지방·주당 횟수·스트렝스 비율을 수정합니다. 설문 다시 하기로 경력·기구 환경·불균형·강조 부위도 바꿀 수 있어요.</p></details>
@@ -136,10 +148,10 @@
     </div>
   </div>
 
-  <script src="firebase-init.js?v=97"></script>
-  <script src="data.js?v=97"></script>
-  <script src="coaching.js?v=97"></script>
-  <script src="app.js?v=97"></script>
-  <script src="settings.js?v=97"></script>
+  <script src="firebase-init.js?v=98"></script>
+  <script src="data.js?v=98"></script>
+  <script src="coaching.js?v=98"></script>
+  <script src="app.js?v=98"></script>
+  <script src="settings.js?v=98"></script>
 </body>
 </html>

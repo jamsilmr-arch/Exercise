@@ -24,6 +24,16 @@
     const toggle = $('#toggle-rest');
     toggle.classList.toggle('active', Boolean(settings.restNotification));
     $('#btn-rest-notification').setAttribute('aria-pressed', settings.restNotification ? 'true' : 'false');
+
+    const DIET_LABELS = { diet: '다이어트', maintain: '현재 체중 유지', lean: '린매스업', bulk: '벌크업' };
+    const dietMode = DIET_LABELS[window.JHP.readState('dietMode', 'lean')] ? window.JHP.readState('dietMode', 'lean') : 'lean';
+    const bodyFat = Number(profile.bodyFat) || 0;
+    const recommended = bodyFat >= 20 ? 'diet' : bodyFat && bodyFat < 12 ? 'bulk' : 'lean';
+    document.querySelectorAll('[data-setting-diet-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.settingDietMode === dietMode);
+      b.textContent = b.dataset.settingDietMode === recommended
+        ? `${DIET_LABELS[b.dataset.settingDietMode]} [추천]` : DIET_LABELS[b.dataset.settingDietMode];
+    });
   }
 
   function fillInfoForm() {
@@ -77,6 +87,12 @@
       renderSettings();
       window.JHP.toast('나의 정보를 저장했어요.');
     });
+
+    document.querySelectorAll('[data-setting-diet-mode]').forEach((b) => b.addEventListener('click', () => {
+      window.JHP.writeState('dietMode', b.dataset.settingDietMode);
+      renderSettings();
+      window.JHP.toast('식단 방향을 바꿨어요. 식단 목표에 반영됩니다.');
+    }));
 
     $('#btn-info-edit-wizard').addEventListener('click', () => {
       location.href = 'index.html?edit=true';

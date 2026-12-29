@@ -93,13 +93,6 @@
       $(`#diet-target-${key}`).textContent = `목표 ${goal[key]}g · 섭취 ${Math.round(t[key])}g`;
       $(`#diet-fill-${key}`).style.width = Math.min(100, goal[key] ? t[key] / goal[key] * 100 : 0) + '%';
     });
-    const bodyFat = num(window.JHP.getProfile().bodyFat);
-    const recommendedMode = bodyFat >= 20 ? 'diet' : bodyFat && bodyFat < 12 ? 'bulk' : 'lean';
-    document.querySelectorAll('[data-diet-mode]').forEach((b) => {
-      b.classList.toggle('active', dietDataLoaded && b.dataset.dietMode === mode());
-      const base = MODES[b.dataset.dietMode].label;
-      b.textContent = dietDataLoaded && b.dataset.dietMode === recommendedMode ? `${base} [추천]` : base;
-    });
     const p = window.JHP.getProfile();
     const profileComplete = Boolean(p.gender && num(p.age) && num(p.height) && num(p.weight));
     const profileBtn = $('#btn-diet-profile-open');
@@ -125,9 +118,6 @@
   function bind() {
     $('#btn-diet-open')?.addEventListener('click', () => { window.JHP.openBottomSheet('diet-sheet'); render(); });
     $('#btn-diet-profile-open')?.addEventListener('click', () => { window.JHP.openBottomSheet('diet-profile-sheet'); render(); });
-    document.querySelectorAll('[data-diet-mode]').forEach((b) => b.addEventListener('click', () => {
-      window.JHP.writeState('dietMode', b.dataset.dietMode); render();
-    }));
     $('#diet-profile-save')?.addEventListener('click', () => {
       const weight = num($('#diet-weight').value), height = num($('#diet-height').value), age = num($('#diet-age').value);
       if (!weight || !height || !age) { window.JHP.toast('성별·나이·키·몸무게를 모두 입력해주세요'); return; }
