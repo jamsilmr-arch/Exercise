@@ -172,3 +172,5 @@ assert.ok(!read('home.html').includes('휴식 중'));
 assert.ok(!read('home.html').includes('건너뛰기'));
 assert.ok(!read('home.js').includes('data-rest-adjust'));
 assert.ok(!read('home.html').includes('30초'));
+assert.ok(read('home.js').includes("view: 'workout'"));
+assert.ok(read('home.js').includes('rememberWorkoutView'));

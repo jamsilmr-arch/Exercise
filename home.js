@@ -10,7 +10,13 @@
     try {
       const exercise = draft?.exercises?.[currentExerciseIndex];
       if (!draft || !exercise) return;
-      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, index: currentExerciseIndex, name: exercise.name }));
+      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, view: 'exercise', index: currentExerciseIndex, name: exercise.name }));
+    } catch { /* 저장 실패 시 무시 */ }
+  }
+  function rememberWorkoutView() {
+    try {
+      if (!draft) return;
+      localStorage.setItem(CURRENT_EXERCISE_KEY, JSON.stringify({ draftId: draft.id, view: 'workout' }));
     } catch { /* 저장 실패 시 무시 */ }
   }
   function clearExerciseView() {
@@ -20,6 +26,12 @@
     try {
       const saved = JSON.parse(localStorage.getItem(CURRENT_EXERCISE_KEY) || 'null');
       if (!saved || !draft || saved.draftId !== draft.id) return false;
+      if (saved.view === 'workout') {
+        renderWorkoutList();
+        window.JHP.switchView('view-workout');
+        requestWakeLock();
+        return true;
+      }
       let index = Number(saved.index);
       if (!draft.exercises[index] || draft.exercises[index].name !== saved.name) {
         index = draft.exercises.findIndex((item) => item.name === saved.name);
@@ -330,6 +342,7 @@
       selectedPain = [...(draft.soreness || [])];
       if (!draft.runningSince) { draft.runningSince = Date.now(); saveDraft(); }
       renderWorkoutList();
+      rememberWorkoutView();
       window.JHP.switchView('view-workout');
       requestWakeLock();
       return;
@@ -349,6 +362,7 @@
     if (!draft.runningSince) draft.runningSince = Date.now();
     saveDraft();
     renderWorkoutList();
+    rememberWorkoutView();
     window.JHP.switchView('view-workout');
     requestWakeLock();
   }
@@ -567,7 +581,7 @@
         if (!await confirmDeleteExercise(exercise.name)) return;
         const [removed] = draft.exercises.splice(currentExerciseIndex, 1);
         draft.deletedExercises = [...(draft.deletedExercises || []), removed];
-          clearExerciseView(); saveDraft(); renderWorkoutList(); window.JHP.switchView('view-workout', { replace: true });
+          saveDraft(); renderWorkoutList(); rememberWorkoutView(); window.JHP.switchView('view-workout', { replace: true });
       }
     }));
     $('#btn-exercise-rest-skip')?.addEventListener('click', stopRestTimer);
@@ -937,8 +951,8 @@
       }
     });
     $('#btn-exercise-back').addEventListener('click', () => {
-      clearExerciseView();
       renderWorkoutList();
+      rememberWorkoutView();
       window.JHP.goBack('view-workout');
     });
 
