@@ -726,11 +726,37 @@
     }
   }
 
+  // 홈 탭 최상위에서 뒤로가기하면 앱 종료 확인 팝업을 띄운다.
+  let homeExitGuardActive = false;
+  function pushHomeExitGuard() {
+    try {
+      history.pushState({ jhpView: 'view-home', jhpDepth: 0, jhpHomeExitGuard: true }, '', location.href);
+      homeExitGuardActive = true;
+    } catch { /* 히스토리 사용 불가 시 무시 */ }
+  }
+  function showHomeExitConfirm() {
+    homeExitGuardActive = false;
+    confirmDialog('앱을 종료할까요?', '', '종료').then((confirmed) => {
+      // 팝업 닫힘에 따른 히스토리 이동이 끝난 뒤 처리한다.
+      setTimeout(() => {
+        if (confirmed) history.back();
+        else pushHomeExitGuard();
+      }, 80);
+    });
+  }
+
   // 안드로이드 백키·iOS 스와이프 뒤로가기: 팝업 → 바텀시트 → 이전 화면 순으로 닫는다.
   window.addEventListener('popstate', (event) => {
     if (suppressNextPopState) {
       suppressNextPopState = false;
       event.stopImmediatePropagation();
+      return;
+    }
+    if (homeExitGuardActive && !event.state?.jhpHomeExitGuard
+      && !activeDialogClose && !$('.bottom-sheet.active')
+      && document.getElementById('view-home')?.classList.contains('active')) {
+      event.stopImmediatePropagation();
+      showHomeExitConfirm();
       return;
     }
     if (activeDialogClose && $('.jhp-dialog-overlay')) {
@@ -768,7 +794,7 @@
 
   /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
      APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
-  const APP_VERSION = 122;
+  const APP_VERSION = 123;
   const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
   let pendingUpdateVersion = null;
   let updateRetryTimer = null;
@@ -904,6 +930,10 @@
       try { history.replaceState({ ...(history.state || {}), jhpView: currentViewId(), jhpDepth: 0 }, '', location.href); } catch { /* 무시 */ }
       historyDepth = 0;
       viewStack = [{ viewId: currentViewId(), depth: 0 }];
+    }
+    if (document.body.dataset.nav === 'home') {
+      if (history.state?.jhpHomeExitGuard) homeExitGuardActive = true;
+      else pushHomeExitGuard();
     }
     const updateOnlineBanner = () => {
       let banner = $('#offline-banner');

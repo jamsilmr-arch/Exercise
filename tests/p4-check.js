@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v122'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v123'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -143,6 +143,9 @@ assert.ok(read('app.js').includes('function goBack'), 'goBack helper exists');
 assert.ok(read('home.js').includes("goBack('view-workout')"), 'exercise back uses history');
 assert.ok(read('home.js').includes('jhp:view-pop'), 'home re-renders on back navigation');
 assert.ok(read('routine.js').includes('#routine-edit'), 'routine edit history entry');
+assert.ok(read('app.js').includes('jhpHomeExitGuard'), 'home exit guard history state');
+assert.ok(read('app.js').includes("confirmDialog('앱을 종료할까요?', '', '종료')"), 'home exit confirm popup without saved message');
+assert.ok(!read('app.js').includes('기록은 저장되어 있습니다'), 'exit popup has no saved message');
 
 assert.ok(!read('routine.html').includes('section-custom'), 'custom routine section removed');
 assert.ok(!read('routine.html').includes('custom-routine-list'), 'custom routine list removed');
