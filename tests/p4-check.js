@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v123'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v124'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -153,3 +153,6 @@ assert.ok(!read('routine.js').includes("getElementById('custom-routine-list')"),
 
 assert.ok(read('style.css').includes('.top-nav-bar{position:sticky;top:0'), 'routine/detail header sticky');
 assert.ok(!read('style.css').includes('.top-nav-bar.center-logo { justify-content: center; position: relative; }'), 'center-logo must not override sticky');
+
+assert.ok(read('style.css').includes('.tw-stat-icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:#E50914;color:#fff}'), 'home stat icons red circle white (A안)');
+assert.ok(read('home.html').includes('M4 20V10M10 20V4M16 20v-8M22 20H2'), 'home sets bar chart icon');
