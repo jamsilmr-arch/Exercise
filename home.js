@@ -939,7 +939,7 @@
       renderHome();
       window.JHP.switchView('view-home');
     });
-    $('#block-progress-card').addEventListener('click', () => { location.href = 'analysis.html#block'; });
+    $('#block-progress-card').addEventListener('click', () => { location.href = 'analysis.html'; });
 
     document.addEventListener('jhp:auth-changed', renderHome);
     document.addEventListener('jhp:data-synced', () => { homeDataLoaded = true; renderHome(); });
@@ -948,7 +948,7 @@
   window.renderWorkoutList = renderWorkoutList;
   window.startTodayWorkout = openCondition;
   window.startWorkout = openCondition;
-  window.openBlockDetailModal = () => { location.href = 'analysis.html#block'; };
+  window.openBlockDetailModal = () => { location.href = 'analysis.html'; };
   window.forceExitWorkout = () => $('#btn-workout-back')?.click();
 
 
