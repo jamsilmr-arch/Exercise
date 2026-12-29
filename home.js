@@ -458,7 +458,7 @@
         <label><span>중량 (kg)</span><input type="number" inputmode="decimal" min="0" step="0.5" value="${escapeHtml(set.weight)}" placeholder="0" data-field="weight"></label>
         <label><span>횟수</span><input type="number" inputmode="numeric" min="0" step="1" value="${escapeHtml(set.reps)}" placeholder="${escapeHtml(set.suggestedReps || set.repRange)}" data-field="reps"></label>
         <button class="set-check" type="button" data-action="toggle" aria-label="세트 완료">${set.done ? '✓' : ''}</button>
-        ${set.type === 'top' && set.subtype !== 'drop' ? '<span></span>' : '<button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">×</button>'}
+        ${set.type === 'top' && set.subtype !== 'drop' ? '<span></span>' : '<button class="set-delete" type="button" data-action="delete" aria-label="세트 삭제">삭제</button>'}
       </div>`;
 
     $('#exercise-render-area').innerHTML = `
