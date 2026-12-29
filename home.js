@@ -226,18 +226,6 @@
     const cycleWeeks = window.JHP.getRoutineSettings().cycleWeeks;
     const cycleText = cycleWeeks ? `${cycleWeeks}주 운동 · 1주 디로딩` : '연속 운동 · 디로딩 없음';
     $('#home-cycle-sub').textContent = cycleText;
-    $('#bpc-cycle-text').textContent = `${plan.progress.blockNumber || 1}블록 · ${cycleText}`;
-    $('#bpc-week-badge').textContent = plan.isDeload ? '디로딩 진행 중' : `${plan.week}주차 진행 중`;
-    $('#bpc-percent').textContent = cycleWeeks ? `${plan.percent}%` : '';
-    $('#bpc-progress-fill').style.width = cycleWeeks ? `${plan.percent}%` : '0%';
-    $('#bpc-completed-sessions').textContent = `${plan.progress.completedSessions}회`;
-    $('#bpc-remaining-days').textContent = !cycleWeeks ? '없음'
-      : plan.isDeload ? '진행 중' : `${Math.max(0, plan.totalPlanned - plan.completed)}회`;
-    $('#bpc-ticks').innerHTML = cycleWeeks
-      ? Array.from({ length: cycleWeeks }, (_, i) => i + 1).map((week) =>
-        `<span class="tick ${week <= plan.week && !plan.isDeload ? 'active' : ''}">${week}주</span>`).join('')
-        + `<span class="tick deload ${plan.isDeload ? 'active' : ''}">☾ 디로딩</span>`
-      : `<span class="tick active">${plan.week}주차 진행 중</span>`;
   }
 
   function renderPreview() {
@@ -939,7 +927,6 @@
       renderHome();
       window.JHP.switchView('view-home');
     });
-    $('#block-progress-card').addEventListener('click', () => { location.href = 'analysis.html'; });
 
     document.addEventListener('jhp:auth-changed', renderHome);
     document.addEventListener('jhp:data-synced', () => { homeDataLoaded = true; renderHome(); });
@@ -948,7 +935,6 @@
   window.renderWorkoutList = renderWorkoutList;
   window.startTodayWorkout = openCondition;
   window.startWorkout = openCondition;
-  window.openBlockDetailModal = () => { location.href = 'analysis.html'; };
   window.forceExitWorkout = () => $('#btn-workout-back')?.click();
 
 
