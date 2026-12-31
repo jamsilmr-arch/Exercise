@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v127'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v128'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -176,8 +176,22 @@ assert.ok(read('settings.html').includes('휴식 타이머는 어떻게 동작�
 assert.ok(read('home.html').includes('남은 휴식 시간'));
 assert.ok(read('home.html').includes('휴식완료'));
 assert.ok(!read('home.html').includes('휴식 중'));
-assert.ok(!read('home.html').includes('건너뛰기'));
+assert.ok(!read('home.html').includes('>건너뛰기</button>'), 'rest timer skip label removed');
 assert.ok(!read('home.js').includes('data-rest-adjust'));
 assert.ok(!read('home.html').includes('30초'));
 assert.ok(read('home.js').includes("view: 'workout'"));
 assert.ok(read('home.js').includes('rememberWorkoutView'));
+
+// 근력운동 직후 유산소 추천 (v128)
+assert.ok(read('home.html').includes('view-cardio'), 'cardio view exists');
+assert.ok(read('home.html').includes('근력운동 직후 유산소'), 'cardio title exists');
+assert.ok(read('home.html').includes('btn-cardio-start'), 'cardio start button exists');
+assert.ok(read('home.html').includes('오늘은 건너뛰기'), 'cardio skip button exists');
+assert.ok(read('home.js').includes('CARDIO_MINUTES = { diet: 20, maintain: 15, lean: 15, bulk: 10 }'), 'cardio minutes by diet mode');
+assert.ok(read('home.js').includes('LOWER_BODY_MUSCLES'), 'lower body detection exists');
+assert.ok(read('home.js').includes('Math.ceil(base / 2)'), 'lower body day halves cardio');
+assert.ok(read('home.js').includes("$('#btn-complete-workout')?.addEventListener('click', completeWorkout)"), 'complete button bound');
+assert.ok(read('home.js').includes("switchView('view-cardio')"), 'summary leads to cardio');
+assert.ok(read('home.js').includes("switchView('view-feedback')"), 'cardio leads to feedback');
+assert.ok(read('settings.html').includes('근력운동 직후 유산소는 몇 분이 추천되나요?'), 'cardio FAQ exists');
+assert.ok(read('style.css').includes('.cardio-card'), 'cardio styles exist');

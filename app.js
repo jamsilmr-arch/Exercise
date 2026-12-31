@@ -671,7 +671,7 @@
     window.scrollTo(0, 0);
     const nav = $('#main-nav');
     if (nav) {
-      const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary'];
+      const hideNavViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-cardio', 'view-feedback'];
       nav.style.display = hideNavViews.includes(viewId) ? 'none' : 'flex';
     }
     if (options.replace) {
@@ -794,7 +794,7 @@
 
   /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
      APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
-  const APP_VERSION = 127;
+  const APP_VERSION = 128;
   const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
   let pendingUpdateVersion = null;
   let updateRetryTimer = null;
@@ -816,7 +816,7 @@
     if (active && (active.matches?.('input, textarea, select') || active.isContentEditable)) return false;
     if ($('.bottom-sheet.active') || $('.jhp-dialog-overlay')) return false;
     // 운동 진행·온보딩·루틴 편집 화면에서는 적용을 미룬다.
-    const unsafeViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-feedback', 'view-editor'];
+    const unsafeViews = ['view-condition', 'view-workout', 'view-exercise', 'view-summary', 'view-cardio', 'view-feedback', 'view-editor'];
     if (unsafeViews.some((id) => document.getElementById(id)?.classList.contains('active'))) return false;
     const page = location.pathname.split('/').pop() || 'index.html';
     if (page === 'index.html' && ['view-settings', 'view-result-explain', 'view-recommended-routine']

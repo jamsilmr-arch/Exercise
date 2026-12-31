@@ -876,6 +876,7 @@
     stopRestTimer();
     releaseWakeLock();
     renderSummary(session);
+    renderCardio(session);
     renderFeedback(session);
     window.JHP.switchView('view-summary');
     renderHome();
@@ -903,6 +904,72 @@
             <span class="summary-set-label">횟수 (회)</span>${sets.map((set) => `<span>${escapeHtml(set.reps)}</span>`).join('')}
           </div>
         </section>`).join('')}`;
+  }
+
+
+  // 근력운동 직후 유산소 추천: 식단 방향 기준 분, 하체 중심 날은 절반(올림).
+  const CARDIO_MINUTES = { diet: 20, maintain: 15, lean: 15, bulk: 10 };
+  const LOWER_BODY_MUSCLES = ['대퇴사두', '햄스트링', '둔근', '종아리', '내전근', '하체'];
+  let cardioMinutes = 15;
+  let cardioInterval = null;
+  let cardioEndsAt = null;
+
+  function cardioRecommendation(session) {
+    const dietMode = CARDIO_MINUTES[window.JHP.readState('dietMode', 'lean')]
+      ? window.JHP.readState('dietMode', 'lean') : 'lean';
+    const doneExercises = (session?.exercises || []).filter((e) => e.sets?.some((set) => set.done));
+    const lowerCount = doneExercises.filter((e) => LOWER_BODY_MUSCLES.includes(e.muscle)).length;
+    const lowerBodyDay = /하체|둔근|힙/.test(session?.dayLabel || '')
+      || (doneExercises.length > 0 && lowerCount * 2 >= doneExercises.length);
+    const base = CARDIO_MINUTES[dietMode];
+    return { dietMode, lowerBodyDay, minutes: lowerBodyDay ? Math.ceil(base / 2) : base };
+  }
+
+  function stopCardioTimer() {
+    clearInterval(cardioInterval);
+    cardioInterval = null;
+    cardioEndsAt = null;
+  }
+
+  function renderCardio(session) {
+    stopCardioTimer();
+    const rec = cardioRecommendation(session);
+    cardioMinutes = rec.minutes;
+    const doneCount = (session?.exercises || []).filter((e) => e.sets?.some((set) => set.done)).length;
+    $('#cardio-sub').textContent = `${session?.dayLabel || '오늘 운동'} · ${doneCount}개 운동 완료${rec.lowerBodyDay ? ' · 하체 중심이라 시간을 줄였어요' : ''}`;
+    $('#cardio-badge').textContent = `추천 ${rec.minutes}분`;
+    const timer = $('#cardio-timer');
+    timer.hidden = true;
+    timer.textContent = formatTime(rec.minutes * 60);
+    const startBtn = $('#btn-cardio-start');
+    startBtn.textContent = '유산소 시작하기';
+    startBtn.disabled = false;
+    $('#btn-cardio-skip').textContent = '오늘은 건너뛰기';
+  }
+
+  function finishCardio(completed) {
+    stopCardioTimer();
+    if (completed) {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      window.JHP.toast('유산소까지 완료했어요.');
+    }
+    window.JHP.switchView('view-feedback');
+  }
+
+  function startCardio() {
+    if (cardioEndsAt) { finishCardio(true); return; }
+    cardioEndsAt = Date.now() + cardioMinutes * 60 * 1000;
+    const timer = $('#cardio-timer');
+    timer.hidden = false;
+    $('#btn-cardio-start').textContent = '유산소 완료';
+    $('#btn-cardio-skip').textContent = '그만하고 다음으로';
+    const tick = () => {
+      const remain = Math.ceil((cardioEndsAt - Date.now()) / 1000);
+      timer.textContent = formatTime(remain);
+      if (remain <= 0) finishCardio(true);
+    };
+    tick();
+    cardioInterval = setInterval(tick, 500);
   }
 
   function renderFeedback(session) {
@@ -939,6 +1006,12 @@
       window.JHP.closeBottomSheet('sheet-pain');
     });
     $('#btn-start-workout-list').addEventListener('click', startWorkout);
+    $('#btn-complete-workout')?.addEventListener('click', completeWorkout);
+    $('#btn-summary-next')?.addEventListener('click', () => window.JHP.switchView('view-cardio'));
+    $('#btn-cardio-start')?.addEventListener('click', startCardio);
+    $('#btn-cardio-skip')?.addEventListener('click', () => finishCardio(false));
+    $('#btn-feedback-home')?.addEventListener('click', () => { renderHome(); window.JHP.switchView('view-home'); });
+
     $('#btn-rest-skip')?.addEventListener('click', stopRestTimer);
     $('#btn-workout-back').addEventListener('click', async () => {
       if (await window.JHP.confirmDialog('홈으로 돌아갈까요?', '운동을 중단하고 홈으로 돌아갑니다. 입력한 기록은 이어서 할 수 있게 저장됩니다.', '돌아가기')) {
@@ -958,6 +1031,7 @@
 
     document.addEventListener('jhp:view-pop', (event) => {
       const viewId = event.detail?.viewId;
+      if (viewId !== 'view-cardio') stopCardioTimer();
       if (viewId === 'view-home') renderHome();
       if (viewId === 'view-workout') renderWorkoutList();
       if (viewId === 'view-exercise' && draft?.exercises?.[currentExerciseIndex]) renderExerciseDetail();
