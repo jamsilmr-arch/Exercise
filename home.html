@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 홈</title>
-  <link rel="stylesheet" href="style.css?v=127">
+  <link rel="stylesheet" href="style.css?v=128">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -137,6 +137,25 @@
     </main>
   </div>
 
+  <div id="view-cardio" class="view-container">
+    <header class="top-nav-bar center-logo"><div class="logo font-pinyon">JHP</div></header>
+    <main class="content-area">
+      <h2 class="summary-title">오늘 운동 완료</h2>
+      <p class="cardio-sub" id="cardio-sub"></p>
+      <section class="cardio-card" aria-labelledby="cardio-title">
+        <div class="cardio-head">
+          <span class="cardio-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span>
+          <h3 id="cardio-title">근력운동 직후 유산소</h3>
+          <span class="cardio-badge" id="cardio-badge">추천 15분</span>
+        </div>
+        <p class="cardio-desc">경사 걷기 또는 고정식 자전거, 대화가 가능한 저강도로 진행하세요. 하체 운동 날은 추천 시간을 줄이거나 쉬는 것을 추천합니다.</p>
+        <div class="cardio-timer" id="cardio-timer" hidden>15:00</div>
+      </section>
+      <button class="primary-btn cardio-start-btn" id="btn-cardio-start" type="button">유산소 시작하기</button>
+      <button class="secondary-btn cardio-skip-btn" id="btn-cardio-skip" type="button">오늘은 건너뛰기</button>
+    </main>
+  </div>
+
   <div id="view-feedback" class="view-container">
     <main class="content-area feedback-area">
       <p class="feedback-eyebrow">퍼포먼스 피드백</p>
@@ -197,10 +216,10 @@
     </div>
   </div>
 
-<script src="firebase-init.js?v=127"></script>
-  <script src="data.js?v=127"></script>
-  <script src="coaching.js?v=127"></script>
-  <script src="app.js?v=127"></script>
-  <script src="home.js?v=127"></script>
+<script src="firebase-init.js?v=128"></script>
+  <script src="data.js?v=128"></script>
+  <script src="coaching.js?v=128"></script>
+  <script src="app.js?v=128"></script>
+  <script src="home.js?v=128"></script>
 </body>
 </html>

@@ -1561,3 +1561,16 @@ html,body{overflow-x:clip}
 
 /* 루틴 선택·상세 등 모든 상단 헤더 스크롤 고정 */
 .top-nav-bar{position:sticky;top:0;z-index:1000;background:var(--bg-dark)}
+
+/* 근력운동 직후 유산소 추천 (v128) */
+.cardio-sub{margin:0 0 16px;color:var(--text-sub)}
+.cardio-card{margin-bottom:14px;padding:18px;border:1px solid #E8DCC8;border-radius:16px;background:#FFFDF8}
+.cardio-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cardio-head h3{margin:0;font-size:1.05rem}
+.cardio-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#E50914;color:#fff;flex-shrink:0}
+.cardio-icon svg{width:22px;height:22px}
+.cardio-badge{background:#FBE3E4;color:#C40812;font-weight:800;padding:4px 10px;border-radius:999px;font-size:.85rem;white-space:nowrap}
+.cardio-desc{margin:12px 0 0;color:#5c5347;line-height:1.7}
+.cardio-timer{margin-top:16px;text-align:center;font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1A1512}
+.cardio-start-btn{width:100%;margin-bottom:10px}
+.cardio-skip-btn{width:100%}
