@@ -642,8 +642,8 @@
       if (input) input.select();
     });
   }
-  function confirmDialog(title, message, confirmText = '확인') {
-    return showDialog({ title, message, confirmText, cancelText: '취소' });
+  function confirmDialog(title, message, confirmText = '확인', cancelText = '취소') {
+    return showDialog({ title, message, confirmText, cancelText });
   }
   function alertDialog(title, message = '') {
     return showDialog({ title, message, confirmText: '확인' });

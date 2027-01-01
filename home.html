@@ -163,9 +163,13 @@
         </div>
       </section>
       <button class="primary-btn cardio-start-btn" id="btn-cardio-start" type="button">시작하기</button>
-      <div class="cardio-run-btns" id="cardio-run-btns" hidden>
-        <button class="secondary-btn" id="btn-cardio-pause" type="button">일시정지</button>
-        <button class="primary-btn" id="btn-cardio-end" type="button">종료하기</button>
+      <div id="cardio-run-btns" hidden>
+        <div class="cardio-run-btns">
+          <button class="secondary-btn" id="btn-cardio-add1" type="button">+1분</button>
+          <button class="secondary-btn" id="btn-cardio-add5" type="button">+5분</button>
+          <button class="secondary-btn" id="btn-cardio-pause" type="button">일시정지</button>
+        </div>
+        <button class="primary-btn cardio-end-btn" id="btn-cardio-end" type="button">종료하기</button>
       </div>
       <button class="secondary-btn cardio-skip-btn" id="btn-cardio-skip" type="button">오늘은 건너뛰기</button>
     </main>

@@ -267,3 +267,14 @@ assert.ok(read('home.js').includes("'재개하기'"), 'cardio resume label');
 assert.ok(read('home.js').includes('경과 시간 ${formatTime(cardioElapsedSeconds())}'), 'cardio elapsed display');
 assert.ok(read('home.js').includes('updateSession(cardioSessionId'), 'cardio actual time recorded');
 assert.ok(read('home.js').includes('finishCardio(true, true)'), 'cardio expiry finish');
+
+// 유산소 시간 추가·조기 종료 안내 (v134)
+assert.ok(read('home.html').includes('id="btn-cardio-add1"'), 'cardio +1 button');
+assert.ok(read('home.html').includes('id="btn-cardio-add5"'), 'cardio +5 button');
+assert.ok(read('home.js').includes('addCardioMinutes(1)'), 'add 1 minute wired');
+assert.ok(read('home.js').includes('addCardioMinutes(5)'), 'add 5 minutes wired');
+assert.ok(read('home.js').includes('오늘은 여기까지 할까요?'), 'early end popup title');
+assert.ok(read('home.js').includes('무리하지 않아도 됩니다'), 'early end popup body');
+assert.ok(read('home.js').includes('목표 시간을 채웠어요'), 'goal popup title');
+assert.ok(read('home.js').includes("'+5분 더 하기'"), 'goal popup extend button');
+assert.ok(read('app.js').includes("cancelText = '취소'"), 'dialog custom cancel text');

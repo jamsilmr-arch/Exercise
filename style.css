@@ -1586,7 +1586,8 @@ html,body{overflow-x:clip}
 .cardio-elapsed{display:block;margin-top:4px;color:#8A7D6B;font-variant-numeric:tabular-nums}
 .cardio-start-btn{width:100%;margin-bottom:10px}
 .cardio-run-btns{display:flex;gap:10px;margin-bottom:10px}
-.cardio-run-btns button{flex:1}
+.cardio-run-btns button{flex:1;padding:14px 4px}
+.cardio-end-btn{width:100%;margin-bottom:10px}
 .cardio-skip-btn{width:100%}
 
 /* 식단 플랜 (v129): 대시보드·목표 관리·통계·설정 마법사 */
