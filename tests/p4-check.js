@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v131'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v132'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -60,6 +60,9 @@ assert.ok(read('style.css').includes('.jhp-dialog-overlay'), 'dialog styles exis
 assert.ok(!read('style.css').includes('overscroll-behavior'), 'pull-to-refresh block reverted');
 assert.ok(!read('style.css').includes('repeating-linear-gradient'), 'splash vertical line pattern removed');
 assert.ok(read('style.css').includes('.calendar-head button { display: grid; place-items: center;'), 'calendar month buttons vertically centered');
+assert.ok(read('onboarding.js').includes('wizardGroups'), 'onboarding grouped into screens');
+assert.ok(read('onboarding.js').includes('나중에 설정하기'), 'optional onboarding skip exists');
+assert.ok(read('onboarding.js').includes('wizardOptionalDefaults'), 'optional defaults defined');
 for (const token of ['.plan-badge-carbs{background:#F6CDD0;color:#8E2434}', '.plan-badge-protein{background:#C40812;color:#fff}', '.plan-macro-bar span{background:#E88A90}']) assert.ok(read('style.css').includes(token), `macro color A token missing: ${token}`);
 assert.ok(!read('diet.html').includes('data-diet-mode'), 'diet mode chips removed from diet tab');
 assert.ok(read('settings.html').includes('data-setting-diet-mode'), 'diet mode in settings');
