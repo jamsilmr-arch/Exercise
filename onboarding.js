@@ -149,77 +149,113 @@ function recommendedPurposeStrength() {
 
 let currentWizardStep = 0;
 
-function renderWizardStep() {
-    const step = wizardSteps[currentWizardStep];
-    document.getElementById('q-title').innerText = step.title;
-    document.getElementById('q-desc').innerText = step.desc;
-    document.getElementById('q-hint').innerText = step.hint;
-    document.getElementById('step-counter').innerText = `질문 ${currentWizardStep + 1}/${wizardSteps.length}`;
-    document.getElementById('wizard-progress').style.width = `${((currentWizardStep + 1) / wizardSteps.length) * 100}%`;
+// 질문 10개는 그대로 유지하고 관련 질문 2개씩 한 화면에 묶어 5단계로 진행한다.
+const wizardGroups = [
+    { title: '기본 정보를 알려주세요', steps: [0, 1] },
+    { title: '성별과 체지방을 알려주세요', steps: [2, 3] },
+    { title: '운동 환경은 어떤가요?', steps: [4, 5] },
+    { title: '운동 계획을 세워볼게요', steps: [6, 7] },
+    { title: '목표를 정해주세요', steps: [8, 9] },
+];
 
-    const inputArea = document.getElementById('wizard-input-area');
-    let html = '';
+// 선택 질문은 "나중에 설정하기"로 건너뛸 수 있고 아래 기본값으로 시작한다. 설정에서 언제든 바꿀 수 있다.
+// 필수 질문(체중·나이·성별·주당 횟수·운동 목적)은 건너뛰기 불가.
+const wizardOptionalDefaults = { 3: '', 4: '중급자', 5: '일반적인 헬스장이에요', 7: '아니오', 9: [] };
 
+function captureWizardInputs() {
+    document.querySelectorAll('.wizard-question-block .input-val').forEach((input) => {
+        const idx = Number(input.closest('.wizard-question-block').dataset.stepIndex);
+        wizardSteps[idx].value = input.value;
+    });
+}
+
+function renderWizardQuestion(step, idx) {
+    let body = '';
     if (step.type === 'input') {
-        html = `<div class="input-box"><input type="number" class="input-val" value="${step.value}" placeholder="${step.placeholder}"><span class="input-unit">${step.unit}</span></div><div style="text-align:center; font-size:0.8rem; color:#8A7D6B;">입력 후 다음을 눌러주세요</div>`;
-        inputArea.innerHTML = html;
+        body = `<div class="input-box"><input type="number" class="input-val" value="${step.value}" placeholder="${step.placeholder}"><span class="input-unit">${step.unit}</span></div>`;
     } else if (step.type === 'list') {
-        html = `<div class="list-options">` + step.options.map(opt => `<div class="list-btn ${opt.title === step.value ? 'active' : ''}" data-value="${opt.title}"><div class="list-text-area"><div class="list-title">${opt.title} ${opt.badge ? `<span class="list-badge">${opt.badge}</span>` : ''}</div>${opt.sub ? `<div class="list-sub">${opt.sub}</div>` : ''}</div><div class="radio-circle"></div></div>`).join('') + `</div>`;
-        inputArea.innerHTML = html;
-        inputArea.querySelectorAll('.list-btn').forEach(btn => btn.addEventListener('click', (e) => {
-            inputArea.querySelectorAll('.list-btn').forEach(b => b.classList.remove('active'));
-            e.currentTarget.classList.add('active'); step.value = e.currentTarget.getAttribute('data-value');
-        }));
+        body = `<div class="list-options">` + step.options.map(opt => `<div class="list-btn ${opt.title === step.value ? 'active' : ''}" data-value="${opt.title}"><div class="list-text-area"><div class="list-title">${opt.title} ${opt.badge ? `<span class="list-badge">${opt.badge}</span>` : ''}</div>${opt.sub ? `<div class="list-sub">${opt.sub}</div>` : ''}</div><div class="radio-circle"></div></div>`).join('') + `</div>`;
     } else if (step.type.startsWith('grid')) {
         const isCol3 = step.type === 'grid-num' ? 'cols-3' : '';
-        html = `<div class="grid-options ${isCol3}">` + step.options.map(opt => {
+        body = `<div class="grid-options ${isCol3}">` + step.options.map(opt => {
             const val = opt.label || opt; const iconStr = opt.icon ? `<div class="opt-icon">${opt.icon}</div>` : ''; const subStr = step.type === 'grid-num' ? `<span class="opt-sub">회/주</span>` : '';
             return `<div class="opt-btn ${val == step.value ? 'active' : ''}" data-value="${val}">${iconStr}${val}${subStr}</div>`;
         }).join('') + `</div>`;
-        inputArea.innerHTML = html;
-        inputArea.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', (e) => {
-            inputArea.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
-            e.currentTarget.classList.add('active'); step.value = e.currentTarget.getAttribute('data-value');
-        }));
     } else if (step.type === 'slider') {
-        // step.value는 기존 저장 매핑(인덱스 0~4, 스트렝스 비율 = 인덱스×25)을 유지하고,
-        // 화면 슬라이더만 홈과 같이 왼쪽 스트렝스·오른쪽 근비대(값 = 근비대 비율)로 보여준다.
         const defaultIdx = typeof step.value === 'number' ? step.value : 0;
         const strength = defaultIdx * 25;
         const hypertrophy = 100 - strength;
         const recommendedStrength = recommendedPurposeStrength();
-        html = `<div class="home-purpose onboarding-purpose"><div class="home-purpose-head"><span class="home-purpose-title">운동 목적<span class="purpose-recommend-badge">추천 ${recommendedStrength}:${100 - recommendedStrength}</span></span><span class="home-purpose-text" id="slider-sub">스트렝스 ${strength} · 근비대 ${hypertrophy}</span></div><input type="range" class="home-purpose-range" id="goal-slider" min="0" max="100" step="25" value="${hypertrophy}" style="--purpose-fill:${hypertrophy}%" aria-label="운동 목적 스트렝스 근비대 비율"><div class="home-purpose-labels" aria-hidden="true"><span>스트렝스</span><span>균형</span><span>근비대</span></div></div>`;
-        inputArea.innerHTML = html;
-        document.getElementById('goal-slider').addEventListener('input', (e) => {
-            const hypertrophyValue = parseInt(e.target.value);
-            const strengthValue = 100 - hypertrophyValue;
-            step.value = strengthValue / 25;
-            e.target.style.setProperty('--purpose-fill', `${hypertrophyValue}%`);
-            document.getElementById('slider-sub').innerText = `스트렝스 ${strengthValue} · 근비대 ${hypertrophyValue}`;
-        });
+        body = `<div class="home-purpose onboarding-purpose"><div class="home-purpose-head"><span class="home-purpose-title">운동 목적<span class="purpose-recommend-badge">추천 ${recommendedStrength}:${100 - recommendedStrength}</span></span><span class="home-purpose-text" id="slider-sub">스트렝스 ${strength} · 근비대 ${hypertrophy}</span></div><input type="range" class="home-purpose-range" id="goal-slider" min="0" max="100" step="25" value="${hypertrophy}" style="--purpose-fill:${hypertrophy}%" aria-label="운동 목적 스트렝스 근비대 비율"><div class="home-purpose-labels" aria-hidden="true"><span>스트렝스</span><span>균형</span><span>근비대</span></div></div>`;
     } else if (step.type === 'multi') {
-        html = step.sections.map(sec => `<div class="chip-section"><div class="chip-section-title c-${sec.color}">${sec.name}</div><div class="chip-grid">${step.items.map(item => `<div class="chip-btn ${step.values.some(v => v.id === sec.id && v.val === item) ? `active-${sec.color}` : ''}" data-sec="${sec.id}" data-color="${sec.color}" data-val="${item}">${item}</div>`).join('')}</div></div>`).join('');
-        inputArea.innerHTML = html;
-        inputArea.querySelectorAll('.chip-btn').forEach(btn => btn.addEventListener('click', (e) => {
-            const target = e.currentTarget; const sec = target.getAttribute('data-sec'); const val = target.getAttribute('data-val'); const color = target.getAttribute('data-color');
-            const existingIdx = step.values.findIndex(v => v.id === sec && v.val === val);
-            if (existingIdx > -1) { 
-                step.values.splice(existingIdx, 1); 
-                target.classList.remove(`active-${color}`); 
-            } else { 
-                const secValues = step.values.filter(v => v.id === sec);
-                if (secValues.length >= 3) { window.JHP.alertDialog('최대 3개까지 선택할 수 있어요', '해당 영역은 최대 3개까지만 선택 가능합니다.'); return; }
-                step.values = step.values.filter(v => v.val !== val); 
-                step.values.push({id: sec, val: val}); 
-                renderWizardStep(); 
-            }
-        }));
+        body = step.sections.map(sec => `<div class="chip-section"><div class="chip-section-title c-${sec.color}">${sec.name}</div><div class="chip-grid">${step.items.map(item => `<div class="chip-btn ${step.values.some(v => v.id === sec.id && v.val === item) ? `active-${sec.color}` : ''}" data-sec="${sec.id}" data-color="${sec.color}" data-val="${item}">${item}</div>`).join('')}</div></div>`).join('');
     }
-    document.getElementById('btn-next-step').innerText = currentWizardStep === wizardSteps.length - 1 ? '루틴 추천받기' : '다음';
+    return `<section class="wizard-question-block" data-step-index="${idx}">
+        <h2 class="wizard-question-title">${step.title.replace(/\\n/g, ' ')}</h2>
+        ${step.desc ? `<p class="wizard-question-desc">${step.desc}</p>` : ''}
+        ${body}
+        <p class="wizard-question-hint">${step.hint}</p>
+        ${idx in wizardOptionalDefaults ? `<button type="button" class="wizard-skip-btn ${step.skipped ? 'skipped' : ''}" data-skip-step="${idx}">${step.skipped ? '나중에 설정하기로 했어요' : '나중에 설정하기'}</button>` : ''}
+    </section>`;
+}
+
+function bindWizardQuestion(step, idx) {
+    const block = document.querySelector(`.wizard-question-block[data-step-index="${idx}"]`);
+    if (!block) return;
+    block.querySelectorAll('.list-btn, .opt-btn').forEach(btn => btn.addEventListener('click', (e) => {
+        block.querySelectorAll('.list-btn, .opt-btn').forEach(b => b.classList.remove('active'));
+        e.currentTarget.classList.add('active'); step.value = e.currentTarget.getAttribute('data-value'); step.skipped = false; const sb = block.querySelector('.wizard-skip-btn'); if (sb) { sb.classList.remove('skipped'); sb.innerText = '나중에 설정하기'; }
+    }));
+    const skipBtn = block.querySelector('.wizard-skip-btn');
+    if (skipBtn) skipBtn.addEventListener('click', () => {
+        captureWizardInputs();
+        if (idx === 9) step.values = [];
+        else step.value = wizardOptionalDefaults[idx];
+        step.skipped = true;
+        renderWizardStep();
+    });
+    const slider = block.querySelector('#goal-slider');
+    if (slider) slider.addEventListener('input', (e) => {
+        const hypertrophyValue = parseInt(e.target.value);
+        const strengthValue = 100 - hypertrophyValue;
+        step.value = strengthValue / 25;
+        e.target.style.setProperty('--purpose-fill', `${hypertrophyValue}%`);
+        document.getElementById('slider-sub').innerText = `스트렝스 ${strengthValue} · 근비대 ${hypertrophyValue}`;
+    });
+    block.querySelectorAll('.chip-btn').forEach(btn => btn.addEventListener('click', (e) => {
+        const target = e.currentTarget; const sec = target.getAttribute('data-sec'); const val = target.getAttribute('data-val'); const color = target.getAttribute('data-color');
+        const existingIdx = step.values.findIndex(v => v.id === sec && v.val === val);
+        if (existingIdx > -1) {
+            step.values.splice(existingIdx, 1);
+            target.classList.remove(`active-${color}`);
+        } else {
+            const secValues = step.values.filter(v => v.id === sec);
+            if (secValues.length >= 3) { window.JHP.alertDialog('최대 3개까지 선택할 수 있어요', '해당 영역은 최대 3개까지만 선택 가능합니다.'); return; }
+            step.values = step.values.filter(v => v.val !== val);
+            step.values.push({id: sec, val: val}); step.skipped = false;
+            captureWizardInputs();
+            renderWizardStep();
+        }
+    }));
+}
+
+function renderWizardStep() {
+    const group = wizardGroups[currentWizardStep];
+    document.getElementById('q-title').innerText = group.title;
+    document.getElementById('q-desc').innerText = '';
+    document.getElementById('q-hint').innerText = '두 질문에 답하고 다음을 눌러주세요.';
+    document.getElementById('step-counter').innerText = `단계 ${currentWizardStep + 1}/${wizardGroups.length}`;
+    document.getElementById('wizard-progress').style.width = `${((currentWizardStep + 1) / wizardGroups.length) * 100}%`;
+    const inputArea = document.getElementById('wizard-input-area');
+    inputArea.innerHTML = group.steps.map((idx) => renderWizardQuestion(wizardSteps[idx], idx)).join('');
+    group.steps.forEach((idx) => bindWizardQuestion(wizardSteps[idx], idx));
+    document.getElementById('btn-next-step').innerText = currentWizardStep === wizardGroups.length - 1 ? '루틴 추천받기' : '다음';
     document.getElementById('btn-prev-step').style.opacity = currentWizardStep === 0 ? '0.3' : '1';
+    window.scrollTo(0, 0);
 }
 
 function validateWizardStep(step) {
+    if (step.skipped) return '';
     if (step.type === 'input') {
         const value = Number(step.value);
         if (!Number.isFinite(value) || value <= 0) return '숫자를 입력해주세요.';
@@ -233,16 +269,18 @@ function validateWizardStep(step) {
 }
 
 document.getElementById('btn-next-step').addEventListener('click', () => {
-    const activeInput = document.querySelector('.input-val');
-    if (activeInput) { wizardSteps[currentWizardStep].value = activeInput.value; }
-    const error = validateWizardStep(wizardSteps[currentWizardStep]);
-    if (error) { window.JHP.alertDialog('입력값을 확인해주세요', error); return; }
-    if (currentWizardStep < wizardSteps.length - 1) { currentWizardStep++; renderWizardStep(); }
+    captureWizardInputs();
+    for (const idx of wizardGroups[currentWizardStep].steps) {
+        const error = validateWizardStep(wizardSteps[idx]);
+        if (error) { window.JHP.alertDialog('입력값을 확인해주세요', error); return; }
+    }
+    if (currentWizardStep < wizardGroups.length - 1) { currentWizardStep++; renderWizardStep(); }
     else { showLoadingScreen(); }
 });
 
 document.getElementById('btn-prev-step').addEventListener('click', () => {
-    if (currentWizardStep > 0) { 
+    if (currentWizardStep > 0) {
+        captureWizardInputs();
         currentWizardStep--; 
         renderWizardStep(); 
     } else {

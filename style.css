@@ -1651,3 +1651,12 @@ html,body{overflow-x:clip}
 .plan-wizard-actions{display:flex;gap:10px;margin-top:18px}
 .plan-wizard-actions .secondary-btn{flex:1;padding:15px;min-height:52px}
 .plan-wizard-actions .primary-btn{flex:2}
+
+/* 온보딩 질문 묶음 (v132): 10문항을 2개씩 5단계로 */
+.wizard-question-block{margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid #E8DCC8}
+.wizard-question-block:last-child{border-bottom:0;margin-bottom:8px}
+.wizard-question-title{font-size:1.25rem;line-height:1.35;margin:0 0 6px;color:#1A1512;word-break:keep-all}
+.wizard-question-desc{color:#8A7D6B;line-height:1.5;margin:0 0 14px;font-size:.92rem;word-break:keep-all}
+.wizard-question-hint{color:#8A7D6B;font-size:.82rem;line-height:1.5;margin-top:12px}
+.wizard-skip-btn{margin-top:12px;padding:10px 16px;border:1px solid #E8DCC8;border-radius:999px;background:#FFFDF8;color:#6E6152;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:44px}
+.wizard-skip-btn.skipped{background:#F3EAD9;color:#8E2434;border-color:#E8DCC8}
