@@ -1485,7 +1485,7 @@ input[type=range].cond-slider { background: #F3EAD9; }
 /* 식단 로딩 표시 (다른 탭의 '불러오는 중'과 동일 방식) */
 .diet-loading-text{display:none;color:#6E6152;font-weight:700;font-size:15px;padding:24px 4px}
 .diet-loading .diet-loading-text{display:block}
-.diet-loading .diet-card,.diet-loading .mealprep-card{display:none}
+.diet-loading .diet-card,.diet-loading .mealprep-card,.diet-loading .plan-card{display:none}
 
 /* 스크롤 보장: 세로 스크롤은 항상 허용, 풀다운 새로고침만 차단 */
 html{overflow-y:auto}
@@ -1574,3 +1574,83 @@ html,body{overflow-x:clip}
 .cardio-timer{margin-top:16px;text-align:center;font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1A1512}
 .cardio-start-btn{width:100%;margin-bottom:10px}
 .cardio-skip-btn{width:100%}
+
+/* 식단 플랜 (v129): 대시보드·목표 관리·통계·설정 마법사 */
+.plan-card{margin:16px 0;padding:18px;border:1px solid #E8DCC8;border-radius:16px;background:#FFFDF8}
+.plan-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.plan-card-head strong{font-size:17px;color:#1A1512}
+.plan-head-btn{padding:8px 14px;font-size:14px;white-space:nowrap;min-height:44px}
+.plan-sub{color:#6E6152;font-size:14px;line-height:1.6}
+.plan-center{text-align:center}
+.plan-red{color:#C40812}
+.plan-pct-row{display:flex;justify-content:space-between;text-align:center;margin-bottom:14px}
+.plan-pct-row strong{display:block;font-size:17px;color:#1A1512}
+.plan-pct-row span{font-size:12px;color:#6E6152}
+.plan-today-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #E8DCC8;padding-top:12px;margin-bottom:14px}
+.plan-today-kcal{display:block;font-size:20px;color:#1A1512;margin:2px 0}
+.plan-achieve{color:#C40812;font-weight:800;font-size:13px}
+.plan-badges{text-align:right;line-height:2.1;flex-shrink:0}
+.plan-badges span{background:#FBE3E4;color:#C40812;padding:3px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
+.plan-badges .plan-badge-fat{background:#F3EAD9;color:#5c5347}
+.plan-two-cards{display:flex;gap:10px;margin-bottom:14px}
+.plan-three-cards{display:flex;gap:8px;margin-bottom:14px}
+.plan-mini-card{flex:1;background:#FAF5EC;border:1px solid #E8DCC8;border-radius:14px;padding:14px 8px;text-align:center;min-width:0}
+.plan-mini-card span{display:block;font-size:13px;color:#6E6152;margin-bottom:4px}
+.plan-mini-card strong{display:block;font-size:19px;color:#1A1512;white-space:nowrap}
+.plan-mini-card small{font-size:12px;color:#6E6152}
+.plan-mini-red{background:#FBE3E4;border-color:#E50914}
+.plan-mini-red span,.plan-mini-red strong,.plan-mini-red small{color:#C40812}
+.plan-progress-card,.plan-adjust-card,.plan-compliance{background:#FAF5EC;border:1px solid #E8DCC8;border-radius:14px;padding:14px;margin-bottom:14px}
+.plan-progress-card>strong,.plan-adjust-card>strong,.plan-compliance>strong{display:block;margin-bottom:10px;color:#1A1512}
+.plan-adjust-card p{color:#5c5347;font-size:14px;line-height:1.7;margin-bottom:10px}
+.plan-adjust-values{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:#1A1512}
+.plan-progress-row{display:flex;justify-content:space-between;font-size:14px;line-height:2;color:#1A1512}
+.plan-bar{height:10px;background:#E8DCC8;border-radius:999px;overflow:hidden;margin:8px 0}
+.plan-bar span{display:block;height:100%;background:#E50914;border-radius:inherit;transition:width .25s}
+.plan-compliance-chart{display:flex;gap:6px;align-items:flex-end;height:110px;margin:10px 0 6px}
+.plan-compliance-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:0}
+.plan-compliance-track{position:relative;flex:1;width:100%;background:#F3EAD9;border-radius:8px;overflow:hidden}
+.plan-compliance-bar{position:absolute;bottom:0;left:20%;width:60%;background:#E50914;border-radius:6px 6px 0 0;min-height:0}
+.plan-compliance-target{position:absolute;left:0;width:100%;height:2px;background:#1A1512}
+.plan-compliance-col small{font-size:11px;color:#6E6152;white-space:nowrap}
+.plan-goal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.plan-goal-actions{display:flex;gap:10px;margin-bottom:14px}
+.plan-goal-actions .secondary-btn{flex:1;padding:13px;min-height:48px}
+.plan-setup-btn{margin-top:14px}
+.plan-chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.plan-chip-grid button{padding:11px;border-radius:12px;border:1px solid #E8DCC8;background:#FAF5EC;color:#1A1512;font-weight:700;cursor:pointer;min-height:44px}
+.plan-chip-grid button.active{background:#E50914;border-color:#E50914;color:#fff}
+.plan-tab-row{display:flex;gap:8px;margin-bottom:14px}
+.plan-tab-row button{flex:1;padding:11px;border-radius:12px;border:1px solid #E8DCC8;background:#FAF5EC;color:#1A1512;font-weight:700;cursor:pointer;min-height:44px}
+.plan-tab-row button.active{background:#1A1512;border-color:#1A1512;color:#FFFDF8}
+.plan-avg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.plan-wizard-progress{margin-bottom:16px}
+.plan-wizard-progress>span{font-size:13px;color:#6E6152}
+.plan-wizard-title{font-size:20px;color:#1A1512;margin-bottom:8px;line-height:1.4}
+.plan-option{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #E8DCC8;border-radius:14px;background:#FFFDF8;color:#1A1512;padding:16px;margin-top:10px;cursor:pointer;min-height:56px}
+.plan-option strong{display:block;font-size:16px}
+.plan-option small{display:block;color:#6E6152;font-size:13px;margin-top:4px;line-height:1.5}
+.plan-option.active{border:2px solid #E50914;background:#FBE3E4}
+.plan-option.active strong{color:#C40812}
+.plan-option-value{font-weight:800;color:#6E6152;white-space:nowrap}
+.plan-option.active .plan-option-value{color:#C40812}
+.plan-range{width:100%;accent-color:#E50914;height:44px}
+.plan-range-labels{display:flex;justify-content:space-between;color:#6E6152;font-size:13px;text-align:center;margin-bottom:14px}
+.plan-fat-ratio{text-align:center;color:#6E6152;font-size:13px;margin-bottom:14px}
+.plan-fat-ratio strong{display:block;font-size:28px;color:#1A1512}
+.plan-summary-box{background:#FAF5EC;border:1px solid #E8DCC8;border-radius:14px;padding:14px;margin-top:14px;line-height:1.8;font-size:14px;color:#1A1512}
+.plan-summary-head{background:#FBE3E4;border:1px solid #E50914;border-radius:14px;padding:14px;margin-bottom:12px}
+.plan-summary-head strong{color:#C40812;font-size:17px}
+.plan-summary-head .mealprep-badge{float:right}
+.plan-summary-head p{clear:both;color:#5c5347;font-size:14px;margin-top:8px;line-height:1.6}
+.plan-macro-summary{display:flex;justify-content:space-around;text-align:center;margin-bottom:10px}
+.plan-macro-summary span{display:block;color:#6E6152;font-size:13px}
+.plan-macro-summary strong{display:block;font-size:20px;color:#1A1512}
+.plan-macro-summary small{color:#6E6152}
+.plan-macro-bar{height:10px;border-radius:999px;overflow:hidden;display:flex;background:#E8DCC8}
+.plan-macro-bar span{background:#E50914}
+.plan-macro-bar .plan-macro-protein{background:#8E2434}
+.plan-macro-bar .plan-macro-fat{background:#E8DCC8}
+.plan-wizard-actions{display:flex;gap:10px;margin-top:18px}
+.plan-wizard-actions .secondary-btn{flex:1;padding:15px;min-height:52px}
+.plan-wizard-actions .primary-btn{flex:2}

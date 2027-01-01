@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 식단</title>
-  <link rel="stylesheet" href="style.css?v=128">
+  <link rel="stylesheet" href="style.css?v=129">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -22,6 +22,18 @@
     <header class="top-nav-bar center-logo"><div class="logo font-pinyon">JHP</div></header>
     <main class="content-area diet-loading" id="diet-main" style="padding:20px;">
       <p class="diet-loading-text" id="diet-loading">식단을 불러오는 중</p>
+      <section class="plan-card" aria-label="오늘의 영양 섭취량">
+        <div class="plan-card-head"><strong>오늘의 영양 섭취량</strong><button id="btn-plan-open" class="secondary-btn plan-head-btn" type="button">식단 플랜 설정</button></div>
+        <div id="plan-dashboard"></div>
+      </section>
+      <section class="plan-card" aria-label="목표 관리">
+        <div class="plan-card-head"><strong>목표 관리</strong></div>
+        <div id="plan-goal"></div>
+      </section>
+      <section class="plan-card" aria-label="영양 통계">
+        <div class="plan-card-head"><strong>영양 통계</strong></div>
+        <div id="plan-stats"></div>
+      </section>
       <section class="diet-card" aria-label="오늘 식단">
           <div class="diet-head"><strong>오늘 식단</strong><span><button id="btn-diet-profile-open" class="secondary-btn" type="button" hidden>내 정보 입력하기</button> <button id="btn-diet-open" class="secondary-btn" type="button">기록하기</button></span></div>
           <div class="diet-macro"><div><span>단백질</span><strong id="diet-remain-protein">-</strong></div><small id="diet-target-protein"></small></div>
@@ -45,6 +57,13 @@
         <button id="btn-mealprep-add" class="primary-btn full-btn" type="button">오늘 식단에 추가</button>
       </section>
     </main>
+  </div>
+<div id="diet-plan-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="식단 플랜 설정">
+    <div class="sheet-panel">
+      <div class="sheet-head"><div><small>식단</small><h2>식단 플랜 설정</h2></div>
+      <button class="sheet-close" type="button" data-close-sheet="diet-plan-sheet" aria-label="닫기">×</button></div>
+      <div id="diet-plan-body"></div>
+    </div>
   </div>
 <div id="diet-profile-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="내 정보 입력">
     <div class="sheet-panel">
@@ -89,10 +108,10 @@
       <p class="diet-empty">재료를 바꾸면 단백질·탄수화물량에 맞춰 그램수와 장보기 목록이 다시 계산돼요.</p>
     </div>
   </div>
-    <script src="firebase-init.js?v=128"></script>
-  <script src="data.js?v=128"></script>
-  <script src="coaching.js?v=128"></script>
-  <script src="app.js?v=128"></script>
-  <script src="diet.js?v=128"></script>
+    <script src="firebase-init.js?v=129"></script>
+  <script src="data.js?v=129"></script>
+  <script src="coaching.js?v=129"></script>
+  <script src="app.js?v=129"></script>
+  <script src="diet.js?v=129"></script>
 </body>
 </html>
