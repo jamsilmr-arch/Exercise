@@ -706,6 +706,17 @@
     if (!$('.bottom-sheet.active')) document.body.classList.remove('sheet-open');
   }
 
+  // 키보드가 올라오면 visualViewport 높이가 줄어든다. 시트 높이를 그 값에 맞춰
+  // 검색창과 결과가 키보드에 가려지지 않게 한다.
+  function syncVisualViewportHeight() {
+    const height = window.visualViewport?.height || window.innerHeight;
+    if (height) document.documentElement.style.setProperty('--vvh', `${Math.round(height)}px`);
+  }
+  syncVisualViewportHeight();
+  window.visualViewport?.addEventListener('resize', syncVisualViewportHeight);
+  window.visualViewport?.addEventListener('scroll', syncVisualViewportHeight);
+  window.addEventListener('resize', syncVisualViewportHeight);
+
   function openBottomSheet(sheetId) {
     const sheet = document.getElementById(sheetId);
     if (!sheet || sheet.classList.contains('active')) return;
@@ -794,7 +805,7 @@
 
   /* 강제 자동 업데이트: 새 버전 감지 시 저장 상태를 확인하고 자동으로 캐시 갱신 후 새로고침한다.
      APP_VERSION은 service-worker.js의 CACHE_NAME, 자산 쿼리(?v=NN)와 항상 같아야 하며 테스트가 검증한다. */
-  const APP_VERSION = 135;
+  const APP_VERSION = 136;
   const UPDATE_ATTEMPT_KEY = 'jhp-update-attempt';
   let pendingUpdateVersion = null;
   let updateRetryTimer = null;
