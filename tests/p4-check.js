@@ -59,6 +59,7 @@ assert.ok(read('home.js').includes('restore-exercise-btn'), 'restore button desi
 assert.ok(read('style.css').includes('.jhp-dialog-overlay'), 'dialog styles exist');
 assert.ok(!read('style.css').includes('overscroll-behavior'), 'pull-to-refresh block reverted');
 assert.ok(!read('style.css').includes('repeating-linear-gradient'), 'splash vertical line pattern removed');
+assert.ok(read('style.css').includes('.calendar-head button { display: grid; place-items: center;'), 'calendar month buttons vertically centered');
 assert.ok(!read('diet.html').includes('data-diet-mode'), 'diet mode chips removed from diet tab');
 assert.ok(read('settings.html').includes('data-setting-diet-mode'), 'diet mode in settings');
 assert.ok(!read('analysis.html').includes('analysis-block'), 'analysis block card removed');

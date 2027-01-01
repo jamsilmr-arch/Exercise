@@ -731,7 +731,8 @@ body.sheet-open { overflow: hidden; }
 .analysis-progress { height: 8px; margin-top: 14px; overflow: hidden; border-radius: 999px; background: #FFFDF8; }
 .analysis-progress span { display: block; height: 100%; background: var(--primary); }
 .calendar-head > div { display: flex; align-items: center; gap: 12px; }
-.calendar-head button { border: 0; background: transparent; color: #1A1512; font-size: 1.5rem; cursor: pointer; }
+.calendar-head button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: #1A1512; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.calendar-head strong { line-height: 1; }
 .calendar-week, .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .calendar-week { margin: 16px 0 7px; color: #8A7D6B; font-size: .75rem; text-align: center; }
 .calendar-cell {
