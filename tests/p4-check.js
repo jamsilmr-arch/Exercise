@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v135'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v136'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -300,3 +300,7 @@ assert.ok(read('home.js').includes('무리하지 않아도 됩니다'), 'early e
 assert.ok(read('home.js').includes('목표 시간을 채웠어요'), 'goal popup title');
 assert.ok(read('home.js').includes("'+5분 더 하기'"), 'goal popup extend button');
 assert.ok(read('app.js').includes("cancelText = '취소'"), 'dialog custom cancel text');
+
+// 종목 상세 칩 버튼 4등분 간격 (v136)
+assert.ok(read('style.css').includes('.exercise-actions{display:flex;flex-wrap:nowrap;gap:8px'), 'exercise actions nowrap gap');
+assert.ok(read('style.css').includes('.exercise-actions button{flex:1 1 0;min-width:0'), 'exercise action chips equal width');

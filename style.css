@@ -780,8 +780,8 @@ body.sheet-open { overflow: hidden; }
 }
 
 /* P1 coaching and exercise detail */
-.exercise-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.exercise-actions button{border:1px solid #E8DCC8;background:#FFFDF8;color:#1A1512;border-radius:999px;padding:9px 13px;font-weight:700}
+.exercise-actions{display:flex;flex-wrap:nowrap;gap:8px;margin:16px 0}
+.exercise-actions button{flex:1 1 0;min-width:0;border:1px solid #E8DCC8;background:#FFFDF8;color:#1A1512;border-radius:999px;padding:11px 2px;font-weight:700;font-size:14px;text-align:center;white-space:nowrap}
 .exercise-actions button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .exercise-memo{display:block;text-align:left;margin:12px 0 4px;color:#8A7D6B;font-size:.85rem}
 .exercise-memo textarea{width:100%;box-sizing:border-box;margin-top:7px;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:14px;color:#1A1512;padding:12px;resize:vertical}
