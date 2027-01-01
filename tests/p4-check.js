@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v128'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v129'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -195,3 +195,25 @@ assert.ok(read('home.js').includes("switchView('view-cardio')"), 'summary leads 
 assert.ok(read('home.js').includes("switchView('view-feedback')"), 'cardio leads to feedback');
 assert.ok(read('settings.html').includes('근력운동 직후 유산소는 몇 분이 추천되나요?'), 'cardio FAQ exists');
 assert.ok(read('style.css').includes('.cardio-card'), 'cardio styles exist');
+
+// 식단 플랜 (v129): 기존 식단 메뉴 유지 + 카드/시트 추가
+assert.ok(read('diet.html').includes('오늘의 영양 섭취량'), 'diet dashboard exists');
+assert.ok(read('diet.html').includes('목표 관리'), 'goal management exists');
+assert.ok(read('diet.html').includes('영양 통계'), 'nutrition stats exists');
+assert.ok(read('diet.html').includes('diet-plan-sheet'), 'plan wizard sheet exists');
+assert.ok(read('diet.html').includes('mealprep-card'), 'existing mealprep menu kept');
+assert.ok(read('diet.html').includes('btn-diet-open'), 'existing diet record menu kept');
+assert.ok(read('diet.js').includes('ACTIVITY_LEVELS'), 'activity levels exist');
+assert.ok(read('diet.js').includes('factor: 1.55'), 'moderate activity factor');
+assert.ok(read('diet.js').includes('PROTEIN_LEVELS'), 'protein levels exist');
+assert.ok(read('diet.js').includes('perKg: 2.0'), 'standard protein 2.0g/kg');
+assert.ok(read('diet.js').includes('fatRatio'), 'fat ratio slider state');
+assert.ok(read('diet.js').includes('RATE_RULES'), 'rate rules exist');
+assert.ok(read('diet.js').includes('recommended: 1.0'), 'lean recommended rate 1.0%');
+assert.ok(read('diet.js').includes('이 식단 플랜 사용하기'), 'plan summary button');
+assert.ok(read('diet.js').includes('식단 순응도'), 'compliance chart');
+assert.ok(read('diet.js').includes('weeklyAdjustment'), 'weekly adjustment exists');
+assert.ok(read('diet.js').includes('새로운 식단 목표'), 'adjustment card');
+assert.ok(read('app.js').includes("'dietPlan'"), 'dietPlan is an account field');
+assert.ok(read('settings.html').includes('칼로리 자동 조정은 어떻게 동작하나요?'), 'adjustment FAQ');
+assert.ok(read('style.css').includes('.plan-card'), 'plan styles exist');
