@@ -78,12 +78,23 @@
   function renderMealprepIngredientGroups() {
     const wrap = $('#mealprep-ingredient-groups');
     if (!wrap) return;
+    const panel = wrap.closest('.sheet-panel');
+    const scrollTop = panel ? panel.scrollTop : 0;
     const sel = mealprepIngredients();
     wrap.innerHTML = MEALPREP_SLOTS.map((slot) => `
       <h3 class="mealprep-subtitle">${slot.title}</h3>
       <div class="mealprep-ingredient-chips" role="group" aria-label="${slot.title}">
         ${Object.entries(slot.options).map(([value, item]) => `<button type="button" data-mealprep-slot="${slot.key}" data-mealprep-value="${value}" class="${sel[slot.key] === value ? 'active' : ''}">${item.label}</button>`).join('')}
       </div>`).join('');
+    // 칩마다 직접 바인딩해 아침·점심/저녁 전 슬롯이 동일하게 적용되게 한다.
+    wrap.querySelectorAll('[data-mealprep-slot]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const next = { ...mealprepIngredients(), [chip.dataset.mealprepSlot]: chip.dataset.mealprepValue };
+        window.JHP.writeState('mealprepIngredients', next);
+        render();
+      });
+    });
+    if (panel) panel.scrollTop = scrollTop;
   }
 
   // ===== 식단 플랜 (v129): 활동 수준·목표 체중/속도·단백질/지방 비율·대시보드·목표 관리·통계·7일 조정 =====
@@ -669,13 +680,6 @@
     $('#btn-mealprep-ingredients')?.addEventListener('click', () => {
       renderMealprepIngredientGroups();
       window.JHP.openBottomSheet('mealprep-sheet');
-    });
-    document.addEventListener('click', (e) => {
-      const chip = e.target.closest('[data-mealprep-slot]');
-      if (!chip) return;
-      const next = { ...mealprepIngredients(), [chip.dataset.mealprepSlot]: chip.dataset.mealprepValue };
-      window.JHP.writeState('mealprepIngredients', next);
-      render();
     });
     $('#btn-mealprep-add')?.addEventListener('click', () => {
       const goal = targets();

@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v134'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v135'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -100,6 +100,28 @@ assert.ok(read('diet.html').includes('btn-mealprep-ingredients'), 'mealprep ingr
 assert.ok(read('diet.js').includes('mealprepIngredients'), 'mealprep ingredient selection saved');
 assert.ok(read('diet.js').includes('PROTEIN_INGREDIENTS'), 'mealprep protein options exist');
 assert.ok(read('app.js').includes("'mealprepIngredients'"), 'mealprep ingredients sync to account');
+assert.ok(read('diet.js').includes("wrap.querySelectorAll('[data-mealprep-slot]')"), 'mealprep chips bound directly per slot');
+// 재료 교체 슬롯별 시뮬레이션: 아침·점심/저녁 전 슬롯이 각각 적용되는지 검증
+{
+  const src = read('diet.js');
+  let saved = {};
+  global.window = { JHP: { readState: (k, d) => (k in saved ? saved[k] : d) } };
+  const planFn = eval(src.slice(src.indexOf('const MEALPREP_BASE'), src.indexOf('function renderMealprepIngredientGroups')) + '\nmealprepPlan;');
+  const goal = { protein: 142, carbs: 364 };
+  let d = planFn(goal);
+  assert.equal(d.proteinMain.label, '닭가슴살'); assert.equal(d.proteinDinner.label, '소고기');
+  saved = { mealprepIngredients: { proteinMain: 'salmon', carbMain: 'pasta' } };
+  d = planFn(goal);
+  assert.equal(d.proteinMain.label, '연어', 'breakfast/lunch protein slot applies');
+  assert.equal(d.carbMain.label, '파스타(건조)', 'breakfast/lunch carb slot applies');
+  assert.equal(d.proteinDinner.label, '소고기', 'dinner unchanged by main slot');
+  saved = { mealprepIngredients: { proteinDinner: 'duck', carbDinner: 'friedRice' } };
+  d = planFn(goal);
+  assert.equal(d.proteinDinner.label, '오리고기', 'dinner protein slot applies');
+  assert.equal(d.carbDinner.label, '볶음밥', 'dinner carb slot applies');
+  assert.equal(d.proteinMain.label, '닭가슴살', 'main unchanged by dinner slot');
+  delete global.window;
+}
 
 assert.ok(read('diet.js').includes('오리고기') && read('diet.js').includes('닭다리살'), 'duck and chicken thigh options exist');
 assert.ok(!read('diet.js').includes('새우'), 'shrimp must not be added');
