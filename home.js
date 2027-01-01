@@ -929,6 +929,11 @@
   let cardioMinutes = 15;
   let cardioInterval = null;
   let cardioEndsAt = null;
+  let cardioRemainMs = null;
+  let cardioSessionId = null;
+  let cardioSelectedType = null;
+  let cardioTargetSeconds = 15 * 60;
+  let cardioGoalReached = false;
 
   function cardioRecommendation(session) {
     const dietMode = CARDIO_MINUTES[window.JHP.readState('dietMode', 'lean')]
@@ -938,18 +943,41 @@
     const lowerBodyDay = /하체|둔근|힙/.test(session?.dayLabel || '')
       || (doneExercises.length > 0 && lowerCount * 2 >= doneExercises.length);
     const base = CARDIO_MINUTES[dietMode];
-    // 인클라인 걷기 경사도·속도는 임의 기본값: 하체 중심 날이 가장 보수적이라 우선 적용
-    const walk = lowerBodyDay ? { incline: 6, speed: '4.5' }
-      : isBeginner() ? { incline: 8, speed: '4.5' }
-      : { incline: 10, speed: '5.0' };
-    return { dietMode, lowerBodyDay, minutes: lowerBodyDay ? Math.ceil(base / 2) : base, ...walk };
+    // 강도 단계는 임의 기본값: 하체 중심 날이 가장 보수적이라 우선 적용
+    const level = lowerBodyDay ? 'lower' : isBeginner() ? 'beginner' : 'default';
+    return { dietMode, lowerBodyDay, minutes: lowerBodyDay ? Math.ceil(base / 2) : base, level };
   }
 
   function stopCardioTimer() {
     clearInterval(cardioInterval);
     cardioInterval = null;
     cardioEndsAt = null;
+    cardioRemainMs = null;
   }
+
+  // 유산소 종류별 강도 추천값은 임의 기본값. 하체 중심 날·초보자는 한 단계 낮춘다.
+  const CARDIO_TYPES = [
+    { key: 'incline', label: '인클라인 걷기',
+      guide: '대화가 가능한 강도로 걸어주세요. 손잡이를 잡으면 효과가 줄어드니 가볍게만 짚어주세요.',
+      stats: { default: [['경사도', '10%'], ['속도', '5.0km/h']],
+               beginner: [['경사도', '8%'], ['속도', '4.5km/h']],
+               lower: [['경사도', '6%'], ['속도', '4.5km/h']] } },
+    { key: 'running', label: '러닝',
+      guide: '대화가 가능한 강도로 달려주세요. 숨이 차서 말이 끊기면 속도를 낮춰주세요.',
+      stats: { default: [['속도', '8.0km/h'], ['강도', '대화 가능']],
+               beginner: [['속도', '7.5km/h'], ['강도', '대화 가능']],
+               lower: [['속도', '7.0km/h'], ['강도', '대화 가능']] } },
+    { key: 'cycle', label: '사이클',
+      guide: '대화가 가능한 강도로 페달을 밟아주세요. 무릎이 아프면 저항을 낮춰주세요.',
+      stats: { default: [['저항', '중간'], ['케이던스', '80rpm']],
+               beginner: [['저항', '낮음'], ['케이던스', '75rpm']],
+               lower: [['저항', '낮음'], ['케이던스', '70rpm']] } },
+    { key: 'stairs', label: '천국의 계단',
+      guide: '손잡이는 가볍게만 짚고, 허리를 세워 올라가주세요.',
+      stats: { default: [['속도', '6단계'], ['손잡이', '가볍게']],
+               beginner: [['속도', '5단계'], ['손잡이', '가볍게']],
+               lower: [['속도', '4단계'], ['손잡이', '가볍게']] } },
+  ];
 
   function renderCardio(session) {
     stopCardioTimer();
@@ -958,41 +986,153 @@
     const doneCount = (session?.exercises || []).filter((e) => e.sets?.some((set) => set.done)).length;
     $('#cardio-sub').textContent = `${session?.dayLabel || '오늘 운동'} · ${doneCount}개 운동 완료${rec.lowerBodyDay ? ' · 하체 중심이라 시간을 줄였어요' : ''}`;
     $('#cardio-badge').textContent = `추천 ${rec.minutes}분`;
-    $('#cardio-incline').textContent = `${rec.incline}%`;
-    $('#cardio-speed').textContent = `${rec.speed}km/h`;
     $('#cardio-minutes-value').textContent = `${rec.minutes}분`;
-    const timer = $('#cardio-timer');
-    timer.hidden = true;
-    timer.textContent = formatTime(rec.minutes * 60);
+    cardioSessionId = session?.id || null;
+    cardioTargetSeconds = rec.minutes * 60;
+    cardioGoalReached = false;
+    const selectType = (type) => {
+      cardioSelectedType = type;
+      $('#cardio-type-title').textContent = type.label;
+      const [[label1, value1], [label2, value2]] = type.stats[rec.level];
+      $('#cardio-stat1-label').textContent = label1;
+      $('#cardio-stat1-value').textContent = value1;
+      $('#cardio-stat2-label').textContent = label2;
+      $('#cardio-stat2-value').textContent = value2;
+      $('#cardio-guide').textContent = type.guide;
+      $$('#cardio-type-chips [data-cardio-type]').forEach((chip) =>
+        chip.classList.toggle('active', chip.dataset.cardioType === type.key));
+    };
+    $('#cardio-type-chips').innerHTML = CARDIO_TYPES.map((type) =>
+      `<button type="button" data-cardio-type="${type.key}">${type.label}</button>`).join('');
+    $$('#cardio-type-chips [data-cardio-type]').forEach((chip) => chip.addEventListener('click', () =>
+      selectType(CARDIO_TYPES.find((type) => type.key === chip.dataset.cardioType))));
+    selectType(CARDIO_TYPES[0]);
+    $('#cardio-timer').textContent = formatTime(rec.minutes * 60);
+    $('#cardio-elapsed').hidden = true;
+    $('#cardio-elapsed').textContent = '경과 시간 00:00';
     const startBtn = $('#btn-cardio-start');
-    startBtn.textContent = '유산소 시작하기';
+    startBtn.hidden = false;
+    startBtn.textContent = '시작하기';
     startBtn.disabled = false;
-    $('#btn-cardio-skip').textContent = '오늘은 건너뛰기';
+    $('#cardio-run-btns').hidden = true;
+    $('#btn-cardio-pause').textContent = '일시정지';
+    const skipBtn = $('#btn-cardio-skip');
+    skipBtn.hidden = false;
+    skipBtn.textContent = '오늘은 건너뛰기';
   }
 
-  function finishCardio(completed) {
+  function cardioElapsedSeconds() {
+    const targetMs = cardioTargetSeconds * 1000;
+    const remainMs = cardioEndsAt ? Math.max(0, cardioEndsAt - Date.now())
+      : cardioRemainMs != null ? cardioRemainMs : targetMs;
+    return Math.min(cardioTargetSeconds, Math.max(0, Math.round((targetMs - remainMs) / 1000)));
+  }
+
+  function addCardioMinutes(minutes) {
+    cardioTargetSeconds += minutes * 60;
+    if (cardioEndsAt) cardioEndsAt += minutes * 60 * 1000;
+    else if (cardioRemainMs != null) cardioRemainMs += minutes * 60 * 1000;
+    if (cardioEndsAt) tickCardio();
+    else {
+      $('#cardio-timer').textContent = formatTime(Math.ceil((cardioRemainMs || 0) / 1000));
+      $('#cardio-elapsed').textContent = `경과 시간 ${formatTime(cardioElapsedSeconds())}`;
+    }
+  }
+
+  function finishCardio(completed, expired = false) {
+    const elapsed = completed ? cardioElapsedSeconds() : 0;
     stopCardioTimer();
     if (completed) {
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-      window.JHP.toast('유산소까지 완료했어요.');
+      if (cardioSessionId) {
+        window.JHP.updateSession(cardioSessionId, {
+          cardio: {
+            type: cardioSelectedType?.key || 'incline',
+            label: cardioSelectedType?.label || '인클라인 걷기',
+            seconds: elapsed,
+            targetSeconds: cardioTargetSeconds,
+            completed: expired,
+          },
+        });
+      }
+      if (expired && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      window.JHP.toast(expired ? '유산소까지 완료했어요.' : `유산소 ${formatTime(elapsed)} 수행했어요.`);
     }
     window.JHP.switchView('view-feedback');
   }
 
+  function tickCardio() {
+    const remain = Math.ceil((cardioEndsAt - Date.now()) / 1000);
+    $('#cardio-timer').textContent = formatTime(Math.max(0, remain));
+    $('#cardio-elapsed').textContent = `경과 시간 ${formatTime(cardioElapsedSeconds())}`;
+    if (remain <= 0) onCardioGoalReached();
+  }
+
   function startCardio() {
-    if (cardioEndsAt) { finishCardio(true); return; }
-    cardioEndsAt = Date.now() + cardioMinutes * 60 * 1000;
-    const timer = $('#cardio-timer');
-    timer.hidden = false;
-    $('#btn-cardio-start').textContent = '유산소 완료';
-    $('#btn-cardio-skip').textContent = '그만하고 다음으로';
-    const tick = () => {
-      const remain = Math.ceil((cardioEndsAt - Date.now()) / 1000);
-      timer.textContent = formatTime(remain);
-      if (remain <= 0) finishCardio(true);
-    };
-    tick();
-    cardioInterval = setInterval(tick, 500);
+    if (cardioEndsAt || cardioRemainMs != null) return;
+    cardioEndsAt = Date.now() + cardioTargetSeconds * 1000;
+    $('#cardio-elapsed').hidden = false;
+    $('#btn-cardio-start').hidden = true;
+    $('#btn-cardio-skip').hidden = true;
+    $('#cardio-run-btns').hidden = false;
+    $('#btn-cardio-pause').textContent = '일시정지';
+    tickCardio();
+    cardioInterval = setInterval(tickCardio, 500);
+  }
+
+  async function onCardioGoalReached() {
+    cardioGoalReached = true;
+    stopCardioTimer();
+    cardioRemainMs = 0;
+    $('#cardio-timer').textContent = formatTime(0);
+    $('#cardio-elapsed').textContent = `경과 시간 ${formatTime(cardioElapsedSeconds())}`;
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    const more = await window.JHP.confirmDialog('목표 시간을 채웠어요', '컨디션이 좋으면 더 이어갈 수 있어요.', '+5분 더 하기', '종료하기');
+    if (more) {
+      cardioTargetSeconds += 5 * 60;
+      cardioRemainMs = null;
+      cardioEndsAt = Date.now() + 5 * 60 * 1000;
+      $('#btn-cardio-pause').textContent = '일시정지';
+      tickCardio();
+      cardioInterval = setInterval(tickCardio, 500);
+    } else {
+      finishCardio(true, true);
+    }
+  }
+
+  async function requestCardioEnd() {
+    const wasRunning = Boolean(cardioEndsAt);
+    if (wasRunning) {
+      cardioRemainMs = Math.max(0, cardioEndsAt - Date.now());
+      cardioEndsAt = null;
+      clearInterval(cardioInterval);
+      cardioInterval = null;
+    }
+    const end = await window.JHP.confirmDialog('오늘은 여기까지 할까요?',
+      `지금까지 ${formatTime(cardioElapsedSeconds())} 수행했어요. 컨디션이 안 좋으면 무리하지 않아도 됩니다.`,
+      '종료하기', '계속하기');
+    if (end) { finishCardio(true, cardioGoalReached); return; }
+    if (wasRunning && cardioRemainMs != null) {
+      cardioEndsAt = Date.now() + cardioRemainMs;
+      cardioRemainMs = null;
+      tickCardio();
+      cardioInterval = setInterval(tickCardio, 500);
+    }
+  }
+
+  function toggleCardioPause() {
+    if (cardioEndsAt) {
+      cardioRemainMs = Math.max(0, cardioEndsAt - Date.now());
+      cardioEndsAt = null;
+      clearInterval(cardioInterval);
+      cardioInterval = null;
+      $('#btn-cardio-pause').textContent = '재개하기';
+    } else if (cardioRemainMs != null) {
+      cardioEndsAt = Date.now() + cardioRemainMs;
+      cardioRemainMs = null;
+      $('#btn-cardio-pause').textContent = '일시정지';
+      tickCardio();
+      cardioInterval = setInterval(tickCardio, 500);
+    }
   }
 
   function renderFeedback(session) {
@@ -1032,6 +1172,10 @@
     $('#btn-complete-workout')?.addEventListener('click', completeWorkout);
     $('#btn-summary-next')?.addEventListener('click', () => window.JHP.switchView('view-cardio'));
     $('#btn-cardio-start')?.addEventListener('click', startCardio);
+    $('#btn-cardio-pause')?.addEventListener('click', toggleCardioPause);
+    $('#btn-cardio-add1')?.addEventListener('click', () => addCardioMinutes(1));
+    $('#btn-cardio-add5')?.addEventListener('click', () => addCardioMinutes(5));
+    $('#btn-cardio-end')?.addEventListener('click', requestCardioEnd);
     $('#btn-cardio-skip')?.addEventListener('click', () => finishCardio(false));
     $('#btn-feedback-home')?.addEventListener('click', () => { renderHome(); window.JHP.switchView('view-home'); });
 

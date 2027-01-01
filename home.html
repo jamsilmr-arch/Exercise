@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monolith - 홈</title>
-  <link rel="stylesheet" href="style.css?v=133">
+  <link rel="stylesheet" href="style.css?v=134">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF5EC">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -148,16 +148,29 @@
           <h3 id="cardio-title">근력운동 직후 유산소</h3>
           <span class="cardio-badge" id="cardio-badge">추천 15분</span>
         </div>
-        <p class="cardio-walk-title">인클라인 걷기</p>
+        <div class="cardio-type-chips" id="cardio-type-chips" role="group" aria-label="유산소 종류 선택"></div>
+        <p class="cardio-walk-title" id="cardio-type-title">인클라인 걷기</p>
         <div class="cardio-stats">
-          <div class="cardio-stat is-accent"><span>경사도</span><strong id="cardio-incline">10%</strong></div>
-          <div class="cardio-stat is-accent"><span>속도</span><strong id="cardio-speed">5.0km/h</strong></div>
+          <div class="cardio-stat is-accent"><span id="cardio-stat1-label">경사도</span><strong id="cardio-stat1-value">10%</strong></div>
+          <div class="cardio-stat is-accent"><span id="cardio-stat2-label">속도</span><strong id="cardio-stat2-value">5.0km/h</strong></div>
           <div class="cardio-stat"><span>시간</span><strong id="cardio-minutes-value">15분</strong></div>
         </div>
-        <p class="cardio-desc">대화가 가능한 강도로 걸어주세요. 손잡이를 잡으면 효과가 줄어드니 가볍게만 짚어주세요.</p>
-        <div class="cardio-timer" id="cardio-timer" hidden>15:00</div>
+        <p class="cardio-desc" id="cardio-guide">대화가 가능한 강도로 걸어주세요. 손잡이를 잡으면 효과가 줄어드니 가볍게만 짚어주세요.</p>
+        <div class="cardio-timer-wrap">
+          <span class="cardio-timer-label">남은 시간</span>
+          <div class="cardio-timer" id="cardio-timer">15:00</div>
+          <span class="cardio-elapsed" id="cardio-elapsed" hidden>경과 시간 00:00</span>
+        </div>
       </section>
-      <button class="primary-btn cardio-start-btn" id="btn-cardio-start" type="button">유산소 시작하기</button>
+      <button class="primary-btn cardio-start-btn" id="btn-cardio-start" type="button">시작하기</button>
+      <div id="cardio-run-btns" hidden>
+        <div class="cardio-run-btns">
+          <button class="secondary-btn" id="btn-cardio-add1" type="button">+1분</button>
+          <button class="secondary-btn" id="btn-cardio-add5" type="button">+5분</button>
+          <button class="secondary-btn" id="btn-cardio-pause" type="button">일시정지</button>
+        </div>
+        <button class="primary-btn cardio-end-btn" id="btn-cardio-end" type="button">종료하기</button>
+      </div>
       <button class="secondary-btn cardio-skip-btn" id="btn-cardio-skip" type="button">오늘은 건너뛰기</button>
     </main>
   </div>
@@ -222,10 +235,10 @@
     </div>
   </div>
 
-<script src="firebase-init.js?v=133"></script>
-  <script src="data.js?v=133"></script>
-  <script src="coaching.js?v=133"></script>
-  <script src="app.js?v=133"></script>
-  <script src="home.js?v=133"></script>
+<script src="firebase-init.js?v=134"></script>
+  <script src="data.js?v=134"></script>
+  <script src="coaching.js?v=134"></script>
+  <script src="app.js?v=134"></script>
+  <script src="home.js?v=134"></script>
 </body>
 </html>

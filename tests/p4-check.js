@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v133'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v134'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -236,11 +236,45 @@ assert.ok(read('settings.html').includes('지난 기록은 어디서 볼 수 있
 
 // 인클라인 걷기 추천 (v133)
 assert.ok(read('home.html').includes('인클라인 걷기'), 'incline walk title exists');
-assert.ok(read('home.html').includes('id="cardio-incline"'), 'incline stat exists');
-assert.ok(read('home.html').includes('id="cardio-speed"'), 'speed stat exists');
+assert.ok(read('home.html').includes('id="cardio-type-chips"'), 'cardio type chips exist');
+assert.ok(read('home.html').includes('id="cardio-stat1-value"'), 'cardio stat exists');
 assert.ok(read('home.html').includes('손잡이를 잡으면 효과가 줄어드니 가볍게만 짚어주세요'), 'incline guide text');
-assert.ok(read('home.js').includes("{ incline: 6, speed: '4.5' }"), 'lower body incline');
-assert.ok(read('home.js').includes("{ incline: 8, speed: '4.5' }"), 'beginner incline');
-assert.ok(read('home.js').includes("{ incline: 10, speed: '5.0' }"), 'default incline');
+assert.ok(read('home.js').includes("lower: [['경사도', '6%'], ['속도', '4.5km/h']]"), 'lower body incline');
+assert.ok(read('home.js').includes("beginner: [['경사도', '8%'], ['속도', '4.5km/h']]"), 'beginner incline');
+assert.ok(read('home.js').includes("default: [['경사도', '10%'], ['속도', '5.0km/h']]"), 'default incline');
 assert.ok(read('style.css').includes('.cardio-stat.is-accent{background:#FBE3E4;border-color:#E50914}'), 'accent stat style');
 assert.ok(read('settings.html').includes('경사 10%·5.0km/h'), 'incline FAQ exists');
+
+// 유산소 종류 선택 (v134): 4종만, 로잉·일립티컬 제외
+assert.ok(read('home.js').includes('CARDIO_TYPES'), 'cardio types exist');
+for (const label of ['인클라인 걷기', '러닝', '사이클', '천국의 계단']) {
+  assert.ok(read('home.js').includes(`label: '${label}'`), `cardio type ${label}`);
+}
+assert.ok(!read('home.js').includes('로잉'), 'rowing excluded');
+assert.ok(!read('home.js').includes('일립티컬'), 'elliptical excluded');
+assert.ok(read('home.js').includes("'8.0km/h'"), 'running speed');
+assert.ok(read('home.js').includes("'80rpm'"), 'cycle cadence');
+assert.ok(read('home.js').includes("'6단계'"), 'stairs level');
+assert.ok(read('style.css').includes('.cardio-type-chips button.active'), 'chip active style');
+
+// 유산소 타이머 시작·종료 (v134)
+assert.ok(read('home.html').includes('남은 시간'), 'cardio remaining label');
+assert.ok(read('home.html').includes('id="btn-cardio-pause"'), 'cardio pause button');
+assert.ok(read('home.html').includes('id="btn-cardio-end"'), 'cardio end button');
+assert.ok(read('home.html').includes('>시작하기</button>'), 'cardio start label');
+assert.ok(read('home.js').includes('toggleCardioPause'), 'cardio pause toggle');
+assert.ok(read('home.js').includes("'재개하기'"), 'cardio resume label');
+assert.ok(read('home.js').includes('경과 시간 ${formatTime(cardioElapsedSeconds())}'), 'cardio elapsed display');
+assert.ok(read('home.js').includes('updateSession(cardioSessionId'), 'cardio actual time recorded');
+assert.ok(read('home.js').includes('finishCardio(true, true)'), 'cardio expiry finish');
+
+// 유산소 시간 추가·조기 종료 안내 (v134)
+assert.ok(read('home.html').includes('id="btn-cardio-add1"'), 'cardio +1 button');
+assert.ok(read('home.html').includes('id="btn-cardio-add5"'), 'cardio +5 button');
+assert.ok(read('home.js').includes('addCardioMinutes(1)'), 'add 1 minute wired');
+assert.ok(read('home.js').includes('addCardioMinutes(5)'), 'add 5 minutes wired');
+assert.ok(read('home.js').includes('오늘은 여기까지 할까요?'), 'early end popup title');
+assert.ok(read('home.js').includes('무리하지 않아도 됩니다'), 'early end popup body');
+assert.ok(read('home.js').includes('목표 시간을 채웠어요'), 'goal popup title');
+assert.ok(read('home.js').includes("'+5분 더 하기'"), 'goal popup extend button');
+assert.ok(read('app.js').includes("cancelText = '취소'"), 'dialog custom cancel text');
