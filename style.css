@@ -1569,6 +1569,9 @@ html,body{overflow-x:clip}
 .cardio-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#E50914;color:#fff;flex-shrink:0}
 .cardio-icon svg{width:22px;height:22px}
 .cardio-badge{background:#FBE3E4;color:#C40812;font-weight:800;padding:4px 10px;border-radius:999px;font-size:.85rem;white-space:nowrap}
+.cardio-type-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cardio-type-chips button{padding:9px 14px;border:1px solid #E8DCC8;border-radius:999px;background:#FAF5EC;color:#1A1512;font-weight:700;cursor:pointer;min-height:40px}
+.cardio-type-chips button.active{background:#E50914;border-color:#E50914;color:#fff}
 .cardio-walk-title{margin:16px 0 10px;font-weight:800}
 .cardio-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cardio-stat{padding:14px 8px;border:1px solid #E8DCC8;border-radius:14px;background:#FAF5EC;text-align:center}
@@ -1577,8 +1580,13 @@ html,body{overflow-x:clip}
 .cardio-stat.is-accent span{color:#C40812;font-weight:800}
 .cardio-stat strong{font-size:1.15rem;white-space:nowrap}
 .cardio-desc{margin:12px 0 0;color:#5c5347;line-height:1.7}
-.cardio-timer{margin-top:16px;text-align:center;font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1A1512}
+.cardio-timer-wrap{margin-top:18px;text-align:center}
+.cardio-timer-label{display:block;color:#8A7D6B;font-size:.85rem;font-weight:700}
+.cardio-timer{margin-top:4px;text-align:center;font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1A1512}
+.cardio-elapsed{display:block;margin-top:4px;color:#8A7D6B;font-variant-numeric:tabular-nums}
 .cardio-start-btn{width:100%;margin-bottom:10px}
+.cardio-run-btns{display:flex;gap:10px;margin-bottom:10px}
+.cardio-run-btns button{flex:1}
 .cardio-skip-btn{width:100%}
 
 /* 식단 플랜 (v129): 대시보드·목표 관리·통계·설정 마법사 */
