@@ -438,12 +438,28 @@
     }));
   }
 
-  function previousTopText(name) {
+  // 지난 기록 표시 전용: 가장 최근 완료 세션의 완료 세트만 보여준다. 복사 기능은 없다.
+  function previousRecordHtml(name) {
     const previous = previousExerciseRecord(name);
-    if (!previous) return '이전 기록 없음';
-    const topSets = previous.exercise.sets.filter((set) => (set.type === 'top' || set.type === 'main') && set.done);
-    const best = topSets.sort((a, b) => (Number(b.weight) * Number(b.reps)) - (Number(a.weight) * Number(a.reps)))[0];
-    return best ? `지난 기록 ${best.weight}kg × ${best.reps}회` : '이전 기록 없음';
+    if (!previous) return '';
+    const doneSets = (previous.exercise.sets || []).filter((set) => set.done && Number(set.reps) > 0);
+    if (!doneSets.length) return '';
+    const [, month, day] = String(previous.session.dateKey || '').split('-');
+    const dateText = month && day ? `${Number(month)}월 ${Number(day)}일` : '';
+    const labelOf = (set) => set.subtype === 'drop' ? '드롭 세트'
+      : set.type === 'warmup' ? '웜업'
+      : set.type === 'top' ? '탑 세트' : '본 세트';
+    return `
+      <section class="previous-record">
+        <h3>지난 기록${dateText ? ` · ${dateText}` : ''}</h3>
+        <div class="previous-record-rows">
+          ${doneSets.map((set) => `
+            <div class="previous-record-row${set.type === 'top' && set.subtype !== 'drop' ? ' is-top' : ''}">
+              <span>${labelOf(set)}</span>
+              <strong>${escapeHtml(set.weight || 0)}kg × ${escapeHtml(set.reps)}회</strong>
+            </div>`).join('')}
+        </div>
+      </section>`;
   }
 
 
@@ -509,7 +525,7 @@
           <strong class="exercise-visual-name">${escapeHtml(exercise.name)}</strong>
           <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(exercise.name + ' 운동 자세')}" target="_blank" rel="noopener">▶ 유튜브에서 영상 보기</a>
         </div>
-        <p>${escapeHtml(exercise.muscle)} · ${escapeHtml(previousTopText(exercise.name))}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
+        <p>${escapeHtml(exercise.muscle)}${exercise.coachingAdjusted ? ' · 코칭 조정 적용' : ''}</p>
         ${exercise.suggestionReason ? `<p class="suggestion-note">${escapeHtml(exercise.suggestionReason)}</p>` : ''}
         <div class="exercise-actions">
           <button type="button" data-exercise-action="replace">종목 교체</button>
@@ -518,6 +534,7 @@
           <button type="button" data-exercise-action="delete">종목 삭제</button>
         </div>
       </section>
+      ${previousRecordHtml(exercise.name)}
       <div class="rest-card" id="exercise-rest-banner">
         <div class="rest-card-head"><strong>${escapeHtml(exercise.name)}</strong></div>
         <small>권장 휴식 시간 ${formatTime(recommendedRestSeconds(exercise))}</small>
@@ -531,7 +548,6 @@
       </section>
       <section class="set-section">
         <div class="set-section-head"><h3 class="set-pill">탑 세트</h3></div>
-        <p class="previous-top-line">지난주 탑 세트 <span>${escapeHtml(previousTopText(exercise.name))}</span></p>
         ${topSets.length ? topSets.map(setRow).join('') : '<p class="set-empty">탑 세트가 없습니다.</p>'}
       </section>
       <section class="set-section">
@@ -922,7 +938,11 @@
     const lowerBodyDay = /하체|둔근|힙/.test(session?.dayLabel || '')
       || (doneExercises.length > 0 && lowerCount * 2 >= doneExercises.length);
     const base = CARDIO_MINUTES[dietMode];
-    return { dietMode, lowerBodyDay, minutes: lowerBodyDay ? Math.ceil(base / 2) : base };
+    // 인클라인 걷기 경사도·속도는 임의 기본값: 하체 중심 날이 가장 보수적이라 우선 적용
+    const walk = lowerBodyDay ? { incline: 6, speed: '4.5' }
+      : isBeginner() ? { incline: 8, speed: '4.5' }
+      : { incline: 10, speed: '5.0' };
+    return { dietMode, lowerBodyDay, minutes: lowerBodyDay ? Math.ceil(base / 2) : base, ...walk };
   }
 
   function stopCardioTimer() {
@@ -938,6 +958,9 @@
     const doneCount = (session?.exercises || []).filter((e) => e.sets?.some((set) => set.done)).length;
     $('#cardio-sub').textContent = `${session?.dayLabel || '오늘 운동'} · ${doneCount}개 운동 완료${rec.lowerBodyDay ? ' · 하체 중심이라 시간을 줄였어요' : ''}`;
     $('#cardio-badge').textContent = `추천 ${rec.minutes}분`;
+    $('#cardio-incline').textContent = `${rec.incline}%`;
+    $('#cardio-speed').textContent = `${rec.speed}km/h`;
+    $('#cardio-minutes-value').textContent = `${rec.minutes}분`;
     const timer = $('#cardio-timer');
     timer.hidden = true;
     timer.textContent = formatTime(rec.minutes * 60);

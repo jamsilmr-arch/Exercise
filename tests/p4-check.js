@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v132'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v133'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -223,3 +223,24 @@ assert.ok(read('diet.js').includes('새로운 식단 목표'), 'adjustment card'
 assert.ok(read('app.js').includes("'dietPlan'"), 'dietPlan is an account field');
 assert.ok(read('settings.html').includes('칼로리 자동 조정은 어떻게 동작하나요?'), 'adjustment FAQ');
 assert.ok(read('style.css').includes('.plan-card'), 'plan styles exist');
+
+// 지난 기록 표시 (v133): 표시 전용, 복사 버튼 없음
+assert.ok(read('home.js').includes('previousRecordHtml'), 'previous record renderer exists');
+assert.ok(read('home.js').includes('지난 기록${dateText'), 'previous record title with date');
+assert.ok(read('home.js').includes("set.done && Number(set.reps) > 0"), 'only completed sets shown');
+assert.ok(read('home.js').includes('previous-record-row'), 'previous record rows exist');
+assert.ok(!read('home.js').includes('지난 세트 그대로 복사'), 'no copy button');
+assert.ok(!read('home.js').includes('previousTopText'), 'old one-line previous text replaced');
+assert.ok(read('style.css').includes('.previous-record-row.is-top{background:#FBE3E4;border-color:#E50914}'), 'top set row highlighted');
+assert.ok(read('settings.html').includes('지난 기록은 어디서 볼 수 있나요?'), 'previous record FAQ exists');
+
+// 인클라인 걷기 추천 (v133)
+assert.ok(read('home.html').includes('인클라인 걷기'), 'incline walk title exists');
+assert.ok(read('home.html').includes('id="cardio-incline"'), 'incline stat exists');
+assert.ok(read('home.html').includes('id="cardio-speed"'), 'speed stat exists');
+assert.ok(read('home.html').includes('손잡이를 잡으면 효과가 줄어드니 가볍게만 짚어주세요'), 'incline guide text');
+assert.ok(read('home.js').includes("{ incline: 6, speed: '4.5' }"), 'lower body incline');
+assert.ok(read('home.js').includes("{ incline: 8, speed: '4.5' }"), 'beginner incline');
+assert.ok(read('home.js').includes("{ incline: 10, speed: '5.0' }"), 'default incline');
+assert.ok(read('style.css').includes('.cardio-stat.is-accent{background:#FBE3E4;border-color:#E50914}'), 'accent stat style');
+assert.ok(read('settings.html').includes('경사 10%·5.0km/h'), 'incline FAQ exists');

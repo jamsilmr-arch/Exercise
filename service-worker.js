@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jhp-v132';
+const CACHE_NAME = 'jhp-v133';
 const CORE_FILES = [
   './',
   'index.html',

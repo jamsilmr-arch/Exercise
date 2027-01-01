@@ -1081,8 +1081,15 @@ body.sheet-open .bottom-nav { visibility: hidden; }
 .set-pill{display:inline-block;margin:0;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-size:.9rem}
 .set-pill.warmup-pill{background:#F3EAD9;color:#1A1512}
 .set-pill.main-pill{background:#FBE3E4;color:#C40812}
-.previous-top-line{display:flex;justify-content:space-between;gap:12px;margin:10px 2px;color:var(--text-sub);font-size:.9rem}
-.previous-top-line span{color:#1A1512;font-weight:700}
+/* 지난 기록: 표시 전용, 탑 세트 행만 연레드 강조 */
+.previous-record{margin:0 0 18px;padding:16px;border:1px solid #E8DCC8;border-radius:16px;background:#FFFDF8;text-align:left}
+.previous-record h3{margin:0 0 12px;font-size:1rem}
+.previous-record-rows{display:flex;flex-direction:column;gap:8px}
+.previous-record-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E8DCC8;border-radius:12px;background:#FAF5EC;font-size:.9rem}
+.previous-record-row span{color:#8A7D6B;white-space:nowrap}
+.previous-record-row strong{white-space:nowrap}
+.previous-record-row.is-top{background:#FBE3E4;border-color:#E50914}
+.previous-record-row.is-top span{color:#C40812;font-weight:800}
 .set-row{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) 44px 44px!important}
 .set-rir{color:#1A1512}
 .add-main-set{display:block;margin:14px auto 0;padding:14px 34px;border:0;border-radius:14px;background:linear-gradient(180deg,#f6121d,#bd0d16);color:#fff;font-weight:800;cursor:pointer}
@@ -1562,6 +1569,13 @@ html,body{overflow-x:clip}
 .cardio-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#E50914;color:#fff;flex-shrink:0}
 .cardio-icon svg{width:22px;height:22px}
 .cardio-badge{background:#FBE3E4;color:#C40812;font-weight:800;padding:4px 10px;border-radius:999px;font-size:.85rem;white-space:nowrap}
+.cardio-walk-title{margin:16px 0 10px;font-weight:800}
+.cardio-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cardio-stat{padding:14px 8px;border:1px solid #E8DCC8;border-radius:14px;background:#FAF5EC;text-align:center}
+.cardio-stat.is-accent{background:#FBE3E4;border-color:#E50914}
+.cardio-stat span{display:block;margin-bottom:6px;color:#8A7D6B;font-size:.8rem}
+.cardio-stat.is-accent span{color:#C40812;font-weight:800}
+.cardio-stat strong{font-size:1.15rem;white-space:nowrap}
 .cardio-desc{margin:12px 0 0;color:#5c5347;line-height:1.7}
 .cardio-timer{margin-top:16px;text-align:center;font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1A1512}
 .cardio-start-btn{width:100%;margin-bottom:10px}
