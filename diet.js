@@ -269,7 +269,7 @@
           <strong class="plan-today-kcal">${eaten.toLocaleString()} / ${goal.kcal.toLocaleString()} kcal</strong>
           <span class="plan-achieve">${pct(eaten, goal.kcal)}% 달성 · ${remain >= 0 ? `${remain.toLocaleString()} kcal 남음` : `${Math.abs(remain).toLocaleString()} kcal 초과`}</span></div>
         <div class="plan-badges">
-          <span>탄 ${pct(todayTotals.carbs, goal.carbs)}%</span><span>단 ${pct(todayTotals.protein, goal.protein)}%</span><span class="plan-badge-fat">지 ${pct(todayTotals.fat, goal.fat)}%</span>
+          <span class="plan-badge-carbs">탄 ${pct(todayTotals.carbs, goal.carbs)}%</span><span class="plan-badge-protein">단 ${pct(todayTotals.protein, goal.protein)}%</span><span class="plan-badge-fat">지 ${pct(todayTotals.fat, goal.fat)}%</span>
         </div>
       </div>
       <div class="plan-two-cards">
@@ -378,9 +378,9 @@
       </div>
       <div class="plan-avg-grid">
         <div class="plan-mini-card"><span>평균 kcal</span><strong>${dayKeys.length ? Math.round(avgKcal).toLocaleString() : '-'}</strong></div>
-        <div class="plan-mini-card"><span>평균 탄수화물</span><strong>${dayKeys.length ? `${Math.round(avg((t) => t.carbs))}g` : '-'}</strong></div>
-        <div class="plan-mini-card"><span>평균 단백질</span><strong>${dayKeys.length ? `${Math.round(avg((t) => t.protein))}g` : '-'}</strong></div>
-        <div class="plan-mini-card"><span>평균 지방</span><strong>${dayKeys.length ? `${Math.round(avg((t) => t.fat))}g` : '-'}</strong></div>
+        <div class="plan-mini-card"><span class="plan-avg-carbs">평균 탄수화물</span><strong>${dayKeys.length ? `${Math.round(avg((t) => t.carbs))}g` : '-'}</strong></div>
+        <div class="plan-mini-card"><span class="plan-avg-protein">평균 단백질</span><strong>${dayKeys.length ? `${Math.round(avg((t) => t.protein))}g` : '-'}</strong></div>
+        <div class="plan-mini-card"><span class="plan-avg-fat">평균 지방</span><strong>${dayKeys.length ? `${Math.round(avg((t) => t.fat))}g` : '-'}</strong></div>
       </div>
       ${chart}`;
   }

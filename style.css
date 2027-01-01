@@ -1582,8 +1582,13 @@ html,body{overflow-x:clip}
 .plan-today-kcal{display:block;font-size:20px;color:#1A1512;margin:2px 0}
 .plan-achieve{color:#C40812;font-weight:800;font-size:13px}
 .plan-badges{text-align:right;line-height:2.1;flex-shrink:0}
-.plan-badges span{background:#FBE3E4;color:#C40812;padding:3px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
+.plan-badges span{padding:3px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
+.plan-badges .plan-badge-carbs{background:#F6CDD0;color:#8E2434}
+.plan-badges .plan-badge-protein{background:#C40812;color:#fff}
 .plan-badges .plan-badge-fat{background:#F3EAD9;color:#5c5347}
+.plan-avg-carbs{color:#8E2434!important;font-weight:800}
+.plan-avg-protein{color:#C40812!important;font-weight:800}
+.plan-avg-fat{color:#5c5347!important;font-weight:800}
 .plan-two-cards{display:flex;gap:10px;margin-bottom:14px}
 .plan-three-cards{display:flex;gap:8px;margin-bottom:14px}
 .plan-mini-card{flex:1;background:#FAF5EC;border:1px solid #E8DCC8;border-radius:14px;padding:14px 8px;text-align:center;min-width:0}
@@ -1640,8 +1645,8 @@ html,body{overflow-x:clip}
 .plan-macro-summary strong{display:block;font-size:20px;color:#1A1512}
 .plan-macro-summary small{color:#6E6152}
 .plan-macro-bar{height:10px;border-radius:999px;overflow:hidden;display:flex;background:#E8DCC8}
-.plan-macro-bar span{background:#E50914}
-.plan-macro-bar .plan-macro-protein{background:#8E2434}
+.plan-macro-bar span{background:#E88A90}
+.plan-macro-bar .plan-macro-protein{background:#C40812}
 .plan-macro-bar .plan-macro-fat{background:#E8DCC8}
 .plan-wizard-actions{display:flex;gap:10px;margin-top:18px}
 .plan-wizard-actions .secondary-btn{flex:1;padding:15px;min-height:52px}
