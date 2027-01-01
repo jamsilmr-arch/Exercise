@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v129'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v130'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -58,6 +58,7 @@ assert.ok(read('home.js').includes('종목을 삭제할까요?'), 'exercise dele
 assert.ok(read('home.js').includes('restore-exercise-btn'), 'restore button design exists');
 assert.ok(read('style.css').includes('.jhp-dialog-overlay'), 'dialog styles exist');
 assert.ok(!read('style.css').includes('overscroll-behavior'), 'pull-to-refresh block reverted');
+assert.ok(!read('style.css').includes('repeating-linear-gradient'), 'splash vertical line pattern removed');
 assert.ok(!read('diet.html').includes('data-diet-mode'), 'diet mode chips removed from diet tab');
 assert.ok(read('settings.html').includes('data-setting-diet-mode'), 'diet mode in settings');
 assert.ok(!read('analysis.html').includes('analysis-block'), 'analysis block card removed');
