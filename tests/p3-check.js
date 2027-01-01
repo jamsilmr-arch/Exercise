@@ -47,5 +47,7 @@ const allCode = ['app.js','home.js','home.html','settings.js','settings.html','o
 for (const gone of ['중량 선호도','cardio-banner','report-card','btn-rir-guide','btn-warmup-guide','warmup-default','btn-deleted-exercises','view-coaching','exportCsv','plateBreakdown','formCues','lastReminderDate','light-theme','view-analysis-volume','view-analysis-growth']) {
   assert.ok(!allCode.includes(gone), `removed token still present: ${gone}`);
 }
-assert.equal((read('settings.html').match(/faq-item/g) || []).length, 31);
+assert.equal((read('settings.html').match(/faq-item/g) || []).length, 32);
+assert.ok(read('settings.html').includes('설문 질문을 건너뛸 수 있나요?'));
+assert.ok(read('settings.html').includes('나중에 설정하기로 건너뛸 수 있습니다'));
 console.log('P3 checks passed');
