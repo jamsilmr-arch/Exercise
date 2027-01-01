@@ -706,6 +706,17 @@
     if (!$('.bottom-sheet.active')) document.body.classList.remove('sheet-open');
   }
 
+  // 키보드가 올라오면 visualViewport 높이가 줄어든다. 시트 높이를 그 값에 맞춰
+  // 검색창과 결과가 키보드에 가려지지 않게 한다.
+  function syncVisualViewportHeight() {
+    const height = window.visualViewport?.height || window.innerHeight;
+    if (height) document.documentElement.style.setProperty('--vvh', `${Math.round(height)}px`);
+  }
+  syncVisualViewportHeight();
+  window.visualViewport?.addEventListener('resize', syncVisualViewportHeight);
+  window.visualViewport?.addEventListener('scroll', syncVisualViewportHeight);
+  window.addEventListener('resize', syncVisualViewportHeight);
+
   function openBottomSheet(sheetId) {
     const sheet = document.getElementById(sheetId);
     if (!sheet || sheet.classList.contains('active')) return;

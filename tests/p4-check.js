@@ -304,3 +304,10 @@ assert.ok(read('app.js').includes("cancelText = '취소'"), 'dialog custom cance
 // 종목 상세 칩 버튼 4등분 간격 (v136)
 assert.ok(read('style.css').includes('.exercise-actions{display:flex;flex-wrap:nowrap;gap:8px'), 'exercise actions nowrap gap');
 assert.ok(read('style.css').includes('.exercise-actions button{flex:1 1 0;min-width:0'), 'exercise action chips equal width');
+
+// 종목 교체 검색 스크롤 고정·키보드 대응 (v136)
+assert.ok(read('style.css').includes('#sheet-replace .sheet-panel{height:min(88dvh,calc(var(--vvh,100dvh) - 16px))'), 'replace sheet fixed height');
+assert.ok(read('style.css').includes('#sheet-replace .replace-list{flex:1;min-height:0;height:auto}'), 'replace list internal scroll');
+assert.ok(read('style.css').includes('height: var(--vvh, 100dvh)'), 'sheet container visual viewport height');
+assert.ok(read('app.js').includes('syncVisualViewportHeight'), 'visual viewport sync');
+assert.ok(read('style.css').includes('.replace-list{height:min(55dvh,480px)'), 'editor catalog fixed height');

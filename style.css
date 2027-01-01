@@ -609,12 +609,12 @@ body.sheet-open { overflow: hidden; }
 .bpc-arrow { color: #8A7D6B; font-size: 1.5rem; }
 
 .bottom-sheet {
-  position: fixed; inset: 0; z-index: 10100; display: none;
+  position: fixed; left: 0; right: 0; top: 0; height: var(--vvh, 100dvh); z-index: 10100; display: none;
   align-items: flex-end; justify-content: center; background: rgba(26,21,18,.45);
 }
 .bottom-sheet.active { display: flex; }
 .sheet-panel {
-  width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto;
+  width: 100%; max-width: 600px; max-height: min(88dvh, calc(var(--vvh, 100dvh) - 16px)); overflow-y: auto;
   padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
   border: 1px solid #E8DCC8; border-bottom: 0; border-radius: 22px 22px 0 0;
   background: #FFFDF8; animation: sheetUp .22s ease;
@@ -786,7 +786,10 @@ body.sheet-open { overflow: hidden; }
 .exercise-memo{display:block;text-align:left;margin:12px 0 4px;color:#8A7D6B;font-size:.85rem}
 .exercise-memo textarea{width:100%;box-sizing:border-box;margin-top:7px;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:14px;color:#1A1512;padding:12px;resize:vertical}
 .drop-set{border-color:#C99A2E!important}
-.replace-list{max-height:55vh;overflow:auto;margin-top:12px}
+.replace-list{height:min(55dvh,480px);overflow:auto;margin-top:12px}
+#sheet-replace .sheet-panel{height:min(88dvh,calc(var(--vvh,100dvh) - 16px));display:flex;flex-direction:column;overflow:hidden}
+#sheet-replace .replace-chips,#sheet-replace #replace-search,#sheet-replace .replace-scope{flex-shrink:0}
+#sheet-replace .replace-list{flex:1;min-height:0;height:auto}
 .replace-row{width:100%;display:flex;justify-content:space-between;gap:12px;padding:15px 4px;background:none;border:0;border-bottom:1px solid #E8DCC8;color:#1A1512;text-align:left}
 .replace-row small{color:#8A7D6B}
 .summary-coaching{color:var(--primary);font-weight:700}
