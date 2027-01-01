@@ -25,7 +25,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.icons[0].sizes, '512x512');
 assert.ok(read('icon.svg').includes('data:image/png;base64,'));
-assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v136'"));
+assert.ok(read('service-worker.js').includes("CACHE_NAME = 'jhp-v137'"));
 console.log('P4 checks passed');
 
 const swVersion = read('service-worker.js').match(/jhp-v(\d+)/)[1];
@@ -311,3 +311,10 @@ assert.ok(read('style.css').includes('#sheet-replace .replace-list{flex:1;min-he
 assert.ok(read('style.css').includes('height: var(--vvh, 100dvh)'), 'sheet container visual viewport height');
 assert.ok(read('app.js').includes('syncVisualViewportHeight'), 'visual viewport sync');
 assert.ok(read('style.css').includes('.replace-list{height:min(55dvh,480px)'), 'editor catalog fixed height');
+
+// 종목 교체 옵션 문구 (v137)
+assert.ok(read('home.html').includes('오늘만 적용'), 'replace scope today label');
+assert.ok(read('home.html').includes('다음에도 이 종목으로'), 'replace scope always label');
+assert.ok(!read('home.html').includes('오늘만 변경'), 'old today label removed');
+assert.ok(!read('home.html').includes('앞으로 계속 변경'), 'old always label removed');
+assert.ok(read('settings.html').includes('오늘만 적용과 다음에도 이 종목으로'), 'faq replace wording');

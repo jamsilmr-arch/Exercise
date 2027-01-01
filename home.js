@@ -664,7 +664,7 @@
         saveDraft();
         window.JHP.closeBottomSheet('sheet-replace');
         renderExerciseDetail();
-        window.JHP.toast(alwaysBox.checked ? `${next.name}(으)로 앞으로 계속 교체해요.` : `${next.name}(으)로 오늘만 교체했어요.`);
+        window.JHP.toast(alwaysBox.checked ? `${next.name}(으)로 다음에도 이 종목으로 교체해요.` : `${next.name}(으)로 오늘만 적용했어요.`);
       }));
     };
     $('#replace-search').value = '';
